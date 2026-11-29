@@ -2614,7 +2614,7 @@ html.shiro-tg-fullscreen body {
     <div class="case-preview-art" id="previewArt">🎁</div>
     <div class="case-preview-price" id="previewPrice">★ 50</div>
     <div class="case-quantity" id="caseQuantity" aria-label="Количество кейсов"><button type="button" class="active" data-count="1" onclick="selectCaseCount(1)">1</button><button type="button" data-count="2" onclick="selectCaseCount(2)">2</button><button type="button" data-count="3" onclick="selectCaseCount(3)">3</button><button type="button" data-count="4" onclick="selectCaseCount(4)">4</button><button type="button" data-count="5" onclick="selectCaseCount(5)">5</button></div>
-    <label class="case-fast-toggle"><input id="caseFastOpenToggle" type="checkbox" onchange="setCaseFastOpen(this.checked)"><span>Быстрое открытие · без рулетки</span></label>
+    <button type="button" id="caseFastOpenToggle" class="upgrade-lightning-toggle case-lightning-toggle" onclick="setCaseFastOpen(!caseFastOpen)" aria-label="Быстрое открытие выключено" aria-pressed="false" title="Быстрое открытие выключено"><span class="case-lightning-icon">⚡</span><span class="case-lightning-label">Обычная прокрутка</span></button>
     <button class="btn-big case-preview-open" id="previewOpenBtn" onclick="confirmOpenCase()">Открыть за ★ 50</button>
     <div class="case-preview-drops-title">Что может выпасть</div>
     <div class="case-preview-drops" id="previewDrops"></div>
@@ -3716,11 +3716,23 @@ let selectedCaseCount = 1;
 let pendingCaseRequestIds = null;
 let caseFastOpen = false;
 try { caseFastOpen = localStorage.getItem('shiro_fast_case_open') === 'on'; } catch(e) {}
+function syncCaseFastToggle() {
+  const button=document.getElementById('caseFastOpenToggle');
+  if(!button)return;
+  button.classList.toggle('is-on',caseFastOpen);
+  button.setAttribute('aria-pressed',String(caseFastOpen));
+  button.setAttribute('aria-label',caseFastOpen?'Быстрое открытие включено':'Быстрое открытие выключено');
+  button.title=caseFastOpen?'Быстрое открытие включено':'Быстрое открытие выключено';
+  const label=button.querySelector('.case-lightning-label');
+  if(label)label.textContent=caseFastOpen?'Быстрое открытие':'Обычная прокрутка';
+}
 function setCaseFastOpen(enabled) {
   caseFastOpen = !!enabled;
   try { localStorage.setItem('shiro_fast_case_open', caseFastOpen ? 'on' : 'off'); } catch(e) {}
+  syncCaseFastToggle();
   haptic('light');
 }
+syncCaseFastToggle();
 function dropMeta(key) {
   if (key === 'nothing') return { img: '<span class="empty-reward">∅</span>', name: 'Ничего', type: 'nothing' };
   if (key.startsWith('stars_')) {
@@ -3886,7 +3898,10 @@ function rouletteStaticGiftImage(item) {
 function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimation = false, inventoryIds = []) {
   const overlay=document.getElementById('caseOverlay'),result=document.getElementById('caseResult'),multi=document.getElementById('rouletteMulti');
   const winners=Array.isArray(winnerKeys)?winnerKeys:[winnerKeys];
-  multi.classList.toggle('has-five',winners.length>=5);
+  multi.classList.remove('has-three','has-four','has-five');
+  if(winners.length===3)multi.classList.add('has-three');
+  else if(winners.length===4)multi.classList.add('has-four');
+  else if(winners.length>=5)multi.classList.add('has-five');
   caseRewardInventoryIds=demo?[]:inventoryIds.map(String);
   result.classList.remove('show');multi.classList.remove('is-finished');
   const revealRewards=()=>{
@@ -5665,6 +5680,49 @@ body {
   max-width:100%!important;max-height:100%!important;object-fit:contain!important;
 }
 #caseOverlay .roulette-strip{contain:none!important;will-change:transform!important}
+</style>
+
+<style id="shiro-case-multi-reel-layout">
+/* Multi-open layout: 3 stacked reels; 4 in a 2x2 grid; 5 in a 2+2+1 grid. */
+#caseOverlay .roulette-multi.has-three,
+#caseOverlay .roulette-multi.has-four,
+#caseOverlay .roulette-multi.has-five{
+  display:grid!important;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:stretch;
+  width:100%;max-width:760px;gap:clamp(7px,1.4vh,12px)!important;
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 36px);
+}
+#caseOverlay .roulette-multi.has-three .roulette-strip-wrap,
+#caseOverlay .roulette-multi.has-four .roulette-strip-wrap,
+#caseOverlay .roulette-multi.has-five .roulette-strip-wrap{
+  width:100%!important;max-width:none!important;height:clamp(100px,17vh,148px)!important;min-height:0!important;
+  margin:0!important;box-sizing:border-box;
+}
+#caseOverlay .roulette-multi.has-four,
+#caseOverlay .roulette-multi.has-five{grid-template-columns:repeat(2,minmax(0,1fr))}
+#caseOverlay .roulette-multi.has-four .roulette-strip-wrap,
+#caseOverlay .roulette-multi.has-five .roulette-strip-wrap{height:clamp(112px,19vh,158px)!important}
+#caseOverlay .roulette-multi.has-five .roulette-strip-wrap:last-child{grid-column:1/-1;width:calc(50% - clamp(4px,.7vh,6px))!important;justify-self:center}
+#caseOverlay .roulette-multi.has-three .roulette-item,
+#caseOverlay .roulette-multi.has-four .roulette-item,
+#caseOverlay .roulette-multi.has-five .roulette-item{flex-basis:clamp(104px,30vw,150px);font-size:clamp(9px,2.4vw,12px)}
+#caseOverlay .roulette-multi.has-three .roulette-item .gift-img,
+#caseOverlay .roulette-multi.has-four .roulette-item .gift-img,
+#caseOverlay .roulette-multi.has-five .roulette-item .gift-img{height:clamp(48px,9vh,76px)!important;flex-basis:clamp(48px,9vh,76px)!important}
+#caseOverlay .roulette-multi.has-three .roulette-item .gift-img img,
+#caseOverlay .roulette-multi.has-three .roulette-item .gift-img svg,
+#caseOverlay .roulette-multi.has-four .roulette-item .gift-img img,
+#caseOverlay .roulette-multi.has-four .roulette-item .gift-img svg,
+#caseOverlay .roulette-multi.has-five .roulette-item .gift-img img,
+#caseOverlay .roulette-multi.has-five .roulette-item .gift-img svg{max-width:clamp(42px,8vh,70px)!important;max-height:clamp(42px,8vh,70px)!important}
+.case-lightning-toggle{width:min(100%,380px);min-height:48px;margin:-10px auto 18px;padding:8px 14px;gap:10px;flex-direction:row;flex:0 0 auto!important;font-size:13px!important}
+.case-lightning-toggle .case-lightning-icon{font-size:23px;line-height:1}
+.case-lightning-toggle .case-lightning-label{font-size:12px;font-weight:900}
+.case-lightning-toggle.is-on{filter:none;opacity:1}
+@media(max-height:650px){
+ #caseOverlay .roulette-multi.has-three .roulette-strip-wrap{height:clamp(82px,15vh,112px)!important}
+ #caseOverlay .roulette-multi.has-four .roulette-strip-wrap,
+ #caseOverlay .roulette-multi.has-five .roulette-strip-wrap{height:clamp(88px,16vh,120px)!important}
+}
 </style>
 </body>
 </html>

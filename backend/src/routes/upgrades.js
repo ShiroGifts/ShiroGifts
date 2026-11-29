@@ -59,7 +59,7 @@ router.post('/upgrade', async (req, res) => {
       await client.query('ROLLBACK');
       return res.status(400).json({ ok: false, error: 'invalid_upgrade_pair' });
     }
-    const chance = Math.min(0.9, fromValue / target.value);
+    const chance = Math.min(0.9, (fromValue / target.value) * 0.9);
     const MIN_UPGRADE_CHANCE = 0.005; // 0.5% minimum
     if (chance < MIN_UPGRADE_CHANCE) {
       await client.query('ROLLBACK');

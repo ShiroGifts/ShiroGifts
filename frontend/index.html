@@ -3886,7 +3886,7 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
   }).join('');
   document.getElementById('multiRewards').innerHTML='';overlay.classList.add('show');playUiSound('spin');
   requestAnimationFrame(()=>multi.querySelectorAll('.roulette-strip').forEach((strip,index)=>{
-    const itemWidth=120,wrapWidth=strip.parentElement.clientWidth,target=15*itemWidth-wrapWidth/2+itemWidth/2,offset=target+(Math.random()-.5)*16;
+    const itemWidth=150,wrapWidth=strip.parentElement.clientWidth,target=15*itemWidth-wrapWidth/2+itemWidth/2,offset=target+(Math.random()-.5)*16;
     strip.style.transition='none';strip.style.transform='translate3d(0,0,0)';void strip.offsetWidth;
     strip.style.transition='transform '+(7.2+index*.1)+'s cubic-bezier(.12,.62,.22,1)';strip.style.transform='translate3d(-'+offset+'px,0,0)';
   }));
@@ -5436,6 +5436,56 @@ body {
   font-size: 17px !important;
   letter-spacing: 4px !important;
   line-height: 1.2 !important;
+}
+</style>
+
+
+<style id="shiro-case-roulette-glass-v2">
+/* Большая полноэкранная рулетка в стиле стеклянных кнопок ShiroGifts */
+#caseOverlay.case-open-overlay{
+  padding:calc(18px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 50% 42%,rgba(61,123,255,.19),transparent 58%),rgba(5,9,18,.84)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+}
+#caseOverlay .roulette-multi{width:100%;max-width:760px;gap:12px}
+#caseOverlay .roulette-strip-wrap{
+  width:100%;max-width:none;height:clamp(150px,25vh,220px);
+  border:1.5px solid rgba(151,184,255,.38)!important;
+  border-radius:22px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(70,105,170,.10) 48%,rgba(12,20,40,.54))!important;
+  box-shadow:0 18px 55px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.2),0 0 28px rgba(61,123,255,.14)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+}
+#caseOverlay .roulette-item{flex:0 0 150px;font-size:12px;gap:4px;padding:8px 5px;text-align:center}
+#caseOverlay .roulette-item .gift-img{font-size:52px;margin-bottom:4px;max-width:100%;display:flex;align-items:center;justify-content:center}
+#caseOverlay .roulette-item .gift-img img,#caseOverlay .roulette-item .gift-img svg{width:auto!important;height:auto!important;max-width:72px!important;max-height:72px!important;object-fit:contain!important}
+#caseOverlay .roulette-item.winner{color:#fff;text-shadow:0 0 14px rgba(100,160,255,.85)}
+#caseOverlay .roulette-pointer{width:3px;background:linear-gradient(180deg,#fff,#72a8ff);box-shadow:0 0 12px #73aaff,0 0 28px rgba(61,123,255,.9)}
+#caseOverlay .case-open-result{width:100%;max-width:760px}
+#caseOverlay .multi-rewards{width:100%;max-width:660px;gap:10px;margin:0 auto 18px}
+#caseOverlay .multi-reward{
+  min-height:150px;padding:14px 9px;gap:8px;border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(91,141,239,.12) 48%,rgba(19,29,52,.64))!important;
+  border:1px solid rgba(170,198,255,.34)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%);
+}
+#caseOverlay .multi-reward .big-img{height:clamp(54px,11vw,72px);font-size:clamp(42px,9vw,58px);margin:0}
+#caseOverlay .multi-reward .big-img img,#caseOverlay .multi-reward .big-img svg{max-width:88px!important;max-height:72px!important;object-fit:contain!important}
+#caseOverlay .multi-reward strong{font-size:clamp(10px,2.7vw,13px)}
+#caseOverlay .multi-reward small{font-size:clamp(9px,2.3vw,11px)}
+#caseOverlay .case-result-actions{max-width:660px}
+@media(max-width:480px){
+  #caseOverlay .roulette-multi{gap:9px}
+  #caseOverlay .roulette-strip-wrap{height:clamp(142px,23vh,190px);border-radius:18px!important}
+  #caseOverlay .roulette-item{flex-basis:150px}
+  #caseOverlay .multi-rewards{gap:8px}
+  #caseOverlay .multi-reward{min-height:132px;padding:10px 6px}
+}
+@media(max-height:650px){
+  #caseOverlay .roulette-strip-wrap{height:clamp(118px,20vh,155px)}
+  #caseOverlay .multi-reward{min-height:116px}
 }
 </style>
 

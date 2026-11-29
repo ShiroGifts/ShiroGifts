@@ -3976,7 +3976,7 @@ function calcChance(fromKey, toKey) {
   const from = GIFTS[fromKey];
   const to = GIFTS[toKey];
   if (!from || !to || to.price <= from.price) return 0;
-  return Math.min(0.9, from.price / to.price);
+  return Math.min(0.9, (from.price / to.price) * 0.9);
 }
 
 function setUpgradeSpinMode(mode) {

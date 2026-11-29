@@ -2306,11 +2306,23 @@ html.shiro-tg-fullscreen body {
   html.shiro-tg-fullscreen .header {
     padding-top: max(127px, calc(73px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
   }
-  /* Lift only the profile control; keep header height and balance position unchanged. */
-  .header-profile {
+  /* Lift the complete profile card as one unit, including its currency switch. */
+  #page-inventory .profile-hero {
+    position: relative !important;
     transform: translateY(-30%) !important;
-    position: relative;
-    z-index: 2;
+    margin-bottom: -20px !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #page-inventory .profile-identity {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+  }
+  #page-inventory .profile-currency-toggle {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    align-self: center !important;
   }
 }
 @media (max-width: 700px) and (max-height: 700px) {

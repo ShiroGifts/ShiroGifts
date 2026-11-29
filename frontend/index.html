@@ -4169,7 +4169,7 @@ function showUpgradeFailure() {
   actions.innerHTML='<button class="btn btn-withdraw" type="button" onclick="closeModal()" style="width:100%">Закрыть</button>';
   document.getElementById('modal').classList.add('show');
 }
-function showUpgradeOutcome(gift, inventoryId, doubled, demo, giftKey) {
+function showUpgradeOutcome(gift, inventoryIds, doubled, demo) {
   const img=document.getElementById('modalImg'),title=document.getElementById('modalTitle'),copy=document.getElementById('modalText');
   const actions=document.querySelector('#modal .modal-actions');
   img.innerHTML=gift.img || '🎁'; img.style.fontSize='92px';
@@ -4179,11 +4179,11 @@ function showUpgradeOutcome(gift, inventoryId, doubled, demo, giftKey) {
   document.getElementById('modal').classList.add('show');
   document.getElementById('upgradeCollectBtn').onclick=()=>closeModal();
   const sell=document.getElementById('upgradeSellBtn');
-  if(demo || !inventoryId){sell.disabled=true;sell.title='Продажа доступна после получения предмета в обычном режиме';}
+  if(demo || !inventoryIds || !inventoryIds.length){sell.disabled=true;sell.title='Продажа доступна после получения предмета в обычном режиме';}
   else sell.onclick=async()=>{
     sell.disabled=true; showLoader('Продаём подарок...');
     try {
-      const ids=doubled ? inventory.filter(item=>item.gift===giftKey&&item.status==='owned').slice(-2).map(item=>item.uid) : [inventoryId];
+      const ids=inventoryIds.slice();
       let payout=0;
       for(const id of ids){const result=await apiRequest('/api/inventory/sell',{method:'POST',body:JSON.stringify({inventoryId:id})});payout+=Number(result.payout)||0;balance=Number(result.balance)||balance;}
       closeModal(); updateBalanceUI(); await loadAccount(); haptic('success'); toast('Продано · +'+money(payout));
@@ -4282,7 +4282,7 @@ async function doUpgrade() {
       upgradeFromUid = null;
       upgradeToKey = null;
       upgradeBusy=false; renderInventory(); renderUpgrade();
-      if (success) showUpgradeOutcome(toGift, null, !!doubleReward, true, targetGiftKey);
+      if (success) showUpgradeOutcome(toGift, null, !!doubleReward, true);
       else showUpgradeFailure();
       return;
     }
@@ -4294,9 +4294,8 @@ async function doUpgrade() {
     upgradeFromUid = null;
     upgradeToKey = null;
     if (success) {
-      const newReward = inventory.find(item => !inventoryIdsBeforeSpin.has(String(item.uid)) && item.gift === targetGiftKey && item.status === 'owned')
-        || inventory.find(item => item.gift === targetGiftKey && item.status === 'owned');
-      showUpgradeOutcome(toGift, newReward?.uid || null, !!doubleReward, false, targetGiftKey);
+      const newRewardIds = inventory.filter(item => !inventoryIdsBeforeSpin.has(String(item.uid)) && item.gift === targetGiftKey && item.status === 'owned').map(item => item.uid);
+      showUpgradeOutcome(toGift, newRewardIds, !!doubleReward, false);
     } else showUpgradeFailure();
   } catch (error) {
     const messages = {

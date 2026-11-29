@@ -4233,7 +4233,8 @@ function renderUpgradeWheelSecret(chance,available){
   marker.style.height='12px';
   marker.style.left=`calc(50% + ${Math.sin(angleRad)*radius}px)`;
   marker.style.top=`calc(50% - ${Math.cos(angleRad)*radius}px)`;
-  marker.style.transform=`translate(-50%,-50%) rotate(${angleDeg+90}deg)`;
+  // Keep the question mark upright; only its position follows the bottom of the arc.
+  marker.style.transform='translate(-50%,-50%)';
   marker.style.display='grid';
 }
 function renderWheel(){
@@ -4338,9 +4339,8 @@ async function doUpgrade() {
     const spin = {ms:upgradeLightningEnabled ? 2125 : 8500,turns:12,ease:'cubic-bezier(.08,.72,.12,1)'}; // Молния ускоряет то же азартное вращение ровно в 4 раза.
     const x2Available=!!result.x2Available,doubleReward=!!result.doubleReward;
     renderUpgradeWheelSecret(chance,x2Available);
-    // TEMP VISUAL TEST: expand the success sector to 100% of the wheel.
-    // The actual server-side win chance/result is not modified.
-    const blueWidth=360,secretWidth=Math.min(36,blueWidth);
+    // Restore the yellow success sector to the real calculated probability.
+    const blueWidth=Math.max(0,Math.min(360,chance*360)),secretWidth=Math.min(36,blueWidth);
     const successStart=180-blueWidth/2,successEnd=180+blueWidth/2;
     let sectorCenter,sectorSize;
     if(success&&x2Available&&doubleReward){sectorCenter=180;sectorSize=secretWidth;}

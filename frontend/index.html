@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ShiroGifts — Mini App</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
@@ -2252,6 +2252,54 @@ body.theme-dark .theme-choice button.active{background:#34425d;color:#fff}
 #page-upgrade .wheel-pointer{top:0!important;left:0!important;width:100%!important;height:100%!important;border:0!important;transform:rotate(0deg);transform-origin:50% 50%;pointer-events:none;}
 #page-upgrade .wheel-pointer::before{content:"";position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:21px solid var(--accent);filter:drop-shadow(0 3px 8px rgba(91,141,239,.5));}
 #page-upgrade .wheel-pointer.fail::before{border-top-color:var(--danger);filter:drop-shadow(0 3px 8px rgba(232,93,93,.5));}
+
+
+/* SHIRO GLOBAL VIEWPORT FIX — Telegram fullscreen / iPhone safe areas. */
+:root {
+  --shiro-safe-top: 0px;
+  --shiro-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html {
+  min-height: 100%;
+  min-height: 100dvh;
+  background: var(--bg, #080d18);
+  overscroll-behavior-y: none;
+}
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+  padding-bottom: calc(88px + var(--shiro-safe-bottom)) !important;
+  overflow-x: clip;
+}
+.nav {
+  padding-bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--shiro-safe-top, 0px) * 0)) !important;
+}
+@supports (height: 100dvh) {
+  .page { min-height: 0; }
+}
+html.shiro-tg-fullscreen .header {
+  /* Telegram's fullscreen top chrome (status + Close/menu controls) occupies this area. */
+  position: relative !important;
+  top: auto !important;
+  padding-top: calc(176px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px))) !important;
+  padding-bottom: 10px !important;
+  z-index: 10;
+  scroll-margin-top: 12px;
+}
+html.shiro-tg-fullscreen body {
+  padding-top: 0 !important;
+}
+@media (max-width: 430px) {
+  html.shiro-tg-fullscreen .header {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+@media (max-height: 700px) {
+  html.shiro-tg-fullscreen .header {
+    padding-top: calc(150px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px))) !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -2552,6 +2600,25 @@ if (tg) {
   tg.expand();
   if (tg.setHeaderColor) tg.setHeaderColor('#12141a');
 }
+
+// Keep Telegram's native top controls clear of the app profile header.
+(function initTelegramViewportLayout() {
+  const root = document.documentElement;
+  const syncInsets = () => {
+    const safeTop = Number(tg?.safeAreaInset?.top) || 0;
+    const contentTop = Number(tg?.contentSafeAreaInset?.top) || 0;
+    root.style.setProperty('--shiro-safe-top', Math.max(safeTop, contentTop) + 'px');
+    root.classList.toggle('shiro-tg-fullscreen', tg?.isFullscreen === true);
+  };
+  syncInsets();
+  try {
+    tg?.onEvent?.('safeAreaChanged', syncInsets);
+    tg?.onEvent?.('contentSafeAreaChanged', syncInsets);
+    tg?.onEvent?.('viewportChanged', syncInsets);
+    tg?.onEvent?.('fullscreenChanged', syncInsets);
+  } catch (e) {}
+  window.addEventListener('orientationchange', () => requestAnimationFrame(syncInsets), { passive: true });
+})();
 
 let vibrationEnabled = true;
 try { vibrationEnabled = localStorage.getItem('shiro_vibration') !== 'off'; } catch(e) {}

@@ -4356,8 +4356,9 @@ async function doUpgrade() {
     pointer.style.transition = `transform ${spin.ms}ms ${spin.ease}`;
     pointer.style.transform = `rotate(${finalRotation}deg)`;
     await new Promise(resolve => setTimeout(resolve, spin.ms + 100));
+    // Keep the pointer on the exact result angle after the animation.
+    // It is returned to the top only when the next spin is initiated.
     pointer.style.transition = 'none';
-    pointer.style.transform = 'rotate(0deg)';
     if (wheelCenter) { wheelCenter.replaceChildren(); wheelCenter.classList.remove('has-gift'); }
 
     pointer.classList.toggle('fail', !success);
@@ -5372,6 +5373,14 @@ body {
 .picker-list, .crash-history, #upgradePickerBackdrop .picker-list, #crashGiftPickerBackdrop .picker-list {
   touch-action:pan-x pan-y!important;
   overscroll-behavior-x:contain!important;
+}
+
+
+/* Upgrade Lab wordmark: 30% larger, keeping its centered layout. */
+#page-upgrade .upgrade-box:before {
+  font-size: 10.4px !important;
+  letter-spacing: 3.25px !important;
+  line-height: 1.2 !important;
 }
 </style>
 

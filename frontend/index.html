@@ -4243,7 +4243,9 @@ function renderWheel(){
   const fromItem=inventory.find(i=>i.uid===upgradeFromUid);
   if(!fromItem||!GIFTS[fromItem.gift]||!GIFTS[upgradeToKey]){seg.style.background='var(--surface-2)';seg.innerHTML='';chanceEl.textContent='—';chanceEl.classList.remove('fail');return;}
   const chance=calcChance(fromItem.gift,upgradeToKey),pct=(chance*100).toFixed(2);
-  renderUpgradeWheelSecret(chance,false);
+  // TEMP TEST: render the white wheel sector as a full 100% ring.
+  // The real chance and server-side upgrade result remain unchanged.
+  renderUpgradeWheelSecret(1,false);
   chanceEl.innerHTML=`${pct}%<small>шанс успеха</small>`;
   chanceEl.classList.remove('fail');
 }

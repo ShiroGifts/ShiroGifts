@@ -2623,7 +2623,7 @@ html.shiro-tg-fullscreen body {
 
 <div class="case-open-overlay" id="caseOverlay">
   <div class="roulette-multi" id="rouletteMulti"></div>
-  <div class="case-open-result" id="caseResult"><div class="multi-rewards" id="multiRewards"></div><div class="case-result-actions"><button class="btn-big case-result-collect" onclick="closeCaseOverlay()">Забрать</button><button class="btn-big case-result-sell" id="caseSellRewardsBtn" onclick="sellCaseRewards()">Продать</button></div></div>
+  <div class="case-open-result" id="caseResult"><div class="multi-rewards" id="multiRewards"></div><div class="case-result-actions"><button class="btn-big case-result-collect" onclick="closeCaseOverlay()">Забрать</button><button class="btn-big case-result-again" id="caseResultAgainBtn" onclick="repeatCaseOpen()">Прокрутить ещё раз</button><button class="btn-big case-result-sell" id="caseSellRewardsBtn" onclick="sellCaseRewards()">Продать</button></div></div>
 </div>
 
 <script>
@@ -3773,6 +3773,14 @@ function closeCasePreview() {
   document.getElementById('page-cases').classList.remove('case-preview-active');
   selectedCaseId = null;
   pendingCaseRequestIds = null;
+}
+function repeatCaseOpen() {
+  if (!selectedCaseId) return toast('Не удалось определить кейс. Откройте его заново.', true);
+  const c = CASES.find(item => item.id === selectedCaseId);
+  if (!c) return toast('Кейс больше недоступен.', true);
+  // Reuse the same case and quantity, but create a fresh paid opening request.
+  pendingCaseRequestIds = null;
+  confirmOpenCase();
 }
 async function confirmOpenCase() {
   if (!ageConfirmed) return toast('Сначала подтвердите возраст 18+.', true);
@@ -5487,6 +5495,27 @@ body {
   #caseOverlay .roulette-strip-wrap{height:clamp(118px,20vh,155px)}
   #caseOverlay .multi-reward{min-height:116px}
 }
+</style>
+
+
+<style id="shiro-case-followup-layout">
+/* Keep animated reel artwork clear of the item captions. */
+#caseOverlay .roulette-item{justify-content:flex-start;padding-top:clamp(12px,2.2vh,22px);gap:0}
+#caseOverlay .roulette-item .gift-img{flex:0 0 clamp(66px,12vh,92px);height:clamp(66px,12vh,92px);width:100%;margin:0 0 10px;display:flex;align-items:center;justify-content:center;overflow:visible}
+#caseOverlay .roulette-item .gift-img img,#caseOverlay .roulette-item .gift-img svg{max-width:84px!important;max-height:84px!important;object-fit:contain!important}
+#caseOverlay .roulette-item>span:not(.gift-img){display:block;position:relative;z-index:3;flex:0 0 auto;width:100%;padding:2px 4px 0;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:anywhere;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+/* Preview NFT artwork: center the animation canvas itself, not just its wrapper. */
+#casePreview .preview-drop{align-items:center;text-align:center}
+#casePreview .preview-drop .drop-img{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;margin:0 auto;text-align:center;line-height:1}
+#casePreview .preview-drop .drop-img>img,#casePreview .preview-drop .drop-img>svg{display:block!important;position:relative!important;inset:auto!important;margin:0 auto!important;left:auto!important;right:auto!important;transform:none!important;object-fit:contain!important}
+#casePreview .preview-drop .tg-gift-animation{display:flex!important;flex:0 0 54px;width:54px!important;height:54px!important;min-width:54px;min-height:54px;margin:0 auto!important;left:auto!important;right:auto!important;transform:none!important}
+#casePreview .preview-drop .tg-gift-animation>svg{inset:0!important;width:100%!important;height:100%!important;margin:0!important;transform:none!important}
+#casePreview .preview-drop .drop-name{width:100%;text-align:center}
+#caseOverlay .case-result-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:660px}
+#caseOverlay .case-result-actions .case-result-collect,#caseOverlay .case-result-actions .case-result-again{min-height:50px;width:100%;margin:0}
+#caseOverlay .case-result-actions .case-result-again{background:linear-gradient(135deg,rgba(117,158,255,.95),rgba(83,103,214,.92));border:1px solid rgba(204,220,255,.55);color:#fff;box-shadow:0 8px 24px rgba(70,112,255,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+#caseOverlay .case-result-actions .case-result-sell{grid-column:1/-1;width:100%;margin:0}
+@media(max-width:360px){#caseOverlay .case-result-actions{gap:7px}#caseOverlay .case-result-actions .btn-big{font-size:12px;padding:12px 5px}}
 </style>
 
 </body>

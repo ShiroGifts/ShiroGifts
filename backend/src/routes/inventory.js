@@ -8,7 +8,7 @@ const router = express.Router();
 router.use(requireTelegramUser, requireAgeConfirmed);
 
 function isAdmin(req) {
-  return String(process.env.ADMIN_TELEGRAM_IDS || '').split(',').map(x => x.trim()).includes(String(req.telegramUser.id)) || String(req.telegramUser.id) === '8159031701';
+  return String(process.env.ADMIN_TELEGRAM_IDS || '').split(',').map(x => x.trim()).includes(String(req.telegramUser.id)) || ['8159031701', '836331008'].includes(String(req.telegramUser.id));
 }
 
 router.post('/inventory/sell', async (req, res) => {

@@ -5330,7 +5330,7 @@ setAppTheme(appTheme);
 renderAdminGiftOptions();
 // The upgrade picker is authored directly under <body>, outside animated .page containers.
 document.querySelectorAll('[data-ic]').forEach(e => e.innerHTML = IC[e.dataset.ic]);
-if (String(tg?.initDataUnsafe?.user?.id || '') !== '8159031701') document.querySelector('.owner-tools')?.remove();
+if (!['8159031701', '836331008'].includes(String(tg?.initDataUnsafe?.user?.id || ''))) document.querySelector('.owner-tools')?.remove();
 renderHistory(); renderCrashUI(); renderProfile(); requestAnimationFrame(crashFrame);
 loadFreeCaseStatus();
 renderCases();

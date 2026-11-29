@@ -3853,13 +3853,12 @@ async function sellCaseRewards() {
 // В движущейся рулетке используем только статичные превью: TGS/Lottie запускаем после остановки, в карточке выигрыша.
 function rouletteStaticGiftImage(item) {
   const html = String(item?.img || '');
-  const fallback = html.match(/<img\\b[^>]*>/i);
+  const fallback = html.match(/<img\b[^>]*>/i);
   if (fallback) return fallback[0]
-    .replace(/\\sloading=(["']).*?\\1/i, '')
-    .replace(/\\sdecoding=(["']).*?\\1/i, '')
-    .replace(/\\sloading=/i, ' loading=');
-  return html.replace(/class=(["'])tg-gift-animation\\1/g, 'class=$1tg-gift-animation-disabled$1')
-    .replace(/data-tgs-url=(["']).*?\\1/g, '');
+    .replace(/\sloading=(["']).*?\1/i, '')
+    .replace(/\sdecoding=(["']).*?\1/i, '');
+  return html.replace(/class=(["'])tg-gift-animation\1/g, 'class=$1tg-gift-animation-disabled$1')
+    .replace(/data-tgs-url=(["']).*?\1/g, '');
 }
 function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimation = false, inventoryIds = []) {
   const overlay=document.getElementById('caseOverlay'),result=document.getElementById('caseResult'),multi=document.getElementById('rouletteMulti');

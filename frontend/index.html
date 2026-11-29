@@ -3852,19 +3852,18 @@ async function sellCaseRewards() {
 }
 // В движущейся рулетке используем только статичные превью: TGS/Lottie запускаем после остановки, в карточке выигрыша.
 function rouletteStaticGiftImage(item) {
-  // В рулетке используем только статичные превью: без TGS/Lottie и без обёрток,
-  // которые могут скрывать fallback-картинку после старта анимации.
+  // Только статичные изображения: TGS/Lottie и обёртки в рулетке не запускаем.
   const html = String(item?.img || '🎁');
-  const match = html.match(/<img\\b[^>]*>/i);
-  if (!match) return html.replace(/<span\\b[^>]*class=(["'])[^"']*tg-gift-animation[^"']*\\1[^>]*>/gi, '').replace(/<\\/span>/gi, '');
+  const match = html.match(/<img\b[^>]*>/i);
+  if (!match) return html.replace(/<span\b[^>]*class=(["'])[^"']*tg-gift-animation[^"']*\1[^>]*>/gi, '').replace(/<\/span>/gi, '');
   let tag = match[0];
-  tag = tag.replace(/\\sloading=(["']).*?\\1/gi, '').replace(/\\sdecoding=(["']).*?\\1/gi, '');
-  if (/\\sclass=(["']).*?\\1/i.test(tag)) {
-    tag = tag.replace(/\\sclass=(["'])(.*?)\\1/i, ' class="roulette-gift-image"');
+  tag = tag.replace(/\sloading=(["']).*?\1/gi, '').replace(/\sdecoding=(["']).*?\1/gi, '');
+  if (/\sclass=(["']).*?\1/i.test(tag)) {
+    tag = tag.replace(/\sclass=(["'])(.*?)\1/i, ' class="roulette-gift-image"');
   } else {
     tag = tag.replace(/>$/, ' class="roulette-gift-image">');
   }
-  return tag.replace(/>$/, ' loading="eager" decoding="async" onerror="this.style.visibility=\'hidden\'">');
+  return tag.replace(/>$/, ' loading="eager" decoding="async">');
 }
 function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimation = false, inventoryIds = []) {
   const overlay=document.getElementById('caseOverlay'),result=document.getElementById('caseResult'),multi=document.getElementById('rouletteMulti');
@@ -3910,10 +3909,17 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
     return '<div class="roulette-strip-wrap"><div class="roulette-strip" data-row="'+rowIndex+'">'+items.map((key,i)=>{const item=dropMeta(key);return '<div class="roulette-item '+(i===winnerIndex?'winner':'')+'"><span class="gift-img">'+rouletteStaticGiftImage(item)+'</span><span class="roulette-item-name">'+item.name+'</span></div>';}).join('')+'</div><div class="roulette-pointer"></div></div>';
   }).join('');
   document.getElementById('multiRewards').innerHTML='';overlay.classList.add('show');playUiSound('spin');
-  requestAnimationFrame(()=>multi.querySelectorAll('.roulette-strip').forEach((strip,index)=>{
-    const itemWidth=150,wrapWidth=strip.parentElement.clientWidth,target=15*itemWidth-wrapWidth/2+itemWidth/2,offset=target+(Math.random()-.5)*16;
-    strip.style.transition='none';strip.style.transform='translate3d(0,0,0)';void strip.offsetWidth;
-    strip.style.transition='transform '+(7.2+index*.1)+'s cubic-bezier(.12,.62,.22,1)';strip.style.transform='translate3d(-'+offset+'px,0,0)';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    multi.querySelectorAll('.roulette-strip').forEach((strip,index)=>{
+      const itemWidth=150,wrapWidth=strip.parentElement.clientWidth,target=15*itemWidth-wrapWidth/2+itemWidth/2,offset=target+(Math.random()-.5)*16;
+      const duration=7200+index*100;
+      strip.style.transform='translate3d(0,0,0)';
+      const spin=strip.animate(
+        [{transform:'translate3d(0,0,0)'},{transform:'translate3d(-'+offset+'px,0,0)'}],
+        {duration,easing:'cubic-bezier(.12,.62,.22,1)',fill:'forwards'}
+      );
+      spin.onfinish=()=>{strip.style.transform='translate3d(-'+offset+'px,0,0)';spin.cancel();};
+    });
   }));
   setTimeout(revealRewards,8000);
 }

@@ -1724,9 +1724,10 @@ button:not(.nav-item):focus-visible{
 
 <style>
 /* SHIRO GLASS LAYOUT — fixed identity, safe scrolling and compact navigation */
-body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;overflow-x:hidden}
+body{padding-top:calc(55px + env(safe-area-inset-top))!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;overflow-x:hidden}
 .header{
-  position:sticky!important;top:0!important;z-index:120!important;
+  position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;
+  box-sizing:border-box!important;z-index:120!important;
   display:flex!important;align-items:center!important;justify-content:space-between!important;
   gap:8px!important;padding:calc(env(safe-area-inset-top) + 7px) 12px 8px!important;
   background:rgba(17,27,54,.43)!important;
@@ -2310,10 +2311,16 @@ html.shiro-tg-fullscreen body {
   html.shiro-tg-fullscreen .header {
     padding-top: max(89px, calc(51px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
   }
+  html.shiro-tg-fullscreen body {
+    padding-top: max(137px, calc(99px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
+  }
 }
 @media (max-width: 700px) and (max-height: 700px) {
   html.shiro-tg-fullscreen .header {
     padding-top: max(76px, calc(46px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
+  }
+  html.shiro-tg-fullscreen body {
+    padding-top: max(124px, calc(94px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
   }
 }
 </style>

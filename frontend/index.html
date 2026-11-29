@@ -3850,24 +3850,19 @@ async function sellCaseRewards() {
     await loadAccount();haptic('success');toast('Подарки проданы · +'+money(data.payout));
   } catch(error) { toast(error.message,true);if(btn)btn.disabled=false; }
 }
-// В движущейся рулетке используем только статичные превью: TGS/Lottie запускаем после остановки, в карточке выигрыша.
+// В рулетке сохраняем исходное превью подарка, но отключаем запуск TGS/Lottie внутри движущейся ленты.
 function rouletteStaticGiftImage(item) {
-  // Только статичные изображения: TGS/Lottie и обёртки в рулетке не запускаем.
-  const html = String(item?.img || '🎁');
-  const match = html.match(/<img\b[^>]*>/i);
-  if (!match) return html.replace(/<span\b[^>]*class=(["'])[^"']*tg-gift-animation[^"']*\1[^>]*>/gi, '').replace(/<\/span>/gi, '');
-  let tag = match[0];
-  tag = tag.replace(/\sloading=(["']).*?\1/gi, '').replace(/\sdecoding=(["']).*?\1/gi, '');
-  if (/\sclass=(["']).*?\1/i.test(tag)) {
-    tag = tag.replace(/\sclass=(["'])(.*?)\1/i, ' class="roulette-gift-image"');
-  } else {
-    tag = tag.replace(/>$/, ' class="roulette-gift-image">');
-  }
-  return tag.replace(/>$/, ' loading="eager" decoding="async">');
+  return String(item?.img || '🎁')
+    .replace(/class=(["'])tg-gift-animation\1/g, 'class=$1roulette-static-gift$1')
+    .replace(/\sdata-tgs-url=(["']).*?\1/g, '')
+    .replace(/\sdata-tgs-state=(["']).*?\1/g, '')
+    .replace(/\sloading=(["'])lazy\1/gi, ' loading="eager"')
+    .replace(/\sdecoding=(["'])async\1/gi, '');
 }
 function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimation = false, inventoryIds = []) {
   const overlay=document.getElementById('caseOverlay'),result=document.getElementById('caseResult'),multi=document.getElementById('rouletteMulti');
   const winners=Array.isArray(winnerKeys)?winnerKeys:[winnerKeys];
+  multi.classList.toggle('has-five',winners.length>=5);
   caseRewardInventoryIds=demo?[]:inventoryIds.map(String);
   result.classList.remove('show');multi.classList.remove('is-finished');
   const revealRewards=()=>{
@@ -3909,17 +3904,11 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
     return '<div class="roulette-strip-wrap"><div class="roulette-strip" data-row="'+rowIndex+'">'+items.map((key,i)=>{const item=dropMeta(key);return '<div class="roulette-item '+(i===winnerIndex?'winner':'')+'"><span class="gift-img">'+rouletteStaticGiftImage(item)+'</span><span class="roulette-item-name">'+item.name+'</span></div>';}).join('')+'</div><div class="roulette-pointer"></div></div>';
   }).join('');
   document.getElementById('multiRewards').innerHTML='';overlay.classList.add('show');playUiSound('spin');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    multi.querySelectorAll('.roulette-strip').forEach((strip,index)=>{
-      const itemWidth=150,wrapWidth=strip.parentElement.clientWidth,target=15*itemWidth-wrapWidth/2+itemWidth/2,offset=target+(Math.random()-.5)*16;
-      const duration=7200+index*100;
-      strip.style.transform='translate3d(0,0,0)';
-      const spin=strip.animate(
-        [{transform:'translate3d(0,0,0)'},{transform:'translate3d(-'+offset+'px,0,0)'}],
-        {duration,easing:'cubic-bezier(.12,.62,.22,1)',fill:'forwards'}
-      );
-      spin.onfinish=()=>{strip.style.transform='translate3d(-'+offset+'px,0,0)';spin.cancel();};
-    });
+  requestAnimationFrame(()=>multi.querySelectorAll('.roulette-strip').forEach((strip,index)=>{
+    const itemWidth=150,wrapWidth=strip.parentElement.clientWidth,target=15*itemWidth-wrapWidth/2+itemWidth/2,offset=target+(Math.random()-.5)*16;
+    strip.style.transition='none';strip.style.transform='translate3d(0,0,0)';void strip.offsetWidth;
+    strip.style.transition='transform '+(7.2+index*.1)+'s cubic-bezier(.12,.62,.22,1)';
+    strip.style.transform='translate3d(-'+offset+'px,0,0)';
   }));
   setTimeout(revealRewards,8000);
 }
@@ -5576,5 +5565,20 @@ body {
 @media(max-width:360px){#caseOverlay .case-result-actions{gap:7px}#caseOverlay .case-result-actions .btn-big{font-size:12px;padding:12px 5px}}
 </style>
 
+<style id="shiro-roulette-five-fit">
+/* Five simultaneous reels: compact rows that stay inside the visible mobile viewport. */
+#caseOverlay .roulette-multi.has-five{gap:clamp(4px,1vh,8px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 92px);overflow:visible}
+#caseOverlay .roulette-multi.has-five .roulette-strip-wrap{height:clamp(52px,calc((100dvh - 190px)/5),92px)!important;min-height:0;border-radius:14px!important}
+#caseOverlay .roulette-multi.has-five .roulette-item{padding:2px 4px!important;gap:0!important;font-size:9px!important}
+#caseOverlay .roulette-multi.has-five .roulette-item .gift-img{height:clamp(38px,6vh,52px)!important;flex:0 0 clamp(38px,6vh,52px)!important;margin:0 0 1px!important;overflow:visible!important}
+#caseOverlay .roulette-multi.has-five .roulette-item .gift-img img,
+#caseOverlay .roulette-multi.has-five .roulette-item .gift-img svg,
+#caseOverlay .roulette-multi.has-five .roulette-item .gift-img .roulette-static-gift img{width:clamp(36px,5.8vh,50px)!important;height:clamp(36px,5.8vh,50px)!important;min-width:0!important;min-height:0!important;max-width:50px!important;max-height:50px!important;object-fit:contain!important}
+#caseOverlay .roulette-multi.has-five .roulette-item-name{font-size:clamp(8px,1.35vh,10px)!important;line-height:1.05!important}
+@media(max-height:650px){
+  #caseOverlay.case-open-overlay{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  #caseOverlay .roulette-multi.has-five .roulette-strip-wrap{height:clamp(46px,calc((100dvh - 140px)/5),76px)!important}
+}
+</style>
 </body>
 </html>

@@ -3928,13 +3928,38 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
     return '<div class="roulette-strip-wrap"><div class="roulette-strip" data-row="'+rowIndex+'">'+items.map((key,i)=>{const item=dropMeta(key);return '<div class="roulette-item '+(i===winnerIndex?'winner':'')+'"><span class="gift-img">'+rouletteStaticGiftImage(item)+'</span><span class="roulette-item-name">'+item.name+'</span></div>';}).join('')+'</div><div class="roulette-pointer"></div></div>';
   }).join('');
   document.getElementById('multiRewards').innerHTML='';overlay.classList.add('show');playUiSound('spin');
-  requestAnimationFrame(()=>multi.querySelectorAll('.roulette-strip').forEach((strip,index)=>{
-    const itemWidth=150,wrapWidth=strip.parentElement.clientWidth,target=15*itemWidth-wrapWidth/2+itemWidth/2,offset=target+(Math.random()-.5)*16;
-    strip.style.transition='none';strip.style.transform='translate3d(0,0,0)';void strip.offsetWidth;
-    strip.style.transition='transform '+(7.2+index*.1)+'s cubic-bezier(.12,.62,.22,1)';
-    strip.style.transform='translate3d(-'+offset+'px,0,0)';
-  }));
-  setTimeout(revealRewards,8000);
+  let rewardsRevealed=false;
+  const finishRoulette=()=>{
+    if(rewardsRevealed)return;
+    rewardsRevealed=true;
+    revealRewards();
+  };
+  const strips=Array.from(multi.querySelectorAll('.roulette-strip'));
+  const animations=[];
+  requestAnimationFrame(()=>{
+    strips.forEach((strip,index)=>{
+      const wrap=strip.parentElement;
+      const winner=strip.querySelector('.roulette-item.winner');
+      if(!wrap||!winner)return;
+      const target=Math.max(0,winner.offsetLeft+winner.offsetWidth/2-wrap.clientWidth/2);
+      const duration=7200+index*180;
+      strip.style.transform='translate3d(0,0,0)';
+      const animation=strip.animate(
+        [{transform:'translate3d(0,0,0)'},{transform:'translate3d(-'+target+'px,0,0)'}],
+        {duration,easing:'cubic-bezier(.10,.68,.18,1)',fill:'forwards'}
+      );
+      animation.onfinish=()=>{
+        strip.style.transform='translate3d(-'+target+'px,0,0)';
+        animation.cancel();
+      };
+      animations.push(animation);
+    });
+    if(!animations.length){finishRoulette();return;}
+    Promise.all(animations.map(animation=>animation.finished.catch(()=>null))).then(()=>{
+      if(overlay.classList.contains('show'))finishRoulette();
+    });
+    setTimeout(finishRoulette,7900+strips.length*180);
+  });
 }
 
 function closeCaseOverlay() {
@@ -5605,32 +5630,41 @@ body {
 }
 </style>
 <style id="shiro-upgrade-gift-centering">
-/* Center Telegram gift artwork in upgrade target cards and selected slots. */
+/* Center the actual Telegram artwork box; picker cards use align-items:stretch. */
 #upgradePickerBackdrop .picker-item{ text-align:center!important; }
-#upgradePickerBackdrop .picker-item .gift-img{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;min-width:0!important;margin:0 auto 8px!important;
-  text-align:center!important;line-height:1!important;
-}
-#upgradePickerBackdrop .picker-item .gift-img>img,
-#upgradePickerBackdrop .picker-item .gift-img>svg,
-#upgradePickerBackdrop .picker-item .gift-img>.tg-gift-animation{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  margin-left:auto!important;margin-right:auto!important;
-}
-#upgradePickerBackdrop .picker-item .gift-img img,
-#upgradePickerBackdrop .picker-item .gift-img svg{
-  display:block!important;max-width:100%!important;object-fit:contain!important;
-}
+#upgradePickerBackdrop .picker-item .gift-img,
 #page-upgrade .upgrade-slot .gift-img{
   display:flex!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;
+  align-self:center!important;flex:0 0 56px!important;
+  width:56px!important;min-width:56px!important;max-width:56px!important;
+  height:56px!important;min-height:56px!important;max-height:56px!important;
+  margin:0 auto 7px!important;padding:0!important;
+  text-align:center!important;line-height:1!important;position:relative!important;
 }
+#page-upgrade .upgrade-slot .gift-img{flex-basis:52px!important;width:52px!important;min-width:52px!important;max-width:52px!important;height:52px!important;min-height:52px!important;max-height:52px!important;margin:0 auto 7px!important}
+#upgradePickerBackdrop .picker-item .gift-img>.tg-gift-animation,
+#page-upgrade .upgrade-slot .gift-img>.tg-gift-animation{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  position:relative!important;inset:auto!important;flex:0 0 auto!important;
+  width:100%!important;height:100%!important;margin:0 auto!important;
+}
+#upgradePickerBackdrop .picker-item .gift-img img,
+#upgradePickerBackdrop .picker-item .gift-img svg,
+#upgradePickerBackdrop .picker-item .gift-img canvas,
+#upgradePickerBackdrop .picker-item .gift-img .tg-gift-animation img,
+#upgradePickerBackdrop .picker-item .gift-img .tg-gift-animation svg,
+#upgradePickerBackdrop .picker-item .gift-img .tg-gift-animation canvas,
 #page-upgrade .upgrade-slot .gift-img img,
 #page-upgrade .upgrade-slot .gift-img svg,
-#page-upgrade .upgrade-slot .gift-img .tg-gift-animation{
-  display:block!important;margin-left:auto!important;margin-right:auto!important;object-fit:contain!important;
+#page-upgrade .upgrade-slot .gift-img canvas,
+#page-upgrade .upgrade-slot .gift-img .tg-gift-animation img,
+#page-upgrade .upgrade-slot .gift-img .tg-gift-animation svg,
+#page-upgrade .upgrade-slot .gift-img .tg-gift-animation canvas{
+  display:block!important;position:static!important;inset:auto!important;
+  flex:0 0 auto!important;margin:0 auto!important;transform:none!important;
+  max-width:100%!important;max-height:100%!important;object-fit:contain!important;
 }
+#caseOverlay .roulette-strip{contain:none!important;will-change:transform!important}
 </style>
 </body>
 </html>

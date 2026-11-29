@@ -2306,28 +2306,14 @@ html.shiro-tg-fullscreen body {
   html.shiro-tg-fullscreen .header {
     padding-top: max(127px, calc(73px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
   }
-  /* Lift the complete profile card as one unit, including its currency switch. */
-  #page-inventory .profile-hero {
-    position: relative !important;
-    transform: translateY(-60%) !important;
-    margin-bottom: -20px !important;
-    flex-wrap: nowrap !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-  }
-  #page-inventory .profile-identity {
-    flex: 1 1 0% !important;
-    min-width: 0 !important;
-  }
-  #page-inventory .profile-currency-toggle {
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
-    align-self: center !important;
+  /* Keep the main top bar sticky; move its profile and balance row upward together. */
+  html.shiro-tg-fullscreen .header {
+    padding-top: max(89px, calc(51px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
   }
 }
 @media (max-width: 700px) and (max-height: 700px) {
   html.shiro-tg-fullscreen .header {
-    padding-top: max(108px, calc(65px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
+    padding-top: max(76px, calc(46px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
   }
 }
 </style>
@@ -5375,8 +5361,10 @@ body {
   box-sizing:border-box!important;
 }
 #page-inventory .profile-hero {
-  position:relative!important;
-  top:-7px!important;
+  position:static!important;
+  top:auto!important;
+  transform:none!important;
+  margin-bottom:14px!important;
 }
 .picker-list, .crash-history, #upgradePickerBackdrop .picker-list, #crashGiftPickerBackdrop .picker-list {
   touch-action:pan-x pan-y!important;

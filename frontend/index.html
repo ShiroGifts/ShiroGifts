@@ -388,6 +388,9 @@
   .tg-gift-animation{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:40px;min-height:40px;position:relative;overflow:visible}
   .tg-gift-animation>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;transition:opacity .18s ease}
   .tg-gift-animation>svg{position:absolute!important;inset:0;width:100%!important;height:100%!important;overflow:visible}
+  .tg-gift-animation[data-tgs-state="ready"]>img{display:none!important}
+  .tg-gift-animation[data-tgs-state="ready"]>svg{z-index:1;background:transparent}
+
   .preview-drop .tg-gift-animation{width:48px;height:48px}
 
   .preview-drop .drop-name{font-size:11px;font-weight:800;line-height:1.25;color:var(--text-dim)}
@@ -2799,8 +2802,10 @@ function initTelegramGiftAnimations(root) {
       const anim = window.lottie.loadAnimation({container:el,renderer:'svg',loop:true,autoplay:true,animationData:json});
       anim.addEventListener('DOMLoaded', () => {
         el.dataset.tgsState = 'ready';
+        // Remove the static preview completely: the animated SVG replaces it,
+        // it must never remain underneath the animation.
         const fallback = el.querySelector('img');
-        if (fallback) fallback.style.opacity = '0';
+        if (fallback) fallback.remove();
       });
       anim.addEventListener('data_failed', () => { el.dataset.tgsState = 'failed'; });
     }).catch(() => { el.dataset.tgsState = 'failed'; });

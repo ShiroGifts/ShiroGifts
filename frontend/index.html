@@ -3859,11 +3859,15 @@ function rouletteStaticGiftImage(item) {
     .replace(/\sdata-tgs-url=(["']).*?\1/g, '')
     .replace(/\sdata-tgs-state=(["']).*?\1/g, '')
     .replace(/<img\b([^>]*)>/i, (tag, attrs) => {
-      const clean = attrs
+      let clean = attrs
         .replace(/\sloading=(["']).*?\1/gi, '')
-        .replace(/\sdecoding=(["']).*?\1/gi, '')
-        .replace(/\sclass=(["'])(.*?)\1/i, (match, quote, classes) => ' class='+quote+classes+' roulette-gift-image'+quote);
-      return '<img'+clean+' class="roulette-gift-image" loading="eager" decoding="async">';
+        .replace(/\sdecoding=(["']).*?\1/gi, '');
+      if (/\sclass=(["']).*?\1/i.test(clean)) {
+        clean = clean.replace(/\sclass=(["'])(.*?)\1/i, (match, quote, classes) => ' class='+quote+(classes+' roulette-gift-image').trim()+quote);
+      } else {
+        clean += ' class="roulette-gift-image"';
+      }
+      return '<img'+clean+' loading="eager" decoding="async">';
     });
 }
 function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimation = false, inventoryIds = []) {

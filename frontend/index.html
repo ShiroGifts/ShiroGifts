@@ -2306,6 +2306,12 @@ html.shiro-tg-fullscreen body {
   html.shiro-tg-fullscreen .header {
     padding-top: max(127px, calc(73px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
   }
+  /* Lift only the profile control; keep header height and balance position unchanged. */
+  .header-profile {
+    transform: translateY(-30%) !important;
+    position: relative;
+    z-index: 2;
+  }
 }
 @media (max-width: 700px) and (max-height: 700px) {
   html.shiro-tg-fullscreen .header {
@@ -2642,7 +2648,16 @@ function toggleVibration() {
   vibrationEnabled = !!document.getElementById('vibrationToggle')?.checked;
   try { localStorage.setItem('shiro_vibration', vibrationEnabled ? 'on' : 'off'); } catch(e) {}
 }
+let profileReturnPage = 'cases';
 function openInventoryFromAvatar() {
+  const activePage = document.querySelector('.page.active');
+  const currentPage = activePage?.id?.replace(/^page-/, '') || 'cases';
+  if (currentPage === 'inventory') {
+    const returnPage = profileReturnPage && profileReturnPage !== 'inventory' ? profileReturnPage : 'cases';
+    switchPage(returnPage);
+    return;
+  }
+  profileReturnPage = currentPage;
   switchPage('inventory');
 }
 let appTheme = (() => { try { return localStorage.getItem('shiro_theme') === 'dark' ? 'dark' : 'light'; } catch(e) { return 'light'; } })();

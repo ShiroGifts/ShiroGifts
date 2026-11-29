@@ -364,6 +364,8 @@
   .modal-card h3 { font-size:19px; font-weight:800; margin-bottom:8px; }
   .modal-card p { font-size:14px; color:var(--text-dim); margin-bottom:22px; line-height:1.6; }
   .modal-actions { display:flex; gap:12px; }
+  #modalImg{min-height:100px;display:flex;align-items:center;justify-content:center;}
+  #modalImg img,#modalImg svg{max-width:110px;max-height:110px;object-fit:contain;}
 
   .case-preview-overlay{position:fixed;inset:0;z-index:79;display:none;flex-direction:column;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
   .case-preview-overlay.show{display:flex;animation:previewIn .22s ease-out}
@@ -4158,6 +4160,37 @@ function updateUpgradeButton() {
   btn.textContent = ready ? 'Крутить колесо' : 'Выберите предметы';
 }
 
+function showUpgradeFailure() {
+  const img=document.getElementById('modalImg'),title=document.getElementById('modalTitle'),copy=document.getElementById('modalText');
+  const actions=document.querySelector('#modal .modal-actions');
+  img.textContent='💔'; img.style.fontSize='76px';
+  title.textContent='Неудача';
+  copy.textContent='Апгрейд не удался. Попробуйте ещё раз.';
+  actions.innerHTML='<button class="btn btn-withdraw" type="button" onclick="closeModal()" style="width:100%">Закрыть</button>';
+  document.getElementById('modal').classList.add('show');
+}
+function showUpgradeOutcome(gift, inventoryId, doubled, demo) {
+  const img=document.getElementById('modalImg'),title=document.getElementById('modalTitle'),copy=document.getElementById('modalText');
+  const actions=document.querySelector('#modal .modal-actions');
+  img.innerHTML=gift.img || '🎁'; img.style.fontSize='92px';
+  title.textContent=doubled ? 'Двойной выигрыш!' : 'Вы выиграли!';
+  copy.textContent=(doubled?'2 × ':'')+gift.name+' · стоимость '+money(gift.price)+' за подарок';
+  actions.innerHTML='<button class="btn btn-sell" type="button" id="upgradeCollectBtn">Забрать</button><button class="btn btn-withdraw" type="button" id="upgradeSellBtn">Продать за '+money(gift.price*(doubled?2:1))+'</button>';
+  document.getElementById('modal').classList.add('show');
+  document.getElementById('upgradeCollectBtn').onclick=()=>closeModal();
+  const sell=document.getElementById('upgradeSellBtn');
+  if(demo || !inventoryId){sell.disabled=true;sell.title='Продажа доступна после получения предмета в обычном режиме';}
+  else sell.onclick=async()=>{
+    sell.disabled=true; showLoader('Продаём подарок...');
+    try {
+      const ids=doubled ? inventory.filter(item=>item.gift===gift.key&&item.status==='owned').slice(-2).map(item=>item.uid) : [inventoryId];
+      let payout=0;
+      for(const id of ids){const result=await apiRequest('/api/inventory/sell',{method:'POST',body:JSON.stringify({inventoryId:id})});payout+=Number(result.payout)||0;balance=Number(result.balance)||balance;}
+      closeModal(); updateBalanceUI(); await loadAccount(); haptic('success'); toast('Продано · +'+money(payout));
+    } catch(error){toast(error.message||'Не удалось продать подарок',true);await loadAccount();}
+    finally{hideLoader();}
+  };
+}
 let pendingUpgradeRequestId = null;
 let upgradeButtonPlaceholder = null;
 async function doUpgrade() {
@@ -4176,6 +4209,7 @@ async function doUpgrade() {
   document.body.classList.add('upgrade-spinning');
   updateUpgradeButton();
   if (!pendingUpgradeRequestId) pendingUpgradeRequestId = crypto.randomUUID();
+  const inventoryIdsBeforeSpin = new Set(inventory.map(item => String(item.uid)));
   try {
     const ownerDemo = String(tg?.initDataUnsafe?.user?.id || '') === '8159031701'
       && !!document.getElementById('demoModeEnabled')?.checked;
@@ -4202,7 +4236,7 @@ async function doUpgrade() {
     const pointer = document.getElementById('wheelPointer');
     const wheel = document.getElementById('wheel');
     const chanceEl = document.getElementById('chanceVal');
-    const spin = {ms:8500,turns:12,ease:'cubic-bezier(.08,.72,.12,1)'}; // Сохраняем прежнюю азартную анимацию независимо от подсветки молнии.
+    const spin = {ms:upgradeLightningEnabled ? 2125 : 8500,turns:12,ease:'cubic-bezier(.08,.72,.12,1)'}; // Молния ускоряет то же азартное вращение ровно в 4 раза.
     const x2Available=!!result.x2Available,doubleReward=!!result.doubleReward;
     renderUpgradeWheelSecret(chance,x2Available);
     const blueWidth=chance*360,secretWidth=Math.min(36,blueWidth);
@@ -4233,14 +4267,7 @@ async function doUpgrade() {
     pointer.classList.toggle('fail', !success);
     chanceEl.classList.toggle('fail', !success);
     chanceEl.innerHTML = `${(chance * 100).toFixed(2)}%<small>шанс успеха</small>`;
-    if (success) {
-      if (doubleReward) showUpgradeDoubleReward(toGift);
-      haptic('success');
-      toast(result.doubleReward ? (result.demo ? `🎬 ДЕМО x2: получено 2 × ${toGift.name}` : `СЕКРЕТ x2! Получено 2 × ${toGift.name}`) : (result.demo ? `🎬 ДЕМО: ${toGift.name} добавлен в демо-инвентарь` : `Успех! ${fromGift.name} → ${toGift.name}`));
-    } else {
-      haptic('error');
-      toast(result.demo ? '🎬 ДЕМО: апгрейд не удался' : `Неудача. ${fromGift.name} сгорел`, true);
-    }
+    // Результат показываем отдельным окном после синхронизации инвентаря.
     pendingUpgradeRequestId = null;
     if (result.demo) {
       if (success) {
@@ -4253,7 +4280,10 @@ async function doUpgrade() {
       }
       upgradeFromUid = null;
       upgradeToKey = null;
-      upgradeBusy=false; renderInventory(); renderUpgrade(); return;
+      upgradeBusy=false; renderInventory(); renderUpgrade();
+      if (success) showUpgradeOutcome(toGift, null, !!doubleReward, true);
+      else showUpgradeFailure();
+      return;
     }
     // Clear selection before refreshing inventory: a failed upgrade may have removed the source item.
     upgradeFromUid = null;
@@ -4262,6 +4292,11 @@ async function doUpgrade() {
     void wheel.offsetWidth;
     upgradeFromUid = null;
     upgradeToKey = null;
+    if (success) {
+      const newReward = inventory.find(item => !inventoryIdsBeforeSpin.has(String(item.uid)) && item.gift === toGift.key && item.status === 'owned')
+        || inventory.find(item => item.gift === toGift.key && item.status === 'owned');
+      showUpgradeOutcome(toGift, newReward?.uid || null, !!doubleReward, false);
+    } else showUpgradeFailure();
   } catch (error) {
     const messages = {
       inventory_item_not_found:'Предмет уже использован или не принадлежит вам.',

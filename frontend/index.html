@@ -2402,10 +2402,6 @@ body.theme-dark .theme-choice button.active{background:#34425d;color:#fff}
       <button class="upgrade-slot upgrade-select-card" id="slotTo" type="button" aria-label="Выбрать желаемый предмет" onclick="openUpgradePicker('to')"><span class="gift-img">＋</span><span class="label">Выбрать желаемый</span></button>
     </div>
 
-    <div class="upgrade-spin-modes" role="group" aria-label="Режим прокрутки">
-      <button type="button" data-spin-mode="fast" onclick="setUpgradeSpinMode('fast')" aria-label="Быстрая">⚡</button>
-      <button type="button" data-spin-mode="gamble" onclick="setUpgradeSpinMode('gamble')">Азартная</button>
-    </div>
     <div class="wheel-wrap">
       <div class="wheel-pointer" id="wheelPointer"></div>
       <div class="wheel" id="wheel">
@@ -2415,7 +2411,10 @@ body.theme-dark .theme-choice button.active{background:#34425d;color:#fff}
       <div class="wheel-center" id="wheelCenter" aria-hidden="true"></div>
     </div>
     <div class="chance" id="chanceVal">—</div>
-    <button class="btn-big" id="upgradeBtn" onclick="doUpgrade()" disabled>Выберите предметы</button>
+    <div class="upgrade-action-row" style="display:flex;gap:8px;align-items:stretch">
+      <button type="button" data-spin-mode="fast" onclick="setUpgradeSpinMode('fast')" aria-label="Быстрая прокрутка" title="Быстрая прокрутка" style="flex:0 0 52px;min-width:52px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);color:var(--gold);font-size:22px">⚡</button>
+      <button class="btn-big" id="upgradeBtn" onclick="doUpgrade()" disabled style="flex:1">Выберите предметы</button>
+    </div>
   </div>
 </div>
 
@@ -2886,7 +2885,7 @@ let upgradeFromUid = null;
 let upgradeToKey = null;
 let upgradeBusy = false;
 let upgradeDesiredChance = 30;
-let upgradeSpinMode = (() => { try { const v=localStorage.getItem('shiro_upgrade_spin'); return ['fast','classic','gamble'].includes(v)?v:'classic'; } catch (_) { return 'classic'; } })();
+let upgradeSpinMode = 'gamble';
 
 let freeCaseAvailable = false;
 let freeCaseCooldownEnd = 0;

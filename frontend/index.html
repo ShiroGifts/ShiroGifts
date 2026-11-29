@@ -2788,27 +2788,51 @@ function tgAnimatedNft(name, alt) {
   const tgs = 'https://cdn.jsdelivr.net/gh/ssamy2/TG_Photos@main/tgs/by_name/' + name + '.tgs';
   return '<span class="tg-gift-animation" data-tgs-url="' + tgs + '">' + imageAsset(webp, alt) + '</span>';
 }
+function loadTelegramGiftAnimation(el) {
+  if (!el || el.dataset.tgsState === 'loading' || el.dataset.tgsState === 'ready' || el.dataset.tgsState === 'failed') return;
+  if (!window.lottie || !window.pako) return;
+  el.dataset.tgsState = 'loading';
+  fetch(el.dataset.tgsUrl).then(response => {
+    if (!response.ok) throw new Error('TGS asset unavailable');
+    return response.arrayBuffer();
+  }).then(buffer => {
+    const json = JSON.parse(window.pako.ungzip(new Uint8Array(buffer), { to: 'string' }));
+    if (!el.isConnected) return;
+    const anim = window.lottie.loadAnimation({
+      container:el,renderer:'svg',loop:true,autoplay:false,animationData:json
+    });
+    el._tgGiftAnimation = anim;
+    anim.addEventListener('DOMLoaded', () => {
+      el.dataset.tgsState = 'ready';
+      const fallback = el.querySelector('img');
+      if (fallback) fallback.remove();
+      if (el.dataset.tgsVisible === 'true') anim.play();
+      else anim.pause();
+    });
+    anim.addEventListener('data_failed', () => { el.dataset.tgsState = 'failed'; });
+  }).catch(() => { el.dataset.tgsState = 'failed'; });
+}
+const tgGiftVisibilityObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const el = entry.target;
+        const visible = entry.isIntersecting && entry.intersectionRatio > 0;
+        el.dataset.tgsVisible = visible ? 'true' : 'false';
+        if (visible) {
+          if (el.dataset.tgsState === 'ready' && el._tgGiftAnimation) el._tgGiftAnimation.play();
+          else loadTelegramGiftAnimation(el);
+        } else if (el._tgGiftAnimation) {
+          el._tgGiftAnimation.pause();
+        }
+      });
+    }, {root:null,rootMargin:'0px',threshold:0.01})
+  : null;
 function initTelegramGiftAnimations(root) {
   if (!window.lottie || !window.pako) return;
   const scope = root || document;
   scope.querySelectorAll('.tg-gift-animation:not([data-tgs-state])').forEach(el => {
-    el.dataset.tgsState = 'loading';
-    fetch(el.dataset.tgsUrl).then(response => {
-      if (!response.ok) throw new Error('TGS asset unavailable');
-      return response.arrayBuffer();
-    }).then(buffer => {
-      const json = JSON.parse(window.pako.ungzip(new Uint8Array(buffer), { to: 'string' }));
-      if (!el.isConnected) return;
-      const anim = window.lottie.loadAnimation({container:el,renderer:'svg',loop:true,autoplay:true,animationData:json});
-      anim.addEventListener('DOMLoaded', () => {
-        el.dataset.tgsState = 'ready';
-        // Remove the static preview completely: the animated SVG replaces it,
-        // it must never remain underneath the animation.
-        const fallback = el.querySelector('img');
-        if (fallback) fallback.remove();
-      });
-      anim.addEventListener('data_failed', () => { el.dataset.tgsState = 'failed'; });
-    }).catch(() => { el.dataset.tgsState = 'failed'; });
+    if (tgGiftVisibilityObserver) tgGiftVisibilityObserver.observe(el);
+    else { el.dataset.tgsVisible = 'true'; loadTelegramGiftAnimation(el); }
   });
 }
 const tgGiftAnimationObserver = new MutationObserver(records => {
@@ -5578,6 +5602,34 @@ body {
 @media(max-height:650px){
   #caseOverlay.case-open-overlay{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(6px + env(safe-area-inset-bottom))}
   #caseOverlay .roulette-multi.has-five .roulette-strip-wrap{height:clamp(46px,calc((100dvh - 140px)/5),76px)!important}
+}
+</style>
+<style id="shiro-upgrade-gift-centering">
+/* Center Telegram gift artwork in upgrade target cards and selected slots. */
+#upgradePickerBackdrop .picker-item{ text-align:center!important; }
+#upgradePickerBackdrop .picker-item .gift-img{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;margin:0 auto 8px!important;
+  text-align:center!important;line-height:1!important;
+}
+#upgradePickerBackdrop .picker-item .gift-img>img,
+#upgradePickerBackdrop .picker-item .gift-img>svg,
+#upgradePickerBackdrop .picker-item .gift-img>.tg-gift-animation{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  margin-left:auto!important;margin-right:auto!important;
+}
+#upgradePickerBackdrop .picker-item .gift-img img,
+#upgradePickerBackdrop .picker-item .gift-img svg{
+  display:block!important;max-width:100%!important;object-fit:contain!important;
+}
+#page-upgrade .upgrade-slot .gift-img{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;
+}
+#page-upgrade .upgrade-slot .gift-img img,
+#page-upgrade .upgrade-slot .gift-img svg,
+#page-upgrade .upgrade-slot .gift-img .tg-gift-animation{
+  display:block!important;margin-left:auto!important;margin-right:auto!important;object-fit:contain!important;
 }
 </style>
 </body>

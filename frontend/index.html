@@ -6,6 +6,8 @@
 <title>ShiroGifts — Mini App</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -383,6 +385,11 @@
   .preview-drop{min-height:100px;background:var(--surface);border:1px solid var(--border);border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:9px 5px;overflow:hidden}
   .preview-drop .drop-img{font-size:35px;line-height:1.1}
   .preview-drop .drop-img svg{width:40px;height:40px}
+  .tg-gift-animation{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:40px;min-height:40px;position:relative;overflow:visible}
+  .tg-gift-animation>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;transition:opacity .18s ease}
+  .tg-gift-animation>svg{position:absolute!important;inset:0;width:100%!important;height:100%!important;overflow:visible}
+  .preview-drop .tg-gift-animation{width:48px;height:48px}
+
   .preview-drop .drop-name{font-size:11px;font-weight:800;line-height:1.25;color:var(--text-dim)}
   .case-preview-open:disabled{opacity:.55;cursor:wait}
   .case-fast-toggle{width:min(100%,380px);margin:-10px auto 18px;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 14px;border:1px solid rgba(130,158,220,.24);border-radius:13px;background:rgba(61,123,255,.09);color:var(--text-dim);font-size:12px;font-weight:800;cursor:pointer;box-sizing:border-box}
@@ -2773,6 +2780,37 @@ const chest=(a,b)=>`<svg class="ic case-chest-art" viewBox="0 0 96 96" xmlns="ht
   <path d="M34 11l2-5m26 5-2-5" stroke="#fff" stroke-width="2" opacity=".55" stroke-linecap="round"/>
 </svg>`;
 function imageAsset(url, alt) { return '<img src="' + url + '" alt="' + alt + '" loading="lazy" decoding="async">'; }
+function tgAnimatedNft(name, alt) {
+  const webp = 'https://cdn.jsdelivr.net/gh/ssamy2/TG_Photos@main/webp/by_name/' + name + '.webp';
+  const tgs = 'https://cdn.jsdelivr.net/gh/ssamy2/TG_Photos@main/tgs/by_name/' + name + '.tgs';
+  return '<span class="tg-gift-animation" data-tgs-url="' + tgs + '">' + imageAsset(webp, alt) + '</span>';
+}
+function initTelegramGiftAnimations(root) {
+  if (!window.lottie || !window.pako) return;
+  const scope = root || document;
+  scope.querySelectorAll('.tg-gift-animation:not([data-tgs-state])').forEach(el => {
+    el.dataset.tgsState = 'loading';
+    fetch(el.dataset.tgsUrl).then(response => {
+      if (!response.ok) throw new Error('TGS asset unavailable');
+      return response.arrayBuffer();
+    }).then(buffer => {
+      const json = JSON.parse(window.pako.ungzip(new Uint8Array(buffer), { to: 'string' }));
+      if (!el.isConnected) return;
+      const anim = window.lottie.loadAnimation({container:el,renderer:'svg',loop:true,autoplay:true,animationData:json});
+      el.dataset.tgsState = 'ready';
+      const fallback = el.querySelector('img');
+      if (fallback) fallback.style.opacity = '0';
+      anim.addEventListener('data_failed', () => { el.dataset.tgsState = 'failed'; });
+    }).catch(() => { el.dataset.tgsState = 'failed'; });
+  });
+}
+const tgGiftAnimationObserver = new MutationObserver(records => {
+  for (const record of records) for (const node of record.addedNodes) {
+    if (node.nodeType === 1) initTelegramGiftAnimations(node);
+  }
+});
+if (document.body) tgGiftAnimationObserver.observe(document.body, {childList:true,subtree:true});
+
 const CHEST_ART = 'https://dunb17ur4ymx4.cloudfront.net/packages/images/7db02202c553ac1308c93406bfc6508d325462c2.png';
 const casePhoto = imageAsset(CHEST_ART, '3D сундук кейса');
 // Свои иллюстрации в стиле TG-стикеров. Реальные картинки подарков подставляются в GIFTS[key].img как <img src=...> (см. getAvailableGifts).
@@ -2821,8 +2859,8 @@ const GIFTS = {
   plush_pepe: { name: 'Plush Pepe NFT', price: 480702, img: tgNft('plush_pepe','Plush Pepe NFT'), rarity: 'NFT · Мифический' },
   plush_pepe_royal: { name: 'Plush Pepe', price: 480702, img: tgNft('plush_pepe','Plush Pepe NFT').replace('<img ', '<img class="plush-royal" '), rarity: 'NFT · ДЖЕКПОТ' },
   diamond_ring: { name: 'Diamond Ring NFT', price: 2305, img: tgNft('diamond_ring','Diamond Ring NFT'), rarity: 'NFT' },
-  durovs_glasses: { name: 'Durov’s Glasses NFT', price: 20000, img: tgNft('durovs_glasses','Durov’s Glasses NFT'), rarity: 'NFT' },
-  durovs_cap: { name: 'Durov’s Cap NFT', price: 46400, img: tgNft('durovs_cap','Durov’s Cap NFT'), rarity: 'NFT' },
+  durovs_glasses: { name: 'Durov’s Glasses NFT', price: 20000, img: tgAnimatedNft('durovs_glasses','durovs glasses'), rarity: 'NFT' },
+  durovs_cap: { name: 'Durov’s Cap NFT', price: 46400, img: tgAnimatedNft('durovs_cap','durovs cap'), rarity: 'NFT' },
   resistance_dog: { name: 'Resistance Dog NFT', price: 35000, img: tgNft('resistance_dog','Resistance Dog NFT'), rarity: 'NFT' },
   precious_peach: { name: 'Precious Peach NFT', price: 19572, img: tgNft('precious_peach','Precious Peach NFT'), rarity: 'NFT' },
   scared_cat: { name: 'Scared Cat NFT', price: 19099, img: tgNft('scared_cat','Scared Cat NFT'), rarity: 'NFT' },
@@ -2860,13 +2898,13 @@ const GIFTS = {
   holiday_drink: { name: 'Holiday Drink NFT', price: 551, img: tgNft('holiday_drink','Holiday Drink NFT'), rarity: 'NFT · Средний' },
   winter_wreath: { name: 'Winter Wreath NFT', price: 590, img: tgNft('winter_wreath','Winter Wreath NFT'), rarity: 'NFT · Средний' },
   love_potion: { name: 'Love Potion NFT', price: 1820, img: tgNft('love_potion','Love Potion NFT'), rarity: 'NFT · Средний' },
-  snoop_cigar: { name: 'Snoop Cigar NFT', price: 2100, img: tgNft('snoop_cigar','Snoop Cigar NFT'), rarity: 'NFT · Средний' },
+  snoop_cigar: { name: 'Snoop Cigar NFT', price: 2100, img: tgAnimatedNft('snoop_cigar','snoop cigar'), rarity: 'NFT · Средний' },
   crystal_ball: { name: 'Crystal Ball NFT', price: 1510, img: tgNft('crystal_ball','Crystal Ball NFT'), rarity: 'NFT · Средний' },
   sky_stilettos: { name: 'Sky Stilettos NFT', price: 2480, img: tgNft('sky_stilettos','Sky Stilettos NFT'), rarity: 'NFT · Средний' },
   ufc_strike: { name: 'UFC Strike NFT', price: 2010, img: tgNft('ufc_strike','UFC Strike NFT'), rarity: 'NFT · Средний' },
   ionic_dryer: { name: 'Ionic Dryer NFT', price: 1910, img: tgNft('ionic_dryer','Ionic Dryer NFT'), rarity: 'NFT · Средний' },
   neko_helmet: { name: 'Neko Helmet NFT', price: 4520, img: tgNft('neko_helmet','Neko Helmet NFT'), rarity: 'NFT · Средний' },
-  swiss_watch: { name: 'Swiss Watch NFT', price: 8000, img: tgNft('swiss_watch','Swiss Watch NFT'), rarity: 'NFT · Средний' },
+  swiss_watch: { name: 'Swiss Watch NFT', price: 8000, img: tgAnimatedNft('swiss_watch','swiss watch'), rarity: 'NFT · Средний' },
   perfume_bottle: { name: 'Perfume Bottle NFT', price: 9050, img: tgNft('perfume_bottle','Perfume Bottle NFT'), rarity: 'NFT · Средний' },
   gift_box: { name: 'Подарочная коробка', price: 25, img: tgGift('5170250947678437525','Telegram подарок — подарочная коробка'), rarity: 'Обычный' },
   artisan_brick: { name: "Artisan Brick NFT", price: 7900, img: tgNft('artisan_brick', 'Artisan Brick NFT'), rarity: "NFT · Легендарный" },
@@ -2874,7 +2912,7 @@ const GIFTS = {
   big_year: { name: "Big Year NFT", price: 480, img: tgNft('big_year', 'Big Year NFT'), rarity: "NFT · Эпический" },
   bling_binky: { name: "Bling Binky NFT", price: 2900, img: tgNft('bling_binky', 'Bling Binky NFT'), rarity: "NFT · Эпический" },
   bonded_ring: { name: "Bonded Ring NFT", price: 4773, img: tgNft('bonded_ring', 'Bonded Ring NFT'), rarity: "NFT · Эпический" },
-  bow_tie: { name: "Bow Tie NFT", price: 800, img: tgNft('bow_tie', 'Bow Tie NFT'), rarity: "NFT · Эпический" },
+  bow_tie: { name: "Bow Tie NFT", price: 800, img: tgAnimatedNft('bow_tie','bow tie'), rarity: "NFT · Эпический" },
   candy_cane: { name: "Candy Cane NFT", price: 470, img: tgNft('candy_cane', 'Candy Cane NFT'), rarity: "NFT · Эпический" },
   clover_pin: { name: "Clover Pin NFT", price: 580, img: tgNft('clover_pin', 'Clover Pin NFT'), rarity: "NFT · Эпический" },
   cookie_heart: { name: "Cookie Heart NFT", price: 580, img: tgNft('cookie_heart', 'Cookie Heart NFT'), rarity: "NFT · Эпический" },
@@ -2930,7 +2968,7 @@ const GIFTS = {
   toy_bear: { name: "Toy Bear NFT", price: 3868, img: tgNft('toy_bear', 'Toy Bear NFT'), rarity: "NFT · Эпический" },
   trapped_heart: { name: "Trapped Heart NFT", price: 1949, img: tgNft('trapped_heart', 'Trapped Heart NFT'), rarity: "NFT · Эпический" },
   valentine_box: { name: "Valentine Box NFT", price: 1397, img: tgNft('valentine_box', 'Valentine Box NFT'), rarity: "NFT · Эпический" },
-  vintage_cigar: { name: "Vintage Cigar NFT", price: 5290, img: tgNft('vintage_cigar', 'Vintage Cigar NFT'), rarity: "NFT · Эпический" },
+  vintage_cigar: { name: "Vintage Cigar NFT", price: 5290, img: tgAnimatedNft('vintage_cigar','vintage cigar'), rarity: "NFT · Эпический" },
   voodoo_doll: { name: "Voodoo Doll NFT", price: 4300, img: tgNft('voodoo_doll', 'Voodoo Doll NFT'), rarity: "NFT · Эпический" },
   westside_sign: { name: "Westside Sign NFT", price: 12500, img: tgNft('westside_sign', 'Westside Sign NFT'), rarity: "NFT · Легендарный" },
   whip_cupcake: { name: "Whip Cupcake NFT", price: 469, img: tgNft('whip_cupcake', 'Whip Cupcake NFT'), rarity: "NFT · Эпический" },
@@ -2940,7 +2978,7 @@ const GIFTS = {
   victory_medal: { name: "Victory Medal NFT", price: 515, img: tgNft('victory_medal', 'Victory Medal NFT'), rarity: "NFT · Эпический" },
   pool_float: { name: "Pool Float NFT", price: 478, img: tgNft('pool_float', 'Pool Float NFT'), rarity: "NFT · Эпический" },
   surge_board: { name: "Surge Board NFT", price: 750, img: tgNft('surge_board', 'Surge Board NFT'), rarity: "NFT · Эпический" },
-  mood_pack: { name: "Mood Pack NFT", price: 800, img: tgNft('mood_pack', 'Mood Pack NFT'), rarity: "NFT · Эпический" },
+  mood_pack: { name: "Mood Pack NFT", price: 800, img: tgAnimatedNft('mood_pack','mood pack'), rarity: "NFT · Эпический" },
   rare_bird: { name: "Rare Bird NFT", price: 3171, img: tgNft('rare_bird', 'Rare Bird NFT'), rarity: "NFT · Эпический" },
   liberty_figure: { name: "Liberty Figure NFT", price: 642, img: tgNft('liberty_figure', 'Liberty Figure NFT'), rarity: "NFT · Эпический" },
   algorithm_cup: { name: "Algorithm Cup NFT", price: 153500, img: tgNft('algorithm_cup', 'Algorithm Cup NFT'), rarity: "NFT · Мифический" },

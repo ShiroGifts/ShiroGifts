@@ -176,6 +176,7 @@
   .upgrade-spin-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:2px 0 16px}
   .upgrade-spin-modes button{min-width:0;padding:10px 5px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text-dim);font-size:11px;font-weight:800;line-height:1.2;cursor:pointer}
   .upgrade-spin-modes button.active{border-color:var(--accent);background:var(--surface-3);color:var(--text)}
+.upgrade-action-row [data-spin-mode].active{background:linear-gradient(145deg,rgba(255,213,92,.38),rgba(183,126,28,.2))!important;border-color:rgba(255,220,125,.85)!important;color:#fff3bd!important;box-shadow:0 0 0 2px rgba(255,205,75,.18),0 0 18px rgba(255,190,45,.42),inset 0 1px 0 rgba(255,255,255,.22)!important;transform:translateY(-1px)}
   .wheel-wrap {
     position:relative; width:240px; height:240px; margin:0 auto 10px;
   }
@@ -3867,7 +3868,7 @@ function setUpgradeSpinMode(mode) {
   if (!['fast','classic','gamble'].includes(mode)) return;
   upgradeSpinMode = mode;
   try { localStorage.setItem('shiro_upgrade_spin', mode); } catch (_) {}
-  document.querySelectorAll('.upgrade-spin-modes [data-spin-mode]').forEach(button => button.classList.toggle('active', button.dataset.spinMode === mode));
+  document.querySelectorAll('[data-spin-mode]').forEach(button => { const active = button.dataset.spinMode === mode; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
 }
 function renderUpgrade() {
   setUpgradeSpinMode(upgradeSpinMode);
@@ -4181,7 +4182,7 @@ async function doUpgrade() {
     const pointer = document.getElementById('wheelPointer');
     const wheel = document.getElementById('wheel');
     const chanceEl = document.getElementById('chanceVal');
-    const spin = ({fast:{ms:2500,turns:5,ease:'cubic-bezier(.2,.7,.25,1)'},classic:{ms:5500,turns:7,ease:'cubic-bezier(.12,.62,.22,1)'},gamble:{ms:8500,turns:12,ease:'cubic-bezier(.08,.72,.12,1)'}})[upgradeSpinMode];
+    const spin = {ms:8500,turns:12,ease:'cubic-bezier(.08,.72,.12,1)'}; // Сохраняем прежнюю азартную анимацию независимо от подсветки молнии.
     const x2Available=!!result.x2Available,doubleReward=!!result.doubleReward;
     renderUpgradeWheelSecret(chance,x2Available);
     const blueWidth=chance*360,secretWidth=Math.min(36,blueWidth);

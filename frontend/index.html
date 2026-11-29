@@ -3852,23 +3852,19 @@ async function sellCaseRewards() {
 }
 // В движущейся рулетке используем только статичные превью: TGS/Lottie запускаем после остановки, в карточке выигрыша.
 function rouletteStaticGiftImage(item) {
-  // В рулетке изображения должны загружаться сразу и иметь отдельный CSS-класс:
-  // общие правила карточек подарков не должны схлопывать их размеры.
-  return String(item?.img || '🎁')
-    .replace(/class=(["'])tg-gift-animation\1/g, 'class=$1roulette-static-gift$1')
-    .replace(/\sdata-tgs-url=(["']).*?\1/g, '')
-    .replace(/\sdata-tgs-state=(["']).*?\1/g, '')
-    .replace(/<img\b([^>]*)>/i, (tag, attrs) => {
-      let clean = attrs
-        .replace(/\sloading=(["']).*?\1/gi, '')
-        .replace(/\sdecoding=(["']).*?\1/gi, '');
-      if (/\sclass=(["']).*?\1/i.test(clean)) {
-        clean = clean.replace(/\sclass=(["'])(.*?)\1/i, (match, quote, classes) => ' class='+quote+(classes+' roulette-gift-image').trim()+quote);
-      } else {
-        clean += ' class="roulette-gift-image"';
-      }
-      return '<img'+clean+' loading="eager" decoding="async">';
-    });
+  // В рулетке используем только статичные превью: без TGS/Lottie и без обёрток,
+  // которые могут скрывать fallback-картинку после старта анимации.
+  const html = String(item?.img || '🎁');
+  const match = html.match(/<img\\b[^>]*>/i);
+  if (!match) return html.replace(/<span\\b[^>]*class=(["'])[^"']*tg-gift-animation[^"']*\\1[^>]*>/gi, '').replace(/<\\/span>/gi, '');
+  let tag = match[0];
+  tag = tag.replace(/\\sloading=(["']).*?\\1/gi, '').replace(/\\sdecoding=(["']).*?\\1/gi, '');
+  if (/\\sclass=(["']).*?\\1/i.test(tag)) {
+    tag = tag.replace(/\\sclass=(["'])(.*?)\\1/i, ' class="roulette-gift-image"');
+  } else {
+    tag = tag.replace(/>$/, ' class="roulette-gift-image">');
+  }
+  return tag.replace(/>$/, ' loading="eager" decoding="async" onerror="this.style.visibility=\'hidden\'">');
 }
 function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimation = false, inventoryIds = []) {
   const overlay=document.getElementById('caseOverlay'),result=document.getElementById('caseResult'),multi=document.getElementById('rouletteMulti');

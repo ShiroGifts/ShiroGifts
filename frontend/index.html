@@ -3852,14 +3852,19 @@ async function sellCaseRewards() {
 }
 // В движущейся рулетке используем только статичные превью: TGS/Lottie запускаем после остановки, в карточке выигрыша.
 function rouletteStaticGiftImage(item) {
-  // Сохраняем исходную статичную картинку внутри обёртки, но меняем класс,
-  // чтобы MutationObserver не запускал TGS/Lottie в движущейся полосе.
+  // В рулетке изображения должны загружаться сразу и иметь отдельный CSS-класс:
+  // общие правила карточек подарков не должны схлопывать их размеры.
   return String(item?.img || '🎁')
     .replace(/class=(["'])tg-gift-animation\1/g, 'class=$1roulette-static-gift$1')
     .replace(/\sdata-tgs-url=(["']).*?\1/g, '')
     .replace(/\sdata-tgs-state=(["']).*?\1/g, '')
-    .replace(/\sloading=(["'])lazy\1/gi, ' loading="eager"')
-    .replace(/\sdecoding=(["'])async\1/gi, '');
+    .replace(/<img\b([^>]*)>/i, (tag, attrs) => {
+      const clean = attrs
+        .replace(/\sloading=(["']).*?\1/gi, '')
+        .replace(/\sdecoding=(["']).*?\1/gi, '')
+        .replace(/\sclass=(["'])(.*?)\1/i, (match, quote, classes) => ' class='+quote+classes+' roulette-gift-image'+quote);
+      return '<img'+clean+' class="roulette-gift-image" loading="eager" decoding="async">';
+    });
 }
 function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimation = false, inventoryIds = []) {
   const overlay=document.getElementById('caseOverlay'),result=document.getElementById('caseResult'),multi=document.getElementById('rouletteMulti');
@@ -3875,7 +3880,7 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
       const item=dropMeta(key);if(demo&&item.type==='gift')addDemoInventoryGift(key);
       const valueText=item.type==='gift'?money(item.price||0):item.type==='stars'?'+'+money(item.amount):'Пусто';
       const rarity=dropRarityInfo(item);
-      return '<div class="multi-reward '+rarity.cls+'"><div class="big-img">'+item.img+'</div><strong>'+item.name+'</strong><small>'+valueText+'</small></div>';
+      return '<div class="multi-reward '+rarity.cls+'"><span class="reward-rarity-label">'+rarity.label+'</span><div class="big-img">'+item.img+'</div><strong>'+item.name+'</strong><small>'+valueText+'</small></div>';
     }).join('');
     const sellBtn=document.getElementById('caseSellRewardsBtn');
     if(sellBtn){sellBtn.style.display=caseRewardInventoryIds.length&&!demo?'':'none';sellBtn.disabled=false;sellBtn.textContent='Проверяем цену продажи…';if(caseRewardInventoryIds.length&&!demo){apiRequest('/api/inventory/sell-case-rewards-preview',{method:'POST',body:JSON.stringify({inventoryIds:caseRewardInventoryIds})}).then(preview=>{
@@ -5503,6 +5508,17 @@ body {
 #caseOverlay .roulette-item .gift-img .roulette-static-gift{display:flex!important;width:72px!important;height:72px!important;min-width:0!important;min-height:0!important;align-items:center!important;justify-content:center!important;position:relative!important;overflow:hidden!important;flex:0 0 72px!important}
 #caseOverlay .roulette-item .gift-img .roulette-static-gift img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
 #caseOverlay .roulette-item .gift-img>img{display:block!important;width:72px!important;height:72px!important;max-width:100%!important;max-height:72px!important;object-fit:contain!important}
+#caseOverlay .roulette-item .gift-img img.roulette-gift-image{display:block!important;visibility:visible!important;opacity:1!important;width:84px!important;height:84px!important;min-width:84px!important;min-height:84px!important;max-width:84px!important;max-height:84px!important;object-fit:contain!important;flex:0 0 84px!important;position:relative!important;z-index:1!important}
+#caseOverlay .roulette-item .gift-img .roulette-static-gift img.roulette-gift-image{width:84px!important;height:84px!important;min-width:84px!important;min-height:84px!important;max-width:84px!important;max-height:84px!important}
+#caseOverlay .multi-reward .reward-rarity-label{display:inline-flex;align-items:center;justify-content:center;max-width:100%;margin:0 auto 2px;padding:4px 10px;border:1px solid var(--reward-rarity-border,rgba(160,180,225,.42));border-radius:999px;color:var(--reward-rarity-text,#dce7ff);background:var(--reward-rarity-bg,rgba(160,180,225,.08));font-size:10px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;text-shadow:0 0 12px var(--reward-rarity-glow,transparent);box-shadow:0 0 14px var(--reward-rarity-glow,transparent)}
+#caseOverlay .multi-reward.rarity-common{--reward-rarity-text:#9bcaff}
+#caseOverlay .multi-reward.rarity-rare{--reward-rarity-text:#7be4ff}
+#caseOverlay .multi-reward.rarity-epic{--reward-rarity-text:#d0a6ff}
+#caseOverlay .multi-reward.rarity-legendary{--reward-rarity-text:#ffdc83}
+#caseOverlay .multi-reward.rarity-mythic{--reward-rarity-text:#ff899b}
+#caseOverlay .multi-reward.rarity-nft{--reward-rarity-text:#e0baff}
+#caseOverlay .multi-reward.rarity-empty{--reward-rarity-text:#b7c1d2}
+#caseOverlay .multi-rewards.has-many .multi-reward .reward-rarity-label{font-size:clamp(5px,1.35vw,8px);padding:2px 4px;letter-spacing:.04em;margin-bottom:1px}
 /* Карточка выигрыша: крупная квадратная зона подарка и цвет рамки по редкости */
 #caseOverlay .multi-reward{min-height:190px;box-sizing:border-box;border-width:1.5px!important;border-color:var(--reward-rarity-border,rgba(160,180,225,.3))!important;background:linear-gradient(145deg,var(--reward-rarity-bg,rgba(255,255,255,.13)),rgba(19,29,52,.68))!important;box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.18),0 0 18px var(--reward-rarity-glow,rgba(100,150,255,.12))}
 #caseOverlay .multi-reward .big-img{width:88px;height:88px;flex:0 0 88px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;overflow:hidden}

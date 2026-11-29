@@ -2797,9 +2797,11 @@ function initTelegramGiftAnimations(root) {
       const json = JSON.parse(window.pako.ungzip(new Uint8Array(buffer), { to: 'string' }));
       if (!el.isConnected) return;
       const anim = window.lottie.loadAnimation({container:el,renderer:'svg',loop:true,autoplay:true,animationData:json});
-      el.dataset.tgsState = 'ready';
-      const fallback = el.querySelector('img');
-      if (fallback) fallback.style.opacity = '0';
+      anim.addEventListener('DOMLoaded', () => {
+        el.dataset.tgsState = 'ready';
+        const fallback = el.querySelector('img');
+        if (fallback) fallback.style.opacity = '0';
+      });
       anim.addEventListener('data_failed', () => { el.dataset.tgsState = 'failed'; });
     }).catch(() => { el.dataset.tgsState = 'failed'; });
   });

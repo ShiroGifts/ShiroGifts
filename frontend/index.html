@@ -2268,11 +2268,8 @@ html {
 body {
   min-height: 100%;
   min-height: 100dvh;
-  padding-bottom: calc(88px + var(--shiro-safe-bottom)) !important;
+  padding-bottom: 88px !important;
   overflow-x: clip;
-}
-.nav {
-  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
 }
 @supports (height: 100dvh) {
   .page { min-height: 0; }
@@ -2281,7 +2278,7 @@ html.shiro-tg-fullscreen .header {
   /* Telegram's fullscreen top chrome (status + Close/menu controls) occupies this area. */
   position: relative !important;
   top: auto !important;
-  padding-top: max(176px, calc(116px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
+  padding-top: max(141px, calc(81px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
   padding-bottom: 10px !important;
   z-index: 10;
   scroll-margin-top: 12px;
@@ -2297,7 +2294,7 @@ html.shiro-tg-fullscreen body {
 }
 @media (max-height: 700px) {
   html.shiro-tg-fullscreen .header {
-    padding-top: max(150px, calc(90px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
+    padding-top: max(120px, calc(72px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
   }
 }
 </style>

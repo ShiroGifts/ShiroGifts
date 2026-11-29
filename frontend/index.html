@@ -2297,6 +2297,21 @@ html.shiro-tg-fullscreen body {
     padding-top: max(120px, calc(72px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
   }
 }
+
+/* SHIRO POSITION MICRO ADJUSTMENT */
+@media (max-width: 700px) {
+  .nav {
+    transform: translate(-50%, 5%) !important;
+  }
+  html.shiro-tg-fullscreen .header {
+    padding-top: max(127px, calc(73px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  html.shiro-tg-fullscreen .header {
+    padding-top: max(108px, calc(65px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))) !important;
+  }
+}
 </style>
 </head>
 <body>

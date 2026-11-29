@@ -3852,13 +3852,14 @@ async function sellCaseRewards() {
 }
 // В движущейся рулетке используем только статичные превью: TGS/Lottie запускаем после остановки, в карточке выигрыша.
 function rouletteStaticGiftImage(item) {
-  const html = String(item?.img || '');
-  const fallback = html.match(/<img\b[^>]*>/i);
-  if (fallback) return fallback[0]
-    .replace(/\sloading=(["']).*?\1/i, '')
-    .replace(/\sdecoding=(["']).*?\1/i, '');
-  return html.replace(/class=(["'])tg-gift-animation\1/g, 'class=$1tg-gift-animation-disabled$1')
-    .replace(/data-tgs-url=(["']).*?\1/g, '');
+  // Сохраняем исходную статичную картинку внутри обёртки, но меняем класс,
+  // чтобы MutationObserver не запускал TGS/Lottie в движущейся полосе.
+  return String(item?.img || '🎁')
+    .replace(/class=(["'])tg-gift-animation\1/g, 'class=$1roulette-static-gift$1')
+    .replace(/\sdata-tgs-url=(["']).*?\1/g, '')
+    .replace(/\sdata-tgs-state=(["']).*?\1/g, '')
+    .replace(/\sloading=(["'])lazy\1/gi, ' loading="eager"')
+    .replace(/\sdecoding=(["'])async\1/gi, '');
 }
 function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimation = false, inventoryIds = []) {
   const overlay=document.getElementById('caseOverlay'),result=document.getElementById('caseResult'),multi=document.getElementById('rouletteMulti');
@@ -3873,7 +3874,8 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
     rewardGrid.innerHTML=winners.map(key=>{
       const item=dropMeta(key);if(demo&&item.type==='gift')addDemoInventoryGift(key);
       const valueText=item.type==='gift'?money(item.price||0):item.type==='stars'?'+'+money(item.amount):'Пусто';
-      return '<div class="multi-reward"><div class="big-img">'+item.img+'</div><strong>'+item.name+'</strong><small>'+valueText+'</small></div>';
+      const rarity=dropRarityInfo(item);
+      return '<div class="multi-reward '+rarity.cls+'"><div class="big-img">'+item.img+'</div><strong>'+item.name+'</strong><small>'+valueText+'</small></div>';
     }).join('');
     const sellBtn=document.getElementById('caseSellRewardsBtn');
     if(sellBtn){sellBtn.style.display=caseRewardInventoryIds.length&&!demo?'':'none';sellBtn.disabled=false;sellBtn.textContent='Проверяем цену продажи…';if(caseRewardInventoryIds.length&&!demo){apiRequest('/api/inventory/sell-case-rewards-preview',{method:'POST',body:JSON.stringify({inventoryIds:caseRewardInventoryIds})}).then(preview=>{
@@ -5497,6 +5499,24 @@ body {
 }
 #caseOverlay .multi-reward .big-img{height:clamp(54px,11vw,72px);font-size:clamp(42px,9vw,58px);margin:0}
 #caseOverlay .multi-reward .big-img img,#caseOverlay .multi-reward .big-img svg{max-width:88px!important;max-height:72px!important;object-fit:contain!important}
+/* Статичные превью в рулетке: та же картинка, но без запуска TGS-анимации */
+#caseOverlay .roulette-item .gift-img .roulette-static-gift{display:flex!important;width:72px!important;height:72px!important;min-width:0!important;min-height:0!important;align-items:center!important;justify-content:center!important;position:relative!important;overflow:hidden!important;flex:0 0 72px!important}
+#caseOverlay .roulette-item .gift-img .roulette-static-gift img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+#caseOverlay .roulette-item .gift-img>img{display:block!important;width:72px!important;height:72px!important;max-width:100%!important;max-height:72px!important;object-fit:contain!important}
+/* Карточка выигрыша: крупная квадратная зона подарка и цвет рамки по редкости */
+#caseOverlay .multi-reward{min-height:190px;box-sizing:border-box;border-width:1.5px!important;border-color:var(--reward-rarity-border,rgba(160,180,225,.3))!important;background:linear-gradient(145deg,var(--reward-rarity-bg,rgba(255,255,255,.13)),rgba(19,29,52,.68))!important;box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.18),0 0 18px var(--reward-rarity-glow,rgba(100,150,255,.12))}
+#caseOverlay .multi-reward .big-img{width:88px;height:88px;flex:0 0 88px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#caseOverlay .multi-reward .big-img img,#caseOverlay .multi-reward .big-img svg{width:88px!important;height:88px!important;max-width:88px!important;max-height:88px!important;object-fit:contain!important}
+#caseOverlay .multi-reward.rarity-common{--reward-rarity-border:rgba(80,164,255,.72);--reward-rarity-bg:rgba(54,143,255,.18);--reward-rarity-glow:rgba(80,164,255,.2)}
+#caseOverlay .multi-reward.rarity-rare{--reward-rarity-border:rgba(75,214,255,.78);--reward-rarity-bg:rgba(43,205,255,.16);--reward-rarity-glow:rgba(75,214,255,.2)}
+#caseOverlay .multi-reward.rarity-epic{--reward-rarity-border:rgba(186,128,255,.82);--reward-rarity-bg:rgba(166,99,255,.18);--reward-rarity-glow:rgba(186,128,255,.22)}
+#caseOverlay .multi-reward.rarity-legendary{--reward-rarity-border:rgba(255,205,90,.9);--reward-rarity-bg:rgba(255,190,54,.2);--reward-rarity-glow:rgba(255,190,54,.28)}
+#caseOverlay .multi-reward.rarity-mythic{--reward-rarity-border:rgba(255,92,112,.88);--reward-rarity-bg:rgba(255,57,88,.19);--reward-rarity-glow:rgba(255,57,88,.25)}
+#caseOverlay .multi-reward.rarity-nft{--reward-rarity-border:rgba(202,151,255,.82);--reward-rarity-bg:rgba(192,127,255,.18);--reward-rarity-glow:rgba(192,127,255,.22)}
+#caseOverlay .multi-reward.rarity-empty{--reward-rarity-border:rgba(160,174,198,.42);--reward-rarity-bg:rgba(160,174,198,.08);--reward-rarity-glow:rgba(160,174,198,.08)}
+#caseOverlay .multi-rewards.has-many .multi-reward{min-height:100px}
+#caseOverlay .multi-rewards.has-many .multi-reward .big-img{width:48px;height:48px;flex-basis:48px}
+#caseOverlay .multi-rewards.has-many .multi-reward .big-img img,#caseOverlay .multi-rewards.has-many .multi-reward .big-img svg{width:48px!important;height:48px!important;max-width:48px!important;max-height:48px!important}
 #caseOverlay .multi-reward strong{font-size:clamp(10px,2.7vw,13px)}
 #caseOverlay .multi-reward small{font-size:clamp(9px,2.3vw,11px)}
 #caseOverlay .case-result-actions{max-width:660px}

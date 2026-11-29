@@ -4198,7 +4198,8 @@ async function doUpgrade() {
   const fromItem = inventory.find(i => i.uid === upgradeFromUid);
   if (!fromItem || fromItem.status !== 'owned') { haptic('error'); return toast('Предмет недоступен', true); }
   const fromGift = GIFTS[fromItem.gift];
-  const toGift = GIFTS[upgradeToKey];
+  const targetGiftKey = upgradeToKey;
+  const toGift = GIFTS[targetGiftKey];
   if (!fromGift || !toGift || toGift.price <= fromGift.price) return toast('Некорректная пара', true);
   if (calcChance(fromItem.gift, upgradeToKey) < MIN_UPGRADE_CHANCE) return toast('Нельзя апгрейдить: шанс ниже 0,5%.', true);
 
@@ -4281,7 +4282,7 @@ async function doUpgrade() {
       upgradeFromUid = null;
       upgradeToKey = null;
       upgradeBusy=false; renderInventory(); renderUpgrade();
-      if (success) showUpgradeOutcome(toGift, null, !!doubleReward, true, upgradeToKey);
+      if (success) showUpgradeOutcome(toGift, null, !!doubleReward, true, targetGiftKey);
       else showUpgradeFailure();
       return;
     }
@@ -4293,9 +4294,9 @@ async function doUpgrade() {
     upgradeFromUid = null;
     upgradeToKey = null;
     if (success) {
-      const newReward = inventory.find(item => !inventoryIdsBeforeSpin.has(String(item.uid)) && item.gift === upgradeTargetKey && item.status === 'owned')
-        || inventory.find(item => item.gift === toGift.key && item.status === 'owned');
-      showUpgradeOutcome(toGift, newReward?.uid || null, !!doubleReward, false, upgradeToKey);
+      const newReward = inventory.find(item => !inventoryIdsBeforeSpin.has(String(item.uid)) && item.gift === targetGiftKey && item.status === 'owned')
+        || inventory.find(item => item.gift === targetGiftKey && item.status === 'owned');
+      showUpgradeOutcome(toGift, newReward?.uid || null, !!doubleReward, false, targetGiftKey);
     } else showUpgradeFailure();
   } catch (error) {
     const messages = {

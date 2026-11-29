@@ -177,6 +177,8 @@
   .upgrade-spin-modes button{min-width:0;padding:10px 5px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text-dim);font-size:11px;font-weight:800;line-height:1.2;cursor:pointer}
   .upgrade-spin-modes button.active{border-color:var(--accent);background:var(--surface-3);color:var(--text)}
 .upgrade-action-row [data-spin-mode].active{background:linear-gradient(145deg,rgba(255,213,92,.38),rgba(183,126,28,.2))!important;border-color:rgba(255,220,125,.85)!important;color:#fff3bd!important;box-shadow:0 0 0 2px rgba(255,205,75,.18),0 0 18px rgba(255,190,45,.42),inset 0 1px 0 rgba(255,255,255,.22)!important;transform:translateY(-1px)}
+.upgrade-action-row .upgrade-lightning-toggle{display:flex;align-items:center;justify-content:center;border:1.5px solid #596174;border-radius:14px;background:linear-gradient(145deg,#252b38,#171c27);color:#778196;font-size:24px;font-weight:900;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s,color .18s,transform .18s;filter:grayscale(1);opacity:.72}
+.upgrade-action-row .upgrade-lightning-toggle.is-on{background:linear-gradient(145deg,#fff0a6,#ffc42e 55%,#e58a12)!important;border:2px solid #fff0a6!important;color:#3a2100!important;filter:none;opacity:1;box-shadow:0 0 0 3px rgba(255,196,46,.25),0 0 22px rgba(255,183,35,.9),inset 0 1px 3px rgba(255,255,255,.85)!important;transform:scale(1.04)}
   .wheel-wrap {
     position:relative; width:240px; height:240px; margin:0 auto 10px;
   }
@@ -2413,7 +2415,7 @@ body.theme-dark .theme-choice button.active{background:#34425d;color:#fff}
     </div>
     <div class="chance" id="chanceVal">—</div>
     <div class="upgrade-action-row" style="display:flex;gap:8px;align-items:stretch">
-      <button type="button" data-spin-mode="fast" onclick="setUpgradeSpinMode('fast')" aria-label="Быстрая прокрутка" title="Быстрая прокрутка" style="flex:0 0 52px;min-width:52px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);color:var(--gold);font-size:22px">⚡</button>
+      <button type="button" id="upgradeLightningToggle" class="upgrade-lightning-toggle" onclick="toggleUpgradeLightning()" aria-label="Молния выключена" aria-pressed="false" title="Ускорение выключено" style="flex:0 0 52px;min-width:52px">⚡</button>
       <button class="btn-big" id="upgradeBtn" onclick="doUpgrade()" disabled style="flex:1">Выберите предметы</button>
     </div>
   </div>
@@ -2887,6 +2889,22 @@ let upgradeToKey = null;
 let upgradeBusy = false;
 let upgradeDesiredChance = 30;
 let upgradeSpinMode = 'gamble';
+let upgradeLightningEnabled = false;
+try { upgradeLightningEnabled = localStorage.getItem('shiro_upgrade_lightning') === 'on'; } catch (_) {}
+function toggleUpgradeLightning() {
+  upgradeLightningEnabled = !upgradeLightningEnabled;
+  try { localStorage.setItem('shiro_upgrade_lightning', upgradeLightningEnabled ? 'on' : 'off'); } catch (_) {}
+  renderUpgradeLightning();
+  haptic('light');
+}
+function renderUpgradeLightning() {
+  const button = document.getElementById('upgradeLightningToggle');
+  if (!button) return;
+  button.classList.toggle('is-on', upgradeLightningEnabled);
+  button.setAttribute('aria-pressed', String(upgradeLightningEnabled));
+  button.setAttribute('aria-label', upgradeLightningEnabled ? 'Молния включена' : 'Молния выключена');
+  button.title = upgradeLightningEnabled ? 'Молния включена' : 'Ускорение выключено';
+}
 
 let freeCaseAvailable = false;
 let freeCaseCooldownEnd = 0;
@@ -3871,7 +3889,9 @@ function setUpgradeSpinMode(mode) {
   document.querySelectorAll('[data-spin-mode]').forEach(button => { const active = button.dataset.spinMode === mode; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
 }
 function renderUpgrade() {
-  setUpgradeSpinMode(upgradeSpinMode);
+  upgradeSpinMode = 'gamble';
+  setUpgradeSpinMode('gamble');
+  renderUpgradeLightning();
   updateUpgradeSlots();
   const fromShort=document.getElementById('fromSelectedShort');
   const toShort=document.getElementById('toSelectedShort');

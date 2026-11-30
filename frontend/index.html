@@ -2572,8 +2572,9 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
       <button class="crash-wager-icon" id="crashGiftBetButton" type="button" onclick="openCrashGiftPicker()" aria-label="Ставка подарком" title="Ставка подарком">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20h36v22H6zM4 13h40v8H4zM24 13v29M24 13H14.5a5 5 0 1 1 4.7-6.7C21 9.7 24 13 24 13zm0 0h9.5a5 5 0 1 0-4.7-6.7C27 9.7 24 13 24 13z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ставка</span>
       </button>
+      <button class="btn-cashout" id="crashBtn" type="button" onclick="crashAction()" disabled>Забрать</button>
     </div>
-    <div class="crash-controls"><button class="btn-cashout" id="crashBtn" onclick="crashAction()">Забрать</button></div>
+    <div class="crash-controls" style="display:none!important"></div>
     <div id="crashPreorderStatus" class="crash-preorder-status" aria-live="polite"></div>
     <button id="crashPreorderCancel" class="crash-preorder-cancel" type="button" onclick="cancelCrashPreorder()" style="display:none">Отменить ставку</button>
     <div class="crash-legacy-controls" aria-hidden="true">
@@ -2681,6 +2682,14 @@ if (tg) {
   tg.ready();
   tg.expand();
   if (tg.setHeaderColor) tg.setHeaderColor('#12141a');
+  if (tg.BackButton) {
+    tg.BackButton.show();
+    tg.BackButton.onClick(() => {
+      const active = document.querySelector('.page.active');
+      if (active && active.id !== 'page-cases') switchPage('cases');
+      else if (tg.close) tg.close();
+    });
+  }
 }
 
 // Keep Telegram's native top controls clear of the app profile header.
@@ -4862,10 +4871,9 @@ function drawCrash() {
   const current=Math.max(1,crashMult);
   const maxLog=Math.max(Math.log(10),Math.log(current)*1.18);
   ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.font=`700 ${Math.max(10,11*k)}px Montserrat, sans-serif`;
-  levels.forEach(m=>{const y=H-62*k-(Math.log(m)/maxLog)*(H-42*k);if(y<8||y>H-8)return;
-    const passed=current>=m;ctx.fillStyle=passed?'rgba(147,204,255,.9)':'rgba(151,171,198,.36)';
-    ctx.fillText(m.toFixed(2)+'x',8*k,y);
-    if(passed){ctx.fillStyle='rgba(147,204,255,.7)';ctx.fillRect(8*k,y+8*k,Math.min(24*k,Math.max(5*k,Math.log(current/m+1)*8*k)),1)}
+  levels.filter(m=>m>=current-0.0001).forEach(m=>{const relative=m/current;const y=H-62*k-(Math.log(relative)/Math.max(Math.log(10),Math.log(Math.max(1.01,Math.max(...levels)/current)))*(H-42*k));if(y<8||y>H-8)return;
+    ctx.fillStyle=relative<=1.0001?'rgba(147,204,255,.95)':'rgba(151,171,198,.48)';
+    ctx.fillText((relative<10?relative.toFixed(2):relative.toFixed(0))+'x',8*k,y);
   });
   ctx.restore();
   // след: плавная кривая, ракета всегда в центре
@@ -4969,7 +4977,7 @@ function renderCrashUI() {
   const btn = document.getElementById('crashBtn'), inp = document.getElementById('crashBet');
   document.getElementById('crashMult').classList.toggle('crashed', round.phase === 'crashed');
   const cash = round.phase === 'flying' && myBet && myBet.cashed === null;
-  btn.textContent = 'Забрать'; btn.disabled = !cash; btn.style.display = cash ? 'block' : 'none';
+  btn.textContent = 'Забрать'; btn.disabled = !cash; btn.style.display = 'block';
   btn.classList.toggle('cashout-mode', !!cash);
   inp.disabled = true;
   const pending = !!(myPreorder && myPreorder.status === 'pending');
@@ -6116,7 +6124,9 @@ body:has(#page-crash.active)>.header{display:none!important}
 #page-crash .crash-history .h-chip.rarity-epic{background:linear-gradient(145deg,#bd83ff,#7138bd)!important;color:#fff!important;border:1px solid rgba(208,166,255,.9)!important;box-shadow:0 0 12px rgba(186,128,255,.3)!important}
 #page-crash .crash-history .h-chip.rarity-legendary{background:linear-gradient(145deg,#ffe28b,#c88a27)!important;color:#342207!important;border:1px solid rgba(255,220,131,.95)!important;box-shadow:0 0 14px rgba(255,190,54,.34)!important}
 #page-crash .crash-history .h-chip.rarity-mythic{background:linear-gradient(145deg,#ff718e,#a51f55)!important;color:#fff!important;border:1px solid rgba(255,137,155,.95)!important;box-shadow:0 0 15px rgba(255,57,88,.36)!important}
-#page-crash .crash-wager-buttons{order:2!important;flex:0 0 auto!important;margin:0!important;padding:5px 12px 7px!important}
+#page-crash .crash-wager-buttons{order:2!important;display:flex!important;align-items:stretch!important;gap:8px!important;flex:0 0 auto!important;margin:0!important;padding:5px 12px 7px!important}
+#page-crash .crash-wager-buttons .btn-cashout{flex:1 1 0!important;min-width:0!important;min-height:52px!important;padding:10px 8px!important;border-radius:13px!important;font-size:14px!important}
+#page-crash .crash-wager-buttons .btn-cashout:disabled{opacity:.42!important;filter:saturate(.55)!important}
 #page-crash .crash-controls{order:3!important;flex:0 0 auto!important;margin:0!important;padding:0 12px 7px!important}
 #page-crash #crashBetsTitle{display:block!important;order:4!important;flex:0 0 auto!important;margin:2px 12px 4px!important;font-size:11px!important;color:#a9bad7!important}
 #page-crash #crashFeed{display:flex!important;order:5!important;flex:0 0 58px!important;height:58px!important;min-height:0!important;max-height:58px!important;overflow-x:hidden!important;overflow-y:auto!important;margin:0 12px 7px!important;padding:0 2px 3px!important;gap:4px!important}

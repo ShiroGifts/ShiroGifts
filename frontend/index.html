@@ -4805,10 +4805,19 @@ function updateCrashGiftProgress() {
   const el = document.getElementById("crashGiftFlight"); if (!el) return;
   if (!crashGiftFlightItem || !myBet || myBet.cashed !== null || round.phase !== "flying") { el.style.display = "none"; return; }
   const base = Number(crashGiftFlightItem.price) || 0, ceiling = base * crashMult;
-  const candidates = Object.entries(GIFTS).filter(([key,g]) => key !== "random_nft" && Number(g.price) > base && Number(g.price) <= ceiling).sort((a,b)=>Number(b[1].price)-Number(a[1].price));
-  const next = candidates[0], gift = next ? next[1] : (GIFTS[crashGiftFlightItem.gift] || {});
+  // Ищем самый дорогой доступный подарок напрямую, без создания массива и сортировки каждый кадр.
+  let nextGift = null, nextPrice = base;
+  for (const key in GIFTS) {
+    if (key === "random_nft") continue;
+    const candidate = GIFTS[key], price = Number(candidate.price);
+    if (price > nextPrice && price <= ceiling) {
+      nextGift = candidate;
+      nextPrice = price;
+    }
+  }
+  const gift = nextGift || (GIFTS[crashGiftFlightItem.gift] || {});
   const art = gift.img || crashGiftFlightItem.emoji || "🎁";
-  el.innerHTML = `<span class="crash-flight-thumb">${art}</span><span class="crash-flight-copy"><b>${next ? "Апгрейд" : "Ставка"}: ${gift.name || crashGiftFlightItem.name || "Подарок"}</b><small>${crashMult.toFixed(2)}x</small></span>`;
+  el.innerHTML = `<span class="crash-flight-thumb">${art}</span><span class="crash-flight-copy"><b>${nextGift ? "Апгрейд" : "Ставка"}: ${gift.name || crashGiftFlightItem.name || "Подарок"}</b><small>${crashMult.toFixed(2)}x</small></span>`;
   el.style.display = "flex";
 }
 

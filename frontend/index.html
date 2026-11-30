@@ -5105,12 +5105,23 @@ function renderHistory() {
     : '<span class="feed-empty" style="padding:0">Пока нет полётов</span>';
 }
 
+function updateCrashCashoutLabel() {
+  const amountEl = document.getElementById('crashCashoutAmount');
+  if (!amountEl) return;
+  const activeBet = round.phase === 'flying' && myBet && myBet.cashed === null;
+  const payout = activeBet ? Math.floor((Number(myBet.amount) || 0) * Math.max(1, Number(crashMult) || 1)) : 0;
+  const label = activeBet ? money(payout) : 'Сумма появится во время полёта';
+  if (amountEl.textContent !== label) amountEl.textContent = label;
+}
+
 function renderCrashUI() {
   const btn = document.getElementById('crashBtn'), inp = document.getElementById('crashBet');
   document.getElementById('crashMult').classList.toggle('crashed', round.phase === 'crashed');
   const cash = round.phase === 'flying' && myBet && myBet.cashed === null;
-  btn.textContent = 'Забрать'; btn.disabled = !cash; btn.style.display = 'block';
+  btn.innerHTML = '<span class="crash-cashout-title">ЗАБРАТЬ</span><strong class="crash-cashout-amount" id="crashCashoutAmount"></strong>';
+  btn.disabled = !cash; btn.style.display = 'flex';
   btn.classList.toggle('cashout-mode', !!cash);
+  updateCrashCashoutLabel();
   inp.disabled = true;
   const pending = !!(myPreorder && myPreorder.status === 'pending');
   const unavailable = pending || (round.phase === 'betting' && !!myBet);
@@ -5294,6 +5305,7 @@ function crashFrame() {
   if (round.phase === 'flying') {
     crashMult = Math.max(1, multAt((serverNow() - round.startedAt) / 1000));
     multEl.classList.remove('wait'); multEl.textContent = crashMult.toFixed(2) + 'x';
+    updateCrashCashoutLabel();
     updateCrashGiftProgress();
     maybeCrashAutoCashout();
     const cw = document.getElementById('crashCanvas').parentElement, k = Math.min(cw.clientWidth, cw.clientHeight) / 250;
@@ -6559,5 +6571,37 @@ body:has(#page-crash.active) #page-crash.active {
 }
 </style>
 
+
+<style id="shiro-crash-cashout-inline-amount">
+/* Full-width cashout directly below the two wager buttons. */
+#page-crash #crashCashoutRow{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+  order:4!important;z-index:2!important;display:flex!important;flex:0 0 auto!important;
+  width:100%!important;margin:0 0 12px!important;padding:0!important;
+  background:transparent!important;border:0!important;outline:0!important;
+  box-shadow:none!important;border-radius:0!important;
+}
+#page-crash #crashCashoutRow #crashBtn{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;width:100%!important;min-width:0!important;min-height:62px!important;
+  flex:1 1 100%!important;margin:0!important;padding:9px 14px!important;box-sizing:border-box!important;
+  border:1px solid rgba(163,195,245,.25)!important;border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(24,39,65,.96),rgba(8,17,34,.96))!important;
+  color:#f4f7ff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 7px 20px rgba(0,0,0,.24)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(140%)!important;backdrop-filter:blur(16px) saturate(140%)!important;
+}
+#page-crash #crashCashoutRow #crashBtn:disabled{opacity:.52!important;filter:saturate(.65)!important}
+#page-crash #crashCashoutRow #crashBtn.cashout-mode{
+  border-color:rgba(95,210,151,.42)!important;
+  background:linear-gradient(145deg,rgba(19,67,61,.98),rgba(8,34,39,.98))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 20px rgba(53,211,142,.12),0 7px 20px rgba(0,0,0,.24)!important;
+}
+#page-crash .crash-cashout-title{font-size:11px!important;font-weight:900!important;letter-spacing:1.1px!important;line-height:1.1!important}
+#page-crash .crash-cashout-amount{font-size:17px!important;font-weight:900!important;line-height:1.2!important;letter-spacing:.1px!important;color:#fff!important;font-variant-numeric:tabular-nums!important}
+#page-crash #crashPreorderStatus{order:5!important}
+#page-crash #crashPreorderCancel{order:5!important}
+#page-crash #crashBetsTitle{order:6!important}
+#page-crash #crashFeed{order:7!important;margin-bottom:0!important}
+</style>
 </body>
 </html>

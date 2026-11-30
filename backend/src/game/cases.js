@@ -35,7 +35,7 @@ const CASES = [
     { type: 'stars', amount: 500, weight: 12 }, { type: 'stars', amount: 1000, weight: 8 },
     { type: 'stars', amount: 2500, weight: 2 }
   ]},
-  { id: 'pets', name: 'Pets', price: 900, drops: [
+  { id: 'pets', name: 'Pets', price: 1000, drops: [
     { type: 'gift', key: 'pet_snake', weight: 2000 }, { type: 'gift', key: 'bunny_muffin', weight: 2000 },
     { type: 'gift', key: 'jolly_chimp', weight: 2147 }, { type: 'gift', key: 'jelly_bunny', weight: 800 },
     { type: 'gift', key: 'toy_bear', weight: 30 }, { type: 'gift', key: 'rare_bird', weight: 10 },

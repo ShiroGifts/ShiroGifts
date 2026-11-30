@@ -192,6 +192,7 @@ router.get('/crash/history', async (req, res) => {
       LEFT JOIN inventory src ON src.id = b.source_inventory_id
       LEFT JOIN inventory dst ON dst.id = b.cashout_inventory_id
       WHERE b.telegram_id = $1
+        AND r.status IN ('crashed','settled')
       ORDER BY b.created_at DESC, b.id DESC
       LIMIT 50
     `, [telegramId]);

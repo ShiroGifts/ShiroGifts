@@ -2391,7 +2391,44 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 .upgrade-lightning-toggle .upgrade-lightning-icon{display:block;width:24px;height:24px;flex:none}
 .upgrade-lightning-toggle.is-on .upgrade-lightning-icon,
 .upgrade-lightning-toggle .upgrade-lightning-icon{filter:none!important;opacity:1!important}
-</style></head>
+</style><style id="shiro-crash-profile-header-alignment-fix">
+/* One consistent top row: remove the extra profile offset and the separator line. */
+body:has(#page-crash.active)>.header{
+  display:flex!important;
+  position:fixed!important;
+  top:0!important;left:0!important;right:0!important;
+  width:100%!important;
+  height:calc(78px + env(safe-area-inset-top))!important;
+  min-height:calc(78px + env(safe-area-inset-top))!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  padding:calc(env(safe-area-inset-top) + 6px) 12px 6px!important;
+  margin:0!important;
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+}
+body:has(#page-crash.active)>.header>.header-profile,
+body:has(#page-crash.active)>.header>.header-right{
+  transform:none!important;
+  margin-top:0!important;
+  margin-bottom:0!important;
+  align-self:center!important;
+}
+body:has(#page-crash.active) #page-crash .crash-box{
+  padding-top:calc(78px + env(safe-area-inset-top))!important;
+}
+/* Keep the bottom cashout control exactly where it was. */
+body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{
+  bottom:8px!important;
+}
+@media(max-height:700px){
+  body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{bottom:5px!important}
+}
+</style>
+
+</head>
 <body>
 
 <div class="header">
@@ -6407,39 +6444,3 @@ body:has(#page-crash.active)>.header>.header-right{
 </style>
 </body>
 </html>
-<style id="shiro-crash-profile-header-alignment-fix">
-/* One consistent top row: remove the extra profile offset and the separator line. */
-body:has(#page-crash.active)>.header{
-  display:flex!important;
-  position:fixed!important;
-  top:0!important;left:0!important;right:0!important;
-  width:100%!important;
-  height:calc(78px + env(safe-area-inset-top))!important;
-  min-height:calc(78px + env(safe-area-inset-top))!important;
-  box-sizing:border-box!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  padding:calc(env(safe-area-inset-top) + 6px) 12px 6px!important;
-  margin:0!important;
-  border:0!important;
-  border-bottom:0!important;
-  box-shadow:none!important;
-}
-body:has(#page-crash.active)>.header>.header-profile,
-body:has(#page-crash.active)>.header>.header-right{
-  transform:none!important;
-  margin-top:0!important;
-  margin-bottom:0!important;
-  align-self:center!important;
-}
-body:has(#page-crash.active) #page-crash .crash-box{
-  padding-top:calc(78px + env(safe-area-inset-top))!important;
-}
-/* Keep the bottom cashout control exactly where it was. */
-body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{
-  bottom:8px!important;
-}
-@media(max-height:700px){
-  body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{bottom:5px!important}
-}
-</style>

@@ -1906,9 +1906,9 @@ body{padding-top:calc(55px + env(safe-area-inset-top))!important;padding-bottom:
 body{padding-top:calc(51px + env(safe-area-inset-top))!important;padding-bottom:calc(126px + env(safe-area-inset-bottom))!important;overflow-x:hidden!important;background:linear-gradient(145deg,#4c70ef 0%,#8060eb 55%,#c45ee0 100%) fixed!important}
 .header{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;z-index:145!important;padding:calc(env(safe-area-inset-top) + 6px) 12px 7px!important;background:rgba(83,111,225,.78)!important;-webkit-backdrop-filter:blur(10px) saturate(125%)!important;backdrop-filter:blur(10px) saturate(125%)!important}
 .age-gate{z-index:170!important}.nav{z-index:150!important}.page{padding-bottom:calc(126px + env(safe-area-inset-bottom))!important}
-#casePreview{z-index:90!important;padding:calc(104px + env(safe-area-inset-top)) 12px calc(170px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
-#casePreview .case-preview-top{position:fixed!important;top:calc(54px + env(safe-area-inset-top))!important;left:12px!important;z-index:155!important;width:42px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
-#casePreview .case-back{display:flex!important;align-items:center!important;justify-content:center!important;width:42px!important;height:42px!important;padding:0!important;border-radius:14px!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.07))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 16px rgba(15,35,90,.18)!important}
+#casePreview{z-index:200!important;padding:calc(104px + env(safe-area-inset-top)) 12px calc(170px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#casePreview .case-preview-top{position:fixed!important;top:calc(72px + env(safe-area-inset-top))!important;left:12px!important;z-index:155!important;width:42px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+#casePreview .case-back{position:fixed!important;z-index:205!important;top:calc(72px + env(safe-area-inset-top))!important;left:12px!important;display:flex!important;align-items:center!important;justify-content:center!important;width:42px!important;height:42px!important;padding:0!important;border-radius:14px!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.07))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 16px rgba(15,35,90,.18)!important}
 #casePreview .case-preview-main{padding:0 0 42px!important;max-width:520px!important}
 #casePreview .case-preview-title{display:block!important;width:100%!important;margin:0 auto 5px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:center!important;font-size:17px!important;line-height:1.25!important;text-shadow:0 2px 12px rgba(20,35,90,.18)!important}
 #casePreview .case-preview-art{height:clamp(112px,23vh,156px)!important;margin:0 auto!important}#casePreview .case-preview-art img{width:clamp(112px,31vw,150px)!important;height:clamp(112px,31vw,150px)!important}
@@ -3120,14 +3120,14 @@ const CASES = [
   { id: 'silver', name: 'Серебряный', price: 75, icon: chest('#344d69','#a8c8e7'), drops: ['cup','rose','stars_15','cake','ring','bouquet','stars_75','champ','rocket','stars_35'] },
   { id: 'legend', name: 'Легендарный', price: 200, icon: chest('#452b78','#b38aff'), drops: ['random_nft','stars_100','ring','cup','stars_500','rocket','diamond','stars_50','champ','stars_200'] },
   { id: 'diamond', name: 'Алмазный', price: 500, icon: chest('#155c7b','#67d9f4'), drops: ['stars_250','random_nft','stars_2500','ring','diamond','stars_100','stars_1000','cup','stars_500'] },
-  { id: 'pets', name: 'Pets', price: 1000, icon: chest('#176c65','#59d3ba'), drops: ['pet_snake','bunny_muffin','jolly_chimp','jelly_bunny','toy_bear','rare_bird','kissed_frog','scared_cat','resistance_dog','stars_100','stars_200','stars_350','stars_500'] },
-  { id: 'snoop', name: 'Snoop', price: 1500, icon: chest('#42246b','#a778f1'), drops: ['snoop_dogg','snoop_cigar','vintage_cigar','low_rider','westside_sign','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'pets', name: 'Питомцы', price: 1000, icon: chest('#176c65','#59d3ba'), drops: ['pet_snake','bunny_muffin','jolly_chimp','jelly_bunny','toy_bear','rare_bird','kissed_frog','scared_cat','resistance_dog','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'snoop', name: 'Снуп', price: 1500, icon: chest('#42246b','#a778f1'), drops: ['snoop_dogg','snoop_cigar','vintage_cigar','low_rider','westside_sign','stars_100','stars_200','stars_350','stars_500'] },
   { id: 'newyear', name: 'Новогодний LIMITED', price: 900, limited: true, icon: chest('#7d2c2d','#e9b55b'), drops: ['xmas_stocking','ginger_cookie','winter_wreath','santa_hat','snow_globe','snow_mittens','sleigh_bell','jingle_bells','stars_100','stars_200','stars_350','stars_500'] },
-  { id: 'fighting', name: 'Fighting', price: 1200, icon: chest('#6f2525','#e46b58'), drops: ['victory_medal','light_sword','ufc_strike','khabibs_papakha','mighty_arm','heroic_helmet','stars_100','stars_200','stars_350','stars_500'] },
-  { id: 'cigar', name: 'Cigar', price: 3000, icon: chest('#453a28','#c2a15c'), drops: ['snoop_cigar','vintage_cigar','stars_100','stars_200','stars_350','stars_500'] },
-  { id: 'figurines', name: 'Figurines', price: 1400, icon: chest('#3f5057','#b2c2c4'), drops: ['liberty_figure','toy_bear','rare_bird','mini_oscar','artisan_brick','kissed_frog','algorithm_cup','intelligence_cup','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'fighting', name: 'Бои', price: 1200, icon: chest('#6f2525','#e46b58'), drops: ['victory_medal','light_sword','ufc_strike','khabibs_papakha','mighty_arm','heroic_helmet','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'cigar', name: 'Сигары', price: 3000, icon: chest('#453a28','#c2a15c'), drops: ['snoop_cigar','vintage_cigar','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'figurines', name: 'Фигурки', price: 1400, icon: chest('#3f5057','#b2c2c4'), drops: ['liberty_figure','toy_bear','rare_bird','mini_oscar','artisan_brick','kissed_frog','algorithm_cup','intelligence_cup','stars_100','stars_200','stars_350','stars_500'] },
   { id: 'nft', name: 'НФТ', price: 750, icon: chest('#5d4426','#e6bd75'), drops: ['plush_pepe', 'diamond_ring', 'durovs_glasses', 'durovs_cap', 'resistance_dog', 'precious_peach', 'scared_cat', 'heroic_helmet', 'astral_shard', 'loot_bag', 'vice_cream', 'lol_pop', 'chill_flame', 'mirage_lamp', 'snoop_dogg', 'love_candle', 'love_potion', 'snoop_cigar', 'crystal_ball', 'sky_stilettos', 'ufc_strike', 'ionic_dryer', 'neko_helmet', 'swiss_watch', 'perfume_bottle', 'stars_38'] },
-  { id: 'rich', name: 'Богач', price: 750, icon: chest('#4b3515','#f5d477'), drops: ['mood_pack','snoop_cigar','vintage_cigar','swiss_watch','durovs_glasses','durovs_cap','stars_50','stars_100','stars_150','stars_300'] },
+  { id: 'rich', name: 'Богач', price: 1300, icon: chest('#4b3515','#f5d477'), drops: ['mood_pack','snoop_cigar','vintage_cigar','swiss_watch','durovs_glasses','durovs_cap'] },
   { id: 'nft2', name: 'НФТ 2', price: 600, icon: chest('#274b67','#62c8df'), drops: ['bday_candle', 'desk_calendar', 'jelly_bunny', 'jack_in_the_box', 'jester_hat', 'joyful_bundle', 'party_sparkler', 'pet_snake', 'bunny_muffin', 'jolly_chimp', 'ginger_cookie', 'snow_globe', 'moon_pendant', 'input_key', 'faith_amulet', 'top_hat', 'easter_egg', 'mousse_cake', 'money_pot', 'holiday_drink', 'winter_wreath', 'stars_30'] },
 ];
 
@@ -3138,7 +3138,7 @@ const CASE_ODDS = {
   fighting: { victory_medal:40.6, light_sword:15, ufc_strike:10, khabibs_papakha:4, mighty_arm:0.3, heroic_helmet:0.1, stars_100:12, stars_200:10, stars_350:6, stars_500:2 },
   cigar: { snoop_cigar:60, vintage_cigar:10, stars_100:12, stars_200:10, stars_350:6, stars_500:2 },
   figurines: { liberty_figure:60.06, toy_bear:3, rare_bird:6, mini_oscar:0.5, artisan_brick:0.2, kissed_frog:0.2, algorithm_cup:0.02, intelligence_cup:0.02, stars_100:12, stars_200:10, stars_350:6, stars_500:2 },
-  rich: { mood_pack:27.5, snoop_cigar:1, vintage_cigar:1, swiss_watch:0.2, durovs_glasses:0.1, durovs_cap:0.2, stars_50:35, stars_100:20, stars_150:10, stars_300:5 }
+  rich: { mood_pack:99.7, snoop_cigar:0.1, vintage_cigar:0.05, swiss_watch:0.02, durovs_glasses:0.02, durovs_cap:0.11 }
 };
 
 const LEGACY_CASE_NAMES = {
@@ -3798,7 +3798,7 @@ function renderCases() {
         <div class="price">Подпишитесь на канал</div>
       </div>`;
   }
-  html += CASES.map(c => {
+  html += CASES.slice().sort((a,b) => a.price - b.price).map(c => {
     const hasNft = c.id === 'nft2' || c.drops.some(key => key === 'random_nft' || key.includes('pepe') || key.includes('nft') || String(GIFTS[key]?.rarity || '').toUpperCase().includes('NFT') || ['diamond_ring','durovs_glasses','durovs_cap','resistance_dog','precious_peach','scared_cat','heroic_helmet','astral_shard','loot_bag'].includes(key));
     const jackpot = c.id === 'diamond';
     const tag = c.limited ? '<div class="badge limited">LIMITED</div>' : jackpot ? '<div class="jackpot-tag">ДЖЕКПОТ</div>' : '';

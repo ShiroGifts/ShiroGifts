@@ -5110,7 +5110,7 @@ function updateCrashCashoutLabel() {
   if (!amountEl) return;
   const activeBet = round.phase === 'flying' && myBet && myBet.cashed === null;
   const payout = activeBet ? Math.floor((Number(myBet.amount) || 0) * Math.max(1, Number(crashMult) || 1)) : 0;
-  const label = activeBet ? money(payout) : 'Сумма появится во время полёта';
+  const label = activeBet ? money(payout) : '';
   if (amountEl.textContent !== label) amountEl.textContent = label;
 }
 

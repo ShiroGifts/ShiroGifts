@@ -814,7 +814,7 @@ body{
  background-size:28px 28px,28px 28px,auto,auto!important;
  box-shadow:inset 0 0 35px rgba(0,0,0,.3)
 }
-.crash-canvas-wrap:after{content:"LIVE ROUND";position:absolute;left:12px;bottom:10px;color:rgba(160,225,205,.42);font-size:9px;font-weight:900;letter-spacing:2px;pointer-events:none}
+.crash-canvas-wrap:after{content:none!important;display:none!important}
 .crash-mult{top:17px!important;font-size:clamp(38px,11vw,52px)!important;font-weight:900!important;color:#6cf0b0!important;text-shadow:0 0 24px rgba(65,244,167,.38)!important}
 .crash-mult.wait{font-size:18px!important;top:22px!important;color:#d7e8e4!important;letter-spacing:0}
 .crash-mult.crashed{color:#ff7185!important;text-shadow:0 0 25px rgba(255,70,100,.4)!important}
@@ -2563,8 +2563,8 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
       <div class="crash-mult" id="crashMult">1.00x</div>
       <div class="crash-countdown" id="crashCountdown" style="display:none" aria-live="off"></div>
       <div id="crashGiftFlight" class="crash-gift-flight" style="display:none"></div>
+      <div class="crash-history" id="crashHistory" aria-label="История множителей"></div>
     </div>
-    <div class="crash-history" id="crashHistory" aria-label="История множителей"></div>
     <div class="crash-wager-buttons" id="crashWagerButtons">
       <button class="crash-wager-icon" id="crashCurrencyBetButton" type="button" onclick="openCrashStakePicker()" aria-label="Ставка в валюте" title="Ставка в валюте">
         <svg id="crashCurrencyBetIcon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5.7 12.1L43 18l-9.5 9.2L35.8 41 24 34.6 12.2 41l2.3-13.8L5 18l13.3-1.9L24 4z" fill="currentColor"/></svg><span>Ставка</span>
@@ -6071,20 +6071,27 @@ body:has(#page-crash.active)>.header{display:none!important}
   background:linear-gradient(180deg,#071020 0%,#0b1730 100%)!important;
 }
 #page-crash .crash-canvas-wrap{
-  flex:1 1 auto!important;min-height:180px!important;width:100%!important;height:auto!important;
+  position:relative!important;flex:1 1 auto!important;min-height:180px!important;width:100%!important;height:auto!important;
   margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;
 }
 #page-crash .crash-history{
-  order:2!important;flex:0 0 auto!important;min-height:28px!important;
-  margin:0!important;padding:8px 12px 5px!important;gap:6px!important;
-  background:rgba(7,15,31,.96)!important;border-top:1px solid rgba(135,169,235,.16)!important;
+  position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:5!important;
+  display:flex!important;flex-wrap:nowrap!important;min-height:30px!important;
+  margin:0!important;padding:6px 12px calc(7px + env(safe-area-inset-bottom))!important;gap:6px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;
+  background:linear-gradient(180deg,transparent,rgba(5,12,28,.78) 22%,rgba(5,12,28,.94))!important;
+  border:0!important;
 }
 #page-crash .crash-history:empty{display:none!important}
-#page-crash .crash-wager-buttons{order:3!important;flex:0 0 auto!important;margin:0!important;padding:5px 12px 7px!important}
-#page-crash .crash-controls{order:4!important;flex:0 0 auto!important;margin:0!important;padding:0 12px 7px!important}
+#page-crash .crash-history .h-chip{flex:0 0 auto!important;min-width:52px!important;padding:5px 8px!important;font-size:10px!important}
+#page-crash .crash-wager-buttons{order:2!important;flex:0 0 auto!important;margin:0!important;padding:5px 12px 7px!important}
+#page-crash .crash-controls{order:3!important;flex:0 0 auto!important;margin:0!important;padding:0 12px 7px!important}
+#page-crash #crashBetsTitle{display:block!important;order:4!important;flex:0 0 auto!important;margin:2px 12px 4px!important;font-size:11px!important;color:#a9bad7!important}
+#page-crash #crashFeed{display:flex!important;order:5!important;flex:0 0 58px!important;height:58px!important;min-height:0!important;max-height:58px!important;overflow-x:hidden!important;overflow-y:auto!important;margin:0 12px 7px!important;padding:0 2px 3px!important;gap:4px!important}
+#page-crash #crashFeed .feed-row{padding:5px 8px!important;font-size:10px!important}
+#page-crash #crashFeed .feed-empty{padding:5px 0!important;font-size:10px!important}
 #page-crash #crashPreorderStatus,#page-crash #crashPreorderCancel,
-#page-crash .crash-legacy-controls,#page-crash #crashGiftStatus,
-#page-crash #crashBetsTitle,#page-crash #crashFeed{display:none!important}
+#page-crash .crash-legacy-controls,#page-crash #crashGiftStatus{display:none!important}
 @media(max-height:700px){
   #page-crash.active{bottom:calc(64px + env(safe-area-inset-bottom))!important}
   #page-crash .crash-wager-icon{height:44px!important}

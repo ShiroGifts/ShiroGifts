@@ -5116,6 +5116,11 @@ function updateCrashCashoutLabel() {
 
 function renderCrashUI() {
   const btn = document.getElementById('crashBtn'), inp = document.getElementById('crashBet');
+  const crashPage = document.getElementById('page-crash');
+  if (crashPage) {
+    crashPage.classList.toggle('crash-round-betting', round.phase === 'betting');
+    crashPage.classList.toggle('crash-round-flying', round.phase === 'flying');
+  }
   document.getElementById('crashMult').classList.toggle('crashed', round.phase === 'crashed');
   const cash = round.phase === 'flying' && myBet && myBet.cashed === null;
   btn.innerHTML = '<span class="crash-cashout-title">ЗАБРАТЬ</span><strong class="crash-cashout-amount" id="crashCashoutAmount"></strong>';
@@ -6603,5 +6608,32 @@ body:has(#page-crash.active) #page-crash.active {
 #page-crash #crashBetsTitle{order:6!important}
 #page-crash #crashFeed{order:7!important;margin-bottom:0!important}
 </style>
+
+<style id="shiro-crash-round-sequence">
+/* Между раундами показываем только обратный отсчёт; множитель входит вместе со стартом полёта. */
+#page-crash.crash-round-betting .crash-canvas-wrap .crash-mult{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:opacity .18s ease,visibility .18s ease!important;
+}
+#page-crash.crash-round-flying .crash-canvas-wrap .crash-mult,
+#page-crash:not(.crash-round-betting) .crash-canvas-wrap .crash-mult{
+  opacity:1!important;
+  visibility:visible!important;
+}
+#page-crash.crash-round-flying .crash-canvas-wrap .crash-mult{
+  animation:crashMultiplierEnter .42s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes crashMultiplierEnter{
+  from{opacity:0;filter:blur(7px);transform:translateX(-50%) scale(.84)}
+  65%{opacity:1;filter:blur(0);transform:translateX(-50%) scale(1.07)}
+  to{opacity:1;filter:blur(0);transform:translateX(-50%) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  #page-crash.crash-round-flying .crash-canvas-wrap .crash-mult{animation:none!important}
+}
+</style>
+
 </body>
 </html>

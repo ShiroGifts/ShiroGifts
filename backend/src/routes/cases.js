@@ -2,7 +2,7 @@ const express = require('express');
 const { randomUUID } = require('node:crypto');
 const { pool } = require('../db/pool');
 const { requireTelegramUser, requireAgeConfirmed } = require('../telegram/auth');
-const { getCase, pickDrop, GIFT_DATA } = require('../game/cases');
+const { getCase, pickDrop, GIFT_DATA, FREE_CASE_DROPS } = require('../game/cases');
 const { notifyAdminGift } = require('../telegram/notifications');
 
 const router = express.Router();
@@ -87,8 +87,7 @@ router.post('/cases/free/open', async (req, res) => {
       return res.status(429).json({ ok: false, error: 'free_case_cooldown', nextClaimAt: nextClaimAt.toISOString() });
     }
 
-    const bronze = getCase('bronze');
-    const drop = pickDrop(bronze.drops);
+    const drop = pickDrop(FREE_CASE_DROPS);
     let reward;
     let inventoryId = null;
     if (drop.type === 'stars') {

@@ -14,26 +14,12 @@ const CASES = [
     { type: 'stars', amount: 10, weight: 15 }, { type: 'stars', amount: 25, weight: 7 },
     { type: 'gift', key: 'bouquet', weight: 3 }, { type: 'stars', amount: 1, weight: 24 }
   ]},
-  { id: 'bronze', name: 'Бронзовый', price: 50, drops: [
-    { type: 'gift', key: 'bear', weight: 28 }, { type: 'gift', key: 'heart', weight: 22 },
-    { type: 'gift', key: 'rose', weight: 18 }, { type: 'gift', key: 'cake', weight: 10 },
-    { type: 'gift', key: 'bouquet', weight: 5 }, { type: 'gift', key: 'rocket', weight: 4 },
-    { type: 'stars', amount: 10, weight: 8 }, { type: 'stars', amount: 25, weight: 4 },
-    { type: 'stars', amount: 50, weight: 1 }
-  ]},
   { id: 'silver', name: 'Серебряный', price: 75, drops: [
     { type: 'gift', key: 'rose', weight: 19 }, { type: 'gift', key: 'cake', weight: 17 },
     { type: 'gift', key: 'bouquet', weight: 14 }, { type: 'gift', key: 'rocket', weight: 12 },
     { type: 'gift', key: 'champ', weight: 10 }, { type: 'gift', key: 'cup', weight: 7 },
     { type: 'gift', key: 'ring', weight: 5 }, { type: 'stars', amount: 15, weight: 9 },
     { type: 'stars', amount: 35, weight: 5 }, { type: 'stars', amount: 75, weight: 2 }
-  ]},
-  { id: 'gold', name: 'Золотой', price: 120, drops: [
-    { type: 'gift', key: 'cake', weight: 14 }, { type: 'gift', key: 'bouquet', weight: 13 },
-    { type: 'gift', key: 'rocket', weight: 12 }, { type: 'gift', key: 'champ', weight: 12 },
-    { type: 'gift', key: 'cup', weight: 11 }, { type: 'gift', key: 'ring', weight: 9 },
-    { type: 'gift', key: 'diamond', weight: 6 }, { type: 'stars', amount: 25, weight: 11 },
-    { type: 'stars', amount: 60, weight: 7 }, { type: 'stars', amount: 120, weight: 5 }
   ]},
   { id: 'legend', name: 'Легендарный', price: 200, drops: [
     { type: 'gift', key: 'cup', weight: 15 }, { type: 'gift', key: 'ring', weight: 14 },
@@ -42,13 +28,6 @@ const CASES = [
     { type: 'stars', amount: 50, weight: 14 }, { type: 'stars', amount: 100, weight: 10 },
     { type: 'stars', amount: 200, weight: 9 }, { type: 'stars', amount: 500, weight: 5 }
   ]},
-  { id: 'ruby', name: 'Рубиновый', price: 300, drops: [
-    { type: 'gift', key: 'bouquet', weight: 8 }, { type: 'gift', key: 'champ', weight: 10 },
-    { type: 'gift', key: 'cup', weight: 13 }, { type: 'gift', key: 'ring', weight: 13 },
-    { type: 'gift', key: 'diamond', weight: 14 }, { type: 'gift', key: 'random_nft', weight: 5 },
-    { type: 'stars', amount: 75, weight: 13 }, { type: 'stars', amount: 150, weight: 10 },
-    { type: 'stars', amount: 300, weight: 8 }, { type: 'stars', amount: 750, weight: 6 }
-  ]},
   { id: 'diamond', name: 'Алмазный', price: 500, drops: [
     { type: 'gift', key: 'cup', weight: 10 }, { type: 'gift', key: 'ring', weight: 12 },
     { type: 'gift', key: 'diamond', weight: 15 }, { type: 'gift', key: 'random_nft', weight: 5 },
@@ -56,12 +35,49 @@ const CASES = [
     { type: 'stars', amount: 500, weight: 12 }, { type: 'stars', amount: 1000, weight: 8 },
     { type: 'stars', amount: 2500, weight: 2 }
   ]},
-  { id: 'cosmic', name: 'Космический', price: 1000, drops: [
-    { type: 'gift', key: 'ring', weight: 200000 }, { type: 'gift', key: 'diamond', weight: 300000 },
-    { type: 'gift', key: 'random_nft', weight: 30000 }, { type: 'gift', key: 'plush_pepe_royal', weight: 10 },
-    { type: 'stars', amount: 200, weight: 120000 }, { type: 'stars', amount: 500, weight: 150000 },
-    { type: 'stars', amount: 1000, weight: 150000 }, { type: 'stars', amount: 2000, weight: 100000 },
-    { type: 'stars', amount: 5000, weight: 50000 }
+  { id: 'pets', name: 'Pets', price: 1000, drops: [
+    { type: 'gift', key: 'pet_snake', weight: 2000 }, { type: 'gift', key: 'bunny_muffin', weight: 2000 },
+    { type: 'gift', key: 'jolly_chimp', weight: 2147 }, { type: 'gift', key: 'jelly_bunny', weight: 800 },
+    { type: 'gift', key: 'toy_bear', weight: 30 }, { type: 'gift', key: 'rare_bird', weight: 10 },
+    { type: 'gift', key: 'kissed_frog', weight: 10 }, { type: 'gift', key: 'scared_cat', weight: 2 },
+    { type: 'gift', key: 'resistance_dog', weight: 1 },
+    { type: 'stars', amount: 100, weight: 1200 }, { type: 'stars', amount: 200, weight: 1000 },
+    { type: 'stars', amount: 350, weight: 600 }, { type: 'stars', amount: 500, weight: 200 }
+  ]},
+  { id: 'snoop', name: 'Snoop', price: 1500, drops: [
+    { type: 'gift', key: 'snoop_dogg', weight: 6080 }, { type: 'gift', key: 'snoop_cigar', weight: 700 },
+    { type: 'gift', key: 'vintage_cigar', weight: 200 }, { type: 'gift', key: 'low_rider', weight: 10 },
+    { type: 'gift', key: 'westside_sign', weight: 10 },
+    { type: 'stars', amount: 100, weight: 1200 }, { type: 'stars', amount: 200, weight: 1000 },
+    { type: 'stars', amount: 350, weight: 600 }, { type: 'stars', amount: 500, weight: 200 }
+  ]},
+  { id: 'newyear', name: 'Новогодний LIMITED', price: 900, drops: [
+    { type: 'gift', key: 'xmas_stocking', weight: 1260 }, { type: 'gift', key: 'ginger_cookie', weight: 1240 },
+    { type: 'gift', key: 'winter_wreath', weight: 1090 }, { type: 'gift', key: 'santa_hat', weight: 930 },
+    { type: 'gift', key: 'snow_globe', weight: 930 }, { type: 'gift', key: 'snow_mittens', weight: 310 },
+    { type: 'gift', key: 'sleigh_bell', weight: 620 }, { type: 'gift', key: 'jingle_bells', weight: 620 },
+    { type: 'stars', amount: 100, weight: 1200 }, { type: 'stars', amount: 200, weight: 1000 },
+    { type: 'stars', amount: 350, weight: 600 }, { type: 'stars', amount: 500, weight: 200 }
+  ]},
+  { id: 'fighting', name: 'Fighting', price: 1200, drops: [
+    { type: 'gift', key: 'victory_medal', weight: 4060 }, { type: 'gift', key: 'light_sword', weight: 1500 },
+    { type: 'gift', key: 'ufc_strike', weight: 1000 }, { type: 'gift', key: 'khabibs_papakha', weight: 400 },
+    { type: 'gift', key: 'mighty_arm', weight: 30 }, { type: 'gift', key: 'heroic_helmet', weight: 10 },
+    { type: 'stars', amount: 100, weight: 1200 }, { type: 'stars', amount: 200, weight: 1000 },
+    { type: 'stars', amount: 350, weight: 600 }, { type: 'stars', amount: 500, weight: 200 }
+  ]},
+  { id: 'cigar', name: 'Cigar', price: 3000, drops: [
+    { type: 'gift', key: 'snoop_cigar', weight: 6000 }, { type: 'gift', key: 'vintage_cigar', weight: 1000 },
+    { type: 'stars', amount: 100, weight: 1200 }, { type: 'stars', amount: 200, weight: 1000 },
+    { type: 'stars', amount: 350, weight: 600 }, { type: 'stars', amount: 500, weight: 200 }
+  ]},
+  { id: 'figurines', name: 'Figurines', price: 1400, drops: [
+    { type: 'gift', key: 'liberty_figure', weight: 6006 }, { type: 'gift', key: 'toy_bear', weight: 300 },
+    { type: 'gift', key: 'rare_bird', weight: 600 }, { type: 'gift', key: 'mini_oscar', weight: 50 },
+    { type: 'gift', key: 'artisan_brick', weight: 20 }, { type: 'gift', key: 'kissed_frog', weight: 20 },
+    { type: 'gift', key: 'algorithm_cup', weight: 2 }, { type: 'gift', key: 'intelligence_cup', weight: 2 },
+    { type: 'stars', amount: 100, weight: 1200 }, { type: 'stars', amount: 200, weight: 1000 },
+    { type: 'stars', amount: 350, weight: 600 }, { type: 'stars', amount: 500, weight: 200 }
   ]},
   { id: 'nft', name: 'НФТ', price: 750, drops: [
     { type: 'gift', key: 'plush_pepe', weight: 100 },
@@ -91,14 +107,12 @@ const CASES = [
     { type: 'gift', key: 'perfume_bottle', weight: 100 },
     { type: 'stars', amount: 38, weight: 407100 },
   ]},
-  { id: 'rich', name: 'Богач', price: 5000, drops: [
-    { type: 'gift', key: 'durovs_cap', weight: 10 },
-    { type: 'gift', key: 'durovs_glasses', weight: 25 },
-    { type: 'gift', key: 'swiss_watch', weight: 100 },
-    { type: 'gift', key: 'vintage_cigar', weight: 200 },
-    { type: 'gift', key: 'snoop_cigar', weight: 800 },
-    { type: 'gift', key: 'bow_tie', weight: 3500 },
-    { type: 'gift', key: 'mood_pack', weight: 5365 }
+  { id: 'rich', name: 'Богач', price: 750, drops: [
+    { type: 'gift', key: 'mood_pack', weight: 2750 }, { type: 'gift', key: 'snoop_cigar', weight: 100 },
+    { type: 'gift', key: 'vintage_cigar', weight: 100 }, { type: 'gift', key: 'swiss_watch', weight: 20 },
+    { type: 'gift', key: 'durovs_glasses', weight: 10 }, { type: 'gift', key: 'durovs_cap', weight: 20 },
+    { type: 'stars', amount: 50, weight: 3500 }, { type: 'stars', amount: 100, weight: 2000 },
+    { type: 'stars', amount: 150, weight: 1000 }, { type: 'stars', amount: 300, weight: 500 }
   ]},
   { id: 'nft2', name: 'НФТ 2', price: 600, drops: [
     { type: 'gift', key: 'bday_candle', weight: 600 },
@@ -267,17 +281,35 @@ const GIFT_DATA = {
   algorithm_cup: { name: "Algorithm Cup NFT", emoji: '🎁', rarity: "NFT · Мифический", value: 153500 },
   intelligence_cup: { name: "Intelligence Cup NFT", emoji: '🎁', rarity: "NFT · Мифический", value: 102400 },
 };
+function nftRarityTierByPrice(value) {
+  const price = Number(value) || 0;
+  if (price >= 10000) return 'Мифический';
+  if (price >= 1000) return 'Легендарный';
+  if (price >= 250) return 'Эпический';
+  if (price >= 50) return 'Редкий';
+  return 'Обычный';
+}
 Object.values(GIFT_DATA).forEach(gift => {
   const current = String(gift.rarity || '').trim();
   const value = Number(gift.value) || 0;
-  let tier = value < 50 ? 'Обычный' : value < 150 ? 'Редкий' : value < 1000 ? 'Эпический' : value < 5000 ? 'Легендарный' : 'Мифический';
-  if (!current || /^NFT(?:\s*[·-]\s*Средний)?$/i.test(current)) {
-    gift.rarity = current.toUpperCase().includes('NFT') ? 'NFT · ' + tier : tier;
-  } else if (/^NFT\s*[·-]\s*ДЖЕКПОТ$/i.test(current)) {
+  const legacyTier = value < 50 ? 'Обычный' : value < 150 ? 'Редкий' : value < 1000 ? 'Эпический' : value < 5000 ? 'Легендарный' : 'Мифический';
+  if (/^NFT\s*[·-]\s*ДЖЕКПОТ$/i.test(current)) {
     gift.rarity = 'NFT · Мифический · Джекпот';
+  } else if (/NFT/i.test(current)) {
+    gift.rarity = 'NFT · ' + nftRarityTierByPrice(value);
+  } else if (!current) {
+    gift.rarity = legacyTier;
   }
 });
 
+
+const FREE_CASE_DROPS = [
+  { type: 'gift', key: 'bear', weight: 28 }, { type: 'gift', key: 'heart', weight: 22 },
+  { type: 'gift', key: 'rose', weight: 18 }, { type: 'gift', key: 'cake', weight: 10 },
+  { type: 'gift', key: 'bouquet', weight: 5 }, { type: 'gift', key: 'rocket', weight: 4 },
+  { type: 'stars', amount: 10, weight: 8 }, { type: 'stars', amount: 25, weight: 4 },
+  { type: 'stars', amount: 50, weight: 1 }
+];
 
 function getCase(id) { return CASES.find(item => item.id === id); }
 function pickDrop(drops) {
@@ -290,4 +322,4 @@ function pickDrop(drops) {
   return drops[drops.length - 1];
 }
 
-module.exports = { CASES, GIFT_DATA, getCase, pickDrop };
+module.exports = { CASES, GIFT_DATA, FREE_CASE_DROPS, getCase, pickDrop };

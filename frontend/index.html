@@ -6509,5 +6509,55 @@ body:has(#page-crash.active) #page-crash.active {
 }
 </style>
 
+
+
+<style id="shiro-crash-cashout-bottom-glass">
+/* Dock the cashout action immediately above the bottom navigation. */
+#page-crash #crashCashoutRow{
+  position:fixed!important;
+  left:12px!important;right:12px!important;
+  bottom:calc(76px + env(safe-area-inset-bottom))!important;
+  z-index:19!important;
+  display:flex!important;width:auto!important;
+  margin:0!important;padding:0!important;
+  background:transparent!important;border:0!important;
+  outline:0!important;box-shadow:none!important;border-radius:0!important;
+}
+#page-crash #crashCashoutRow #crashBtn{
+  width:100%!important;min-height:52px!important;
+  flex:1 1 100%!important;margin:0!important;
+}
+#page-crash #crashFeed{
+  margin-bottom:76px!important;
+}
+@media(max-height:700px){
+  #page-crash #crashCashoutRow{
+    bottom:calc(72px + env(safe-area-inset-bottom))!important;
+  }
+  #page-crash #crashFeed{margin-bottom:70px!important}
+}
+
+/* Dark liquid-glass treatment for the centered multiplier. */
+#page-crash .crash-canvas-wrap .crash-mult{
+  top:24%!important;
+  padding:8px 20px 10px!important;
+  border:1px solid rgba(151,184,239,.28)!important;
+  border-radius:20px!important;
+  background:linear-gradient(145deg,rgba(18,29,49,.82),rgba(5,12,25,.72))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 -1px 0 rgba(126,165,225,.10),
+    0 10px 28px rgba(0,0,0,.42),
+    0 0 24px rgba(80,130,210,.12)!important;
+  text-shadow:0 0 20px rgba(74,222,128,.34),0 2px 5px rgba(0,0,0,.65)!important;
+}
+#page-crash .crash-canvas-wrap .crash-mult.crashed{
+  border-color:rgba(232,93,93,.34)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.44),0 0 22px rgba(232,93,93,.16)!important;
+}
+</style>
+
 </body>
 </html>

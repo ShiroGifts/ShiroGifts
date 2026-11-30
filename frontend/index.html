@@ -6223,7 +6223,6 @@ body {
 
 <style id="shiro-crash-fullscreen-frame">
 /* Edge-to-edge Crash arena: remove the page heading and let the flight frame reach the viewport top. */
-body:has(#page-crash.active)>.header{display:none!important}
 #page-crash.active{
   position:fixed!important;inset:0 0 calc(70px + env(safe-area-inset-bottom)) 0!important;
   z-index:5!important;width:100vw!important;height:auto!important;min-height:0!important;
@@ -6373,29 +6372,12 @@ body.case-roulette-running>.header{display:none!important}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 7px 22px rgba(0,0,0,.38),0 0 18px rgba(232,93,93,.16)!important;
 }
 </style>
-<style id="shiro-crash-shared-header-final">
-/* Crash uses the same single account header and sizing as every other page.
-   The arena begins below the shared header; no duplicate header geometry. */
-body:has(#page-crash.active)>.header{
-  display:flex!important;
-  position:sticky!important;
-  top:0!important;
-  z-index:10!important;
-}
-body:has(#page-crash.active) #page-crash .crash-box{
-  padding-top:68px!important;
-}
-</style>
+
 
 <style id="shiro-crash-layout-rebuild">
 /* Rebuild Crash as normal document flow. Shared account header remains global. */
 body:has(#page-crash.active) { overflow-x:hidden!important; overflow-y:auto!important; }
-body:has(#page-crash.active)>.header {
-  display:flex!important; position:sticky!important; top:0!important;
-  inset:auto!important; width:auto!important; height:auto!important;
-  margin:0!important; padding:18px 18px 10px!important;
-  z-index:30!important; background:linear-gradient(180deg,var(--bg) 75%,transparent)!important;
-}
+/* The global .header owns the account profile on Crash too. */
 body:has(#page-crash.active) #page-crash.active {
   display:block!important; position:relative!important; inset:auto!important;
   z-index:auto!important; width:auto!important; height:auto!important;
@@ -6473,30 +6455,7 @@ body:has(#page-crash.active) #page-crash.active {
 </style>
 
 
-<style id="shiro-crash-profile-layout-final">
-/* One source of truth for Crash header geometry; neutralize fullscreen offsets. */
-body:has(#page-crash.active){
-  padding-top:calc(55px + env(safe-area-inset-top))!important;
-}
-body:has(#page-crash.active)>.header{
-  display:flex!important;position:fixed!important;top:0!important;left:0!important;right:0!important;
-  inset:0 0 auto 0!important;width:100%!important;height:auto!important;box-sizing:border-box!important;
-  margin:0!important;padding:calc(env(safe-area-inset-top) + 7px) 12px 8px!important;
-  z-index:145!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
-  background:rgba(17,27,54,.43)!important;border-bottom:1px solid rgba(226,237,255,.12)!important;
-  -webkit-backdrop-filter:blur(26px) saturate(175%)!important;backdrop-filter:blur(26px) saturate(175%)!important;
-  box-shadow:0 7px 22px rgba(0,0,0,.10)!important;
-}
-body:has(#page-crash.active) #page-crash.active{
-  position:relative!important;inset:auto!important;z-index:auto!important;
-  width:100%!important;height:auto!important;min-height:0!important;
-  margin:0!important;padding:0 12px 18px!important;overflow:visible!important;
-}
-body:has(#page-crash.active) #page-crash .crash-box{
-  position:relative!important;inset:auto!important;width:100%!important;height:auto!important;
-  min-height:0!important;margin:0!important;padding:12px!important;
-}
-</style>
+
 
 
 <style id="shiro-profile-top-spacing">
@@ -6512,22 +6471,7 @@ body:has(#page-crash.active) #page-crash .crash-box{
 </style>
 
 
-<style id="shiro-crash-header-safearea-final">
-/* Crash header: one geometry in fullscreen and regular Telegram viewport modes. */
-html.shiro-tg-fullscreen body:has(#page-crash.active) {
-  padding-top:calc(55px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))!important;
-}
-html.shiro-tg-fullscreen body:has(#page-crash.active)>.header,
-body:has(#page-crash.active)>.header {
-  position:fixed!important;
-  top:0!important;left:0!important;right:0!important;inset:0 0 auto 0!important;
-  width:100%!important;height:auto!important;min-height:0!important;
-  box-sizing:border-box!important;margin:0!important;
-  padding:calc(7px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px))) 12px 8px!important;
-  display:flex!important;align-items:center!important;justify-content:space-between!important;
-  z-index:145!important;
-}
-</style>
+
 
 </body>
 </html>

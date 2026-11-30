@@ -4843,11 +4843,18 @@ function drawCrash() {
   for(let i=0;i<38;i++){const x=((i*73.7+sceneT*(5+i%4)*k)%(W+12))-6,y=(i*47.3+Math.sin(i*1.7)*11*k)%(H-8)+4;ctx.globalAlpha=.22+(i%5)*.11;ctx.fillStyle=i%7===0?'#a8d7ff':'#d9e8ff';ctx.beginPath();ctx.arc(x,y,(i%3?0.65:1.15)*k,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
   function planet(x,y,r,base,ring=false){const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.08,x,y,r);g.addColorStop(0,'#b8d7ff');g.addColorStop(.35,base);g.addColorStop(1,'#10152c');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();if(ring){ctx.save();ctx.translate(x,y);ctx.rotate(-.22);ctx.strokeStyle='rgba(173,197,255,.55)';ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.ellipse(0,0,r*1.55,r*.42,0,Math.PI,Math.PI*2);ctx.stroke();ctx.restore()}}
   planet(W*.82,H*.22,Math.max(13,23*k),'#586fc1',true);planet(W*.19,H*.72,Math.max(8,12*k),'#8b5c9d');
-  // Small satellite and flying saucer stay secondary to the rocket.
-  const sx=((W*.28+sceneT*10*k)%(W+50))-25, sy=H*.28+Math.sin(sceneT*.55)*5*k;
-  ctx.save();ctx.translate(sx,sy);ctx.rotate(-.25);ctx.fillStyle='#9fb5d2';ctx.fillRect(-8*k,-3*k,16*k,6*k);ctx.fillStyle='#5577a5';ctx.fillRect(-20*k,-5*k,10*k,10*k);ctx.fillRect(10*k,-5*k,10*k,10*k);ctx.strokeStyle='rgba(188,216,255,.7)';ctx.lineWidth=1;ctx.strokeRect(-20*k,-5*k,10*k,10*k);ctx.strokeRect(10*k,-5*k,10*k,10*k);ctx.restore();
-  const ux=((W*.68-sceneT*13*k)%(W+60))+0, uy=H*.61+Math.sin(sceneT*.8)*7*k;
-  ctx.save();ctx.translate(ux,uy);ctx.fillStyle='rgba(103,201,255,.16)';ctx.beginPath();ctx.ellipse(0,5*k,19*k,8*k,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9ab9d9';ctx.beginPath();ctx.ellipse(0,0,18*k,5*k,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d5e8ff';ctx.beginPath();ctx.ellipse(0,-3*k,9*k,6*k,0,Math.PI,Math.PI*2);ctx.fill();for(let j=-1;j<=1;j++){ctx.fillStyle=j===0?'#c5f6ff':'#7abaff';ctx.beginPath();ctx.arc(j*8*k,2*k,1.5*k,0,Math.PI*2);ctx.fill()}ctx.restore();
+  // Refined spacecraft: metallic satellite with solar panels and a softly glowing saucer.
+  const sx=((W*.22+sceneT*8*k)%(W+70))-35, sy=H*.29+Math.sin(sceneT*.42)*6*k;
+  ctx.save();ctx.translate(sx,sy);ctx.rotate(-.18);
+  const panel=(x)=>{const pg=ctx.createLinearGradient(x,-7*k,x,7*k);pg.addColorStop(0,'#5279b8');pg.addColorStop(.5,'#24436f');pg.addColorStop(1,'#142846');ctx.fillStyle=pg;ctx.fillRect(x-11*k,-7*k,22*k,14*k);ctx.strokeStyle='rgba(170,207,255,.55)';ctx.lineWidth=.65*k;for(let n=1;n<4;n++){ctx.beginPath();ctx.moveTo(x-11*k+n*5.5*k,-7*k);ctx.lineTo(x-11*k+n*5.5*k,7*k);ctx.stroke()}ctx.strokeRect(x-11*k,-7*k,22*k,14*k)};
+  panel(-22*k);panel(22*k);
+  const metal=ctx.createLinearGradient(-7*k,-8*k,7*k,8*k);metal.addColorStop(0,'#f1f5ff');metal.addColorStop(.45,'#8fa8c8');metal.addColorStop(1,'#344c70');ctx.fillStyle=metal;ctx.beginPath();ctx.roundRect(-7*k,-7*k,14*k,14*k,3*k);ctx.fill();ctx.strokeStyle='rgba(220,237,255,.8)';ctx.lineWidth=.8*k;ctx.stroke();ctx.fillStyle='#8fe4ff';ctx.shadowColor='#69cfff';ctx.shadowBlur=7*k;ctx.beginPath();ctx.arc(0,0,2*k,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(174,207,255,.65)';ctx.lineWidth=k;ctx.beginPath();ctx.moveTo(0,-7*k);ctx.lineTo(0,-13*k);ctx.stroke();ctx.restore();
+  const ux=((W*.72-sceneT*10*k)%(W+70))-35, uy=H*.62+Math.sin(sceneT*.58+1.4)*7*k;
+  ctx.save();ctx.translate(ux,uy);
+  const beam=ctx.createRadialGradient(0,7*k,1*k,0,7*k,25*k);beam.addColorStop(0,'rgba(118,205,255,.17)');beam.addColorStop(1,'rgba(118,205,255,0)');ctx.fillStyle=beam;ctx.beginPath();ctx.ellipse(0,8*k,25*k,12*k,0,0,Math.PI*2);ctx.fill();
+  const hull=ctx.createLinearGradient(0,-7*k,0,7*k);hull.addColorStop(0,'#e6f1ff');hull.addColorStop(.38,'#91abc9');hull.addColorStop(1,'#354e70');ctx.fillStyle=hull;ctx.beginPath();ctx.moveTo(-20*k,1*k);ctx.quadraticCurveTo(-16*k,-1*k,-10*k,-3*k);ctx.quadraticCurveTo(0,-7*k,10*k,-3*k);ctx.quadraticCurveTo(17*k,-1*k,20*k,1*k);ctx.quadraticCurveTo(12*k,7*k,0,7*k);ctx.quadraticCurveTo(-12*k,7*k,-20*k,1*k);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(223,240,255,.75)';ctx.lineWidth=.8*k;ctx.stroke();
+  const dome=ctx.createLinearGradient(0,-10*k,0,1*k);dome.addColorStop(0,'#dff8ff');dome.addColorStop(.45,'#76bde5');dome.addColorStop(1,'#315d91');ctx.fillStyle=dome;ctx.beginPath();ctx.ellipse(0,-2*k,9*k,6*k,0,Math.PI,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(216,244,255,.8)';ctx.stroke();
+  ctx.shadowColor='#8ce5ff';ctx.shadowBlur=8*k;ctx.fillStyle='#9ceaff';for(let j=-1;j<=1;j++){ctx.beginPath();ctx.arc(j*12*k,2*k,1.05*k,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;ctx.restore();
   // Множители слева растут вместе с высотой полёта.
   const levels=[1,1.25,1.5,2,3,5,10,20,50,100];
   const current=Math.max(1,crashMult);
@@ -4863,9 +4870,8 @@ function drawCrash() {
   const pts = []; const s0 = Math.max(0, t - 9), N = 70;
   for (let i = 0; i <= N; i++) { const p = P(s0 + (t - s0) * i / N); pts.push({ x: cx + p.x - cur.x, y: cy + p.y - cur.y }); }
   if (t > 0.02) {
-    ctx.beginPath(); ctx.moveTo(pts[0].x, H + 20); pts.forEach(p => ctx.lineTo(p.x, p.y)); ctx.lineTo(cx, H + 20); ctx.closePath();
-    const fg = ctx.createLinearGradient(0, cy, 0, H); fg.addColorStop(0, 'rgba(74,183,255,.34)'); fg.addColorStop(.55, 'rgba(64,126,226,.16)'); fg.addColorStop(1, 'rgba(64,126,226,0)');
-    ctx.fillStyle = fg; ctx.fill();
+    // Only the flight trail is drawn; no filled wedge or visible launch-origin point.
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     [[10 * k, 'rgba(7,16,36,.62)'], [6 * k, '#69caff']].forEach(([w, col]) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); });
   }

@@ -4201,7 +4201,7 @@ function renderProgressiveItems(container, items, renderItem, batchSize = 16) {
     target.addEventListener('scroll', onScroll, {passive:true});
     const cleanup = () => target.removeEventListener('scroll', onScroll);
     progressiveRenderCleanup.set(container, cleanup);
-    if (nearBottom()) appendNext();
+    while (rendered < items.length && nearBottom()) appendNext();
   }
 }
 

@@ -3120,12 +3120,12 @@ const CASES = [
   { id: 'silver', name: 'Серебряный', price: 75, icon: chest('#344d69','#a8c8e7'), drops: ['cup','rose','stars_15','cake','ring','bouquet','stars_75','champ','rocket','stars_35'] },
   { id: 'legend', name: 'Легендарный', price: 200, icon: chest('#452b78','#b38aff'), drops: ['random_nft','stars_100','ring','cup','stars_500','rocket','diamond','stars_50','champ','stars_200'] },
   { id: 'diamond', name: 'Алмазный', price: 500, icon: chest('#155c7b','#67d9f4'), drops: ['stars_250','random_nft','stars_2500','ring','diamond','stars_100','stars_1000','cup','stars_500'] },
-  { id: 'pets', name: 'Кейс питомцы', price: 1000, icon: chest('#176c65','#59d3ba'), drops: ['pet_snake','bunny_muffin','jolly_chimp','jelly_bunny','toy_bear','rare_bird','kissed_frog','scared_cat','resistance_dog','stars_100','stars_200','stars_350','stars_500'] },
-  { id: 'snoop', name: 'Кейс Снуп дога', price: 1500, icon: chest('#42246b','#a778f1'), drops: ['snoop_dogg','snoop_cigar','vintage_cigar','low_rider','westside_sign','stars_100','stars_200','stars_350','stars_500'] },
-  { id: 'newyear', name: 'Новогодний LIMITED', price: 900, limited: true, icon: chest('#7d2c2d','#e9b55b'), drops: ['xmas_stocking','ginger_cookie','winter_wreath','santa_hat','snow_globe','snow_mittens','sleigh_bell','jingle_bells','stars_100','stars_200','stars_350','stars_500'] },
-  { id: 'fighting', name: 'MMA кейс', price: 1200, icon: chest('#6f2525','#e46b58'), drops: ['victory_medal','light_sword','ufc_strike','khabibs_papakha','mighty_arm','heroic_helmet','stars_100','stars_200','stars_350','stars_500'] },
-  { id: 'cigar', name: 'Сигаретный кейс', price: 3000, icon: chest('#453a28','#c2a15c'), drops: ['snoop_cigar','vintage_cigar','stars_100','stars_200','stars_350','stars_500'] },
-  { id: 'figurines', name: 'Кейс фигурки', price: 1400, icon: chest('#3f5057','#b2c2c4'), drops: ['liberty_figure','toy_bear','rare_bird','mini_oscar','artisan_brick','kissed_frog','algorithm_cup','intelligence_cup','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'pets', name: 'Питомцы', price: 1000, icon: chest('#176c65','#59d3ba'), drops: ['pet_snake','bunny_muffin','jolly_chimp','jelly_bunny','toy_bear','rare_bird','kissed_frog','scared_cat','resistance_dog','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'snoop', name: 'Снуп дог', price: 1500, icon: chest('#42246b','#a778f1'), drops: ['snoop_dogg','snoop_cigar','vintage_cigar','low_rider','westside_sign','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'newyear', name: 'Новогодний', price: 900, limited: true, icon: chest('#7d2c2d','#e9b55b'), drops: ['xmas_stocking','ginger_cookie','winter_wreath','santa_hat','snow_globe','snow_mittens','sleigh_bell','jingle_bells','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'fighting', name: 'MMA', price: 1200, icon: chest('#6f2525','#e46b58'), drops: ['victory_medal','light_sword','ufc_strike','khabibs_papakha','mighty_arm','heroic_helmet','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'cigar', name: 'Сигаретный', price: 3000, icon: chest('#453a28','#c2a15c'), drops: ['snoop_cigar','vintage_cigar','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'figurines', name: 'Фигурки', price: 1400, icon: chest('#3f5057','#b2c2c4'), drops: ['liberty_figure','toy_bear','rare_bird','mini_oscar','artisan_brick','kissed_frog','algorithm_cup','intelligence_cup','stars_100','stars_200','stars_350','stars_500'] },
   { id: 'nft', name: 'НФТ', price: 750, icon: chest('#5d4426','#e6bd75'), drops: ['plush_pepe', 'diamond_ring', 'durovs_glasses', 'durovs_cap', 'resistance_dog', 'precious_peach', 'scared_cat', 'heroic_helmet', 'astral_shard', 'loot_bag', 'vice_cream', 'lol_pop', 'chill_flame', 'mirage_lamp', 'snoop_dogg', 'love_candle', 'love_potion', 'snoop_cigar', 'crystal_ball', 'sky_stilettos', 'ufc_strike', 'ionic_dryer', 'neko_helmet', 'swiss_watch', 'perfume_bottle', 'stars_38'] },
   { id: 'rich', name: 'Богач', price: 1300, icon: chest('#4b3515','#f5d477'), drops: ['mood_pack','snoop_cigar','vintage_cigar','swiss_watch','durovs_glasses','durovs_cap'] },
   { id: 'nft2', name: 'НФТ 2', price: 600, icon: chest('#274b67','#62c8df'), drops: ['bday_candle', 'desk_calendar', 'jelly_bunny', 'jack_in_the_box', 'jester_hat', 'joyful_bundle', 'party_sparkler', 'pet_snake', 'bunny_muffin', 'jolly_chimp', 'ginger_cookie', 'snow_globe', 'moon_pendant', 'input_key', 'faith_amulet', 'top_hat', 'easter_egg', 'mousse_cake', 'money_pot', 'holiday_drink', 'winter_wreath', 'stars_30'] },
@@ -3880,7 +3880,7 @@ function openCase(caseId) {
   selectedCaseCount = 1;
   document.querySelectorAll("#caseQuantity button").forEach(button => button.classList.toggle("active", button.dataset.count === "1"));
   pendingCaseRequestIds = null;
-  document.getElementById('previewTitle').textContent = c.name + ' кейс';
+  document.getElementById('previewTitle').textContent = c.name;
   const previewArt = document.getElementById('previewArt');
   previewArt.className = 'case-preview-art tier-' + c.id;
   previewArt.innerHTML = imageAsset(CHEST_ART, 'Сундук ' + c.name);
@@ -3928,12 +3928,9 @@ function closeCasePreview() {
   pendingCaseRequestIds = null;
 }
 function repeatCaseOpen() {
-  if (!selectedCaseId) return toast('Не удалось определить кейс. Откройте его заново.', true);
-  const c = CASES.find(item => item.id === selectedCaseId);
-  if (!c) return toast('Кейс больше недоступен.', true);
-  // Reuse the same case and quantity, but create a fresh paid opening request.
-  pendingCaseRequestIds = null;
-  confirmOpenCase();
+  if (!selectedCaseId || !CASES.some(item => item.id === selectedCaseId)) return toast('Не удалось определить кейс. Откройте его заново.', true);
+  closeCaseOverlay();
+  openCase(selectedCaseId);
 }
 async function confirmOpenCase() {
   if (!ageConfirmed) return toast('Сначала подтвердите возраст 18+.', true);
@@ -4022,6 +4019,7 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
   caseRewardInventoryIds=demo?[]:inventoryIds.map(String);
   result.classList.remove('show');multi.classList.remove('is-finished');
   const revealRewards=()=>{
+    document.body.classList.remove('case-roulette-running');
     haptic('success');playUiSound('win');
     const rewardGrid=document.getElementById('multiRewards');
     rewardGrid.style.setProperty('--reward-count',winners.length);
@@ -4059,7 +4057,7 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
     const winnerIndex=15,items=[];for(let i=0;i<23;i++)items.push(c.drops[Math.floor(Math.random()*c.drops.length)]);items[winnerIndex]=winnerKey;
     return '<div class="roulette-strip-wrap"><div class="roulette-strip" data-row="'+rowIndex+'">'+items.map((key,i)=>{const item=dropMeta(key);const rarity=dropRarityInfo(item);return '<div class="roulette-item '+rarity.cls+'" '+(i===winnerIndex?'data-stop="true"':'')+'><span class="gift-img">'+rouletteStaticGiftImage(item)+'</span><span class="roulette-item-name">'+item.name+'</span></div>';}).join('')+'</div><div class="roulette-pointer"></div></div>';
   }).join('');
-  document.getElementById('multiRewards').innerHTML='';overlay.classList.add('show');playUiSound('spin');
+  document.getElementById('multiRewards').innerHTML='';overlay.classList.add('show');document.body.classList.add('case-roulette-running');playUiSound('spin');
   let rewardsRevealed=false;
   const finishRoulette=()=>{
     if(rewardsRevealed)return;
@@ -4095,6 +4093,7 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
 }
 
 function closeCaseOverlay() {
+  document.body.classList.remove('case-roulette-running');
   document.getElementById('caseOverlay').classList.remove('show');
   document.getElementById('rouletteMulti').classList.remove('is-finished');
   renderInventory();
@@ -6251,6 +6250,27 @@ body:has(#page-crash.active)>.header{display:none!important}
 @media(max-height:700px){
   #page-crash .crash-controls#crashCashoutRow{bottom:5px!important}
   #page-crash #crashFeed{margin-bottom:62px!important}
+}
+</style>
+
+
+<style id="shiro-case-spin-and-scroll-performance-fix">
+/* Only hide the profile/balance bar while the roulette is moving, not on reward reveal. */
+body.case-roulette-running>.header{display:none!important}
+#casePreview .case-back{top:calc(86px + env(safe-area-inset-top))!important}
+/* Skip paint/layout work for large card collections until they approach the viewport. */
+.inv-grid .inv-item,.picker-list .picker-item,.case-preview-drops .preview-drop{
+  content-visibility:auto!important;
+  contain:layout paint style!important;
+  contain-intrinsic-size:auto 210px!important;
+  transform:none!important;
+  transition:none!important;
+}
+@media(max-width:700px){
+  .inv-grid .inv-item,.picker-list .picker-item,.case-preview-drops .preview-drop{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    box-shadow:none!important;
+  }
 }
 </style>
 

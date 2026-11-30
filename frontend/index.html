@@ -6473,5 +6473,41 @@ body:has(#page-crash.active) #page-crash.active {
 
 
 
+
+
+<style id="shiro-crash-borderless-layout">
+/* Clean Crash surface: remove decorative card frames, keep game controls intact. */
+#page-crash .crash-box{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+#page-crash .crash-canvas-wrap{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#page-crash .crash-canvas-wrap .crash-mult{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:none!important;
+  padding:6px 18px 8px!important;
+}
+#page-crash .crash-canvas-wrap .crash-mult.crashed{
+  box-shadow:none!important;
+}
+#page-crash #crashFeed .feed-row{
+  border:0!important;
+  border-radius:8px!important;
+  background:rgba(255,255,255,.045)!important;
+  box-shadow:none!important;
+}
+</style>
+
 </body>
 </html>

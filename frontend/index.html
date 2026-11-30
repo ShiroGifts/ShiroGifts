@@ -5134,9 +5134,20 @@ async function openCrashPersonalHistory() {
       date.textContent = Number.isNaN(parsedDate.getTime()) ? '' : parsedDate.toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
       top.append(status,date);
       const bottom = document.createElement('div'); bottom.className = 'crash-personal-history-bottom';
-      const stake = document.createElement('span'); stake.textContent = 'Ставка: ' + money(bet.stake);
+      const giftName = key => key && GIFTS[key] ? GIFTS[key].name : (key || 'Подарок');
+      const isGiftBet = !!bet.giftKey;
+      const stake = document.createElement('span');
+      stake.textContent = isGiftBet
+        ? 'Ставка: ' + (bet.giftEmoji || '🎁') + ' ' + giftName(bet.giftKey)
+        : 'Ставка: ' + money(bet.stake);
       const outcome = document.createElement('b');
-      outcome.textContent = won ? Number(bet.cashoutMultiplier).toFixed(2) + 'x · +' + money(bet.payout) : 'Краш ' + Number(bet.crashMultiplier).toFixed(2) + 'x · −' + money(bet.stake);
+      if (won && bet.cashoutGiftKey) {
+        outcome.textContent = Number(bet.cashoutMultiplier).toFixed(2) + 'x · ' + (bet.giftEmoji || '🎁') + ' ' + giftName(bet.cashoutGiftKey);
+      } else if (won) {
+        outcome.textContent = Number(bet.cashoutMultiplier).toFixed(2) + 'x · +' + money(bet.payout);
+      } else {
+        outcome.textContent = 'Краш ' + Number(bet.crashMultiplier).toFixed(2) + 'x · ' + (isGiftBet ? 'подарок потерян' : '−' + money(bet.stake));
+      }
       bottom.append(stake,outcome); row.append(top,bottom); return row;
     }));
   } catch (error) {
@@ -6676,6 +6687,28 @@ body:has(#page-crash.active) #page-crash.active {
 }
 </style>
 
+<style id="crash-personal-history-ui">
+#page-crash #crashCashoutRow{display:flex!important;align-items:stretch!important;gap:7px!important}
+#page-crash #crashCashoutRow #crashBtn{flex:1 1 auto!important;width:auto!important;min-width:0!important}
+#page-crash #crashPersonalHistoryButton{flex:0 0 52px!important;width:52px!important;height:52px!important;min-height:52px!important;margin:0!important;padding:0!important;display:grid!important;place-items:center!important;border:1px solid rgba(210,226,255,.2)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(100,122,160,.25),rgba(24,35,58,.55))!important;color:#dce8ff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 16px rgba(0,0,0,.18)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important}
+#page-crash #crashPersonalHistoryButton svg{width:24px;height:24px}
+#page-crash #crashPersonalHistoryButton:active{transform:scale(.96)}
+.crash-personal-history-backdrop{display:none;position:fixed;inset:0;z-index:10020;align-items:flex-end;justify-content:center;padding:12px;background:rgba(3,8,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.crash-personal-history-backdrop.open{display:flex}
+.crash-personal-history-sheet{width:min(100%,520px);max-height:min(72vh,620px);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(210,226,255,.18);border-radius:22px;background:linear-gradient(155deg,rgba(30,43,68,.98),rgba(12,20,37,.98));box-shadow:0 20px 60px rgba(0,0,0,.4);color:#f3f6ff}
+.crash-personal-history-sheet>header{display:flex;align-items:center;justify-content:space-between;padding:17px 18px;border-bottom:1px solid rgba(255,255,255,.09)}
+.crash-personal-history-sheet>header strong{font-size:16px;font-weight:900}
+.crash-personal-history-sheet>header button{width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.09);color:#fff;font-size:23px}
+.crash-personal-history-list{overflow-y:auto;padding:10px 12px 16px}
+.crash-personal-history-empty{padding:28px 12px;text-align:center;color:#aab8d1;font-size:13px}
+.crash-personal-history-item{padding:12px 13px;margin:0 0 8px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.045)}
+.crash-personal-history-top,.crash-personal-history-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.crash-personal-history-top strong{font-size:13px}.crash-personal-history-top time{font-size:10px;color:#9eacc5}
+.crash-personal-history-bottom{margin-top:8px;font-size:11px;color:#b8c5dc;flex-wrap:wrap}
+.crash-personal-history-bottom b{font-size:12px;color:#79e0ad}
+.crash-personal-history-item.is-lose .crash-personal-history-bottom b{color:#ff8999}
+</style>
+
 </body>
 </html>
 
@@ -6702,24 +6735,4 @@ body:has(#page-crash.active) #page-crash.active {
 }
 </style>
 
-<style id="crash-personal-history-ui">
-#page-crash #crashCashoutRow{display:flex!important;align-items:stretch!important;gap:7px!important}
-#page-crash #crashCashoutRow #crashBtn{flex:1 1 auto!important;width:auto!important;min-width:0!important}
-#page-crash #crashPersonalHistoryButton{flex:0 0 52px!important;width:52px!important;height:52px!important;min-height:52px!important;margin:0!important;padding:0!important;display:grid!important;place-items:center!important;border:1px solid rgba(210,226,255,.2)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(100,122,160,.25),rgba(24,35,58,.55))!important;color:#dce8ff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 16px rgba(0,0,0,.18)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important}
-#page-crash #crashPersonalHistoryButton svg{width:24px;height:24px}
-#page-crash #crashPersonalHistoryButton:active{transform:scale(.96)}
-.crash-personal-history-backdrop{display:none;position:fixed;inset:0;z-index:10020;align-items:flex-end;justify-content:center;padding:12px;background:rgba(3,8,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.crash-personal-history-backdrop.open{display:flex}
-.crash-personal-history-sheet{width:min(100%,520px);max-height:min(72vh,620px);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(210,226,255,.18);border-radius:22px;background:linear-gradient(155deg,rgba(30,43,68,.98),rgba(12,20,37,.98));box-shadow:0 20px 60px rgba(0,0,0,.4);color:#f3f6ff}
-.crash-personal-history-sheet>header{display:flex;align-items:center;justify-content:space-between;padding:17px 18px;border-bottom:1px solid rgba(255,255,255,.09)}
-.crash-personal-history-sheet>header strong{font-size:16px;font-weight:900}
-.crash-personal-history-sheet>header button{width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.09);color:#fff;font-size:23px}
-.crash-personal-history-list{overflow-y:auto;padding:10px 12px 16px}
-.crash-personal-history-empty{padding:28px 12px;text-align:center;color:#aab8d1;font-size:13px}
-.crash-personal-history-item{padding:12px 13px;margin:0 0 8px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.045)}
-.crash-personal-history-top,.crash-personal-history-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.crash-personal-history-top strong{font-size:13px}.crash-personal-history-top time{font-size:10px;color:#9eacc5}
-.crash-personal-history-bottom{margin-top:8px;font-size:11px;color:#b8c5dc;flex-wrap:wrap}
-.crash-personal-history-bottom b{font-size:12px;color:#79e0ad}
-.crash-personal-history-item.is-lose .crash-personal-history-bottom b{color:#ff8999}
-</style>
+

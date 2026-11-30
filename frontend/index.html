@@ -3506,20 +3506,32 @@ function disableDemoBoost() {
   toast('Подкрутка выключена. Режим записи остался включён.', false, 4500);
 }
 
+let onlineRefreshInFlight = false;
 async function refreshOnlineCount() {
+  if (document.hidden || onlineRefreshInFlight) return;
+  const initData = tg?.initData || '';
+  if (!initData) return;
+  onlineRefreshInFlight = true;
   try {
-    const initData = tg?.initData || '';
-    if (!initData) return;
     const response = await fetch('/api/online', {
       cache: 'no-store',
       headers: { 'x-telegram-init-data': initData }
     });
     const data = await response.json();
     if (response.ok && data && data.ok) setOnline(Number(data.online));
-  } catch (_) {}
+  } catch (_) {
+  } finally {
+    onlineRefreshInFlight = false;
+  }
 }
 refreshOnlineCount();
-setInterval(refreshOnlineCount, 30000);
+setInterval(() => {
+  if (!document.hidden) refreshOnlineCount();
+}, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshOnlineCount();
+});
+tg?.onEvent?.('activated', refreshOnlineCount);
 
 /* ===== БЕСПЛАТНЫЙ КЕЙС ===== */
 function formatFreeCaseWait() {

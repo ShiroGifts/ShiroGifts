@@ -4956,6 +4956,8 @@ function drawCrash() {
   ctx.clearRect(0, 0, W, H);
   // Космическая сцена: глубокий космос, планеты, пролетающие спутник и НЛО.
   const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#050916');bg.addColorStop(.55,'#0b1730');bg.addColorStop(1,'#101b35');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // Опускаем всю игровую сцену внутри дисплея, не двигая сам дисплей и нижние кнопки.
+  ctx.save(); ctx.translate(0, H * 0.20);
   const neb=ctx.createRadialGradient(W*.7,H*.38,0,W*.7,H*.38,W*.65);neb.addColorStop(0,'rgba(70,105,205,.22)');neb.addColorStop(.55,'rgba(54,73,154,.09)');neb.addColorStop(1,'rgba(40,65,130,0)');ctx.fillStyle=neb;ctx.fillRect(0,0,W,H);
   const sceneT=(round.phase==='flying'?t:Math.max(0,Number(round.startsAt||0)-serverNow())/1000);
   // Tiny stars drift gently to establish motion without noisy particle effects.
@@ -5021,6 +5023,7 @@ function drawCrash() {
       }
     }
   }
+   ctx.restore();
 }
 
 function spawnParticles(x, y, crashed) {
@@ -6295,6 +6298,12 @@ body:has(#page-crash.active)>.header{display:none!important}
 }
 </style>
 
+<style id="shiro-crash-scene-lower">
+/* Shift the in-display HUD with the canvas scene; leave the cashout dock untouched. */
+#page-crash .crash-mult{top:20%!important}
+#page-crash .crash-mult.wait{top:20%!important}
+#page-crash .crash-countdown{top:70%!important}
+</style>
 
 <style id="shiro-case-spin-and-scroll-performance-fix">
 /* Avoid content-visibility/containment heuristics on variable-height interactive gift cards;

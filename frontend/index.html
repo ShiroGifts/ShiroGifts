@@ -3890,17 +3890,18 @@ function openCase(caseId, preserveCount = false) {
   selectedCaseId = caseId;
   if (!preserveCount) selectedCaseCount = 1;
   selectedCaseCount = Math.max(1, Math.min(5, Number(selectedCaseCount) || 1));
-  document.querySelectorAll("#caseQuantity button").forEach(button => button.classList.toggle("active", button.dataset.count === "1"));
+  document.querySelectorAll("#caseQuantity button").forEach(button => button.classList.toggle("active", Number(button.dataset.count) === selectedCaseCount));
   pendingCaseRequestIds = null;
   document.getElementById('previewTitle').textContent = c.name;
   const previewArt = document.getElementById('previewArt');
   previewArt.className = 'case-preview-art tier-' + c.id;
   previewArt.innerHTML = imageAsset(CHEST_ART, 'Сундук ' + c.name);
-  document.getElementById('previewPrice').textContent = money(c.price);
+  const previewTotal = c.price * selectedCaseCount;
+  document.getElementById('previewPrice').textContent = money(previewTotal);
   const fastToggle = document.getElementById('caseFastOpenToggle');
   if (fastToggle) fastToggle.checked = caseFastOpen;
   const btn = document.getElementById('previewOpenBtn');
-  btn.textContent = 'Открыть за ' + money(c.price);
+  btn.textContent = selectedCaseCount > 1 ? 'Открыть ' + selectedCaseCount + ' · ' + money(previewTotal) : 'Открыть за ' + money(previewTotal);
   btn.disabled = false;
   const drops = c.drops.slice().sort((a,b) => {
     const rank = key => { const r=dropRarityInfo(dropMeta(key)).label; return ({'Джекпот NFT':7,'Мифический':6,'Легендарный':5,'NFT':4,'Эпический':3,'Редкий':2,'Обычный':1,'Пусто':0})[r] ?? 0; };
@@ -3940,8 +3941,15 @@ function closeCasePreview() {
   pendingCaseRequestIds = null;
 }
 function repeatCaseOpen() {
-  if (!selectedCaseId || !CASES.some(item => item.id === selectedCaseId)) return toast('Не удалось определить кейс. Откройте его заново.', true);
-  closeCaseOverlay();
+  const caseId = lastOpenedCaseId;
+  if (!caseId || !CASES.some(item => item.id === caseId)) return toast('Не удалось определить кейс. Откройте его заново.', true);
+  selectedCaseId = caseId;
+  selectedCaseCount = Math.max(1, Math.min(5, Number(lastOpenedCaseCount) || 1));
+  document.getElementById('caseOverlay').classList.remove('show');
+  document.getElementById('rouletteMulti').classList.remove('is-finished');
+  document.getElementById('casePreview').classList.remove('show');
+  document.getElementById('page-cases').classList.remove('case-preview-active');
+  confirmOpenCase();
 }
 async function confirmOpenCase() {
   if (!ageConfirmed) return toast('Сначала подтвердите возраст 18+.', true);
@@ -3998,6 +4006,8 @@ async function confirmOpenCase() {
   }
 }
 let caseRewardInventoryIds = [];
+let lastOpenedCaseId = null;
+let lastOpenedCaseCount = 1;
 async function sellCaseRewards() {
   const ids = caseRewardInventoryIds.slice();
   if (!ids.length || isOwnerDemoActive()) return;
@@ -4023,13 +4033,15 @@ function rouletteStaticGiftImage(item) {
 function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimation = false, inventoryIds = []) {
   const overlay=document.getElementById('caseOverlay'),result=document.getElementById('caseResult'),multi=document.getElementById('rouletteMulti');
   const winners=Array.isArray(winnerKeys)?winnerKeys:[winnerKeys];
+  lastOpenedCaseId = c?.id || selectedCaseId;
+  lastOpenedCaseCount = Math.max(1, winners.length);
   multi.classList.remove('has-three','has-four','has-five');
   if(winners.length===3)multi.classList.add('has-three');
   else if(winners.length===4)multi.classList.add('has-four');
   else if(winners.length>=5)multi.classList.add('has-five');
   caseRewardInventoryIds=demo?[]:inventoryIds.map(String);
   const againBtn=document.getElementById('caseResultAgainBtn');
-  if(againBtn){const repeatCost=Math.max(0,Number(c?.price)||0)*Math.max(1,Number(selectedCaseCount)||1);againBtn.textContent='Прокрутить ещё раз · '+(repeatCost>0?money(repeatCost):'Бесплатно');}
+  if(againBtn){const repeatCost=Math.max(0,Number(c?.price)||0)*lastOpenedCaseCount;againBtn.textContent='Прокрутить ещё раз · '+money(repeatCost);}
   result.classList.remove('show');multi.classList.remove('is-finished');
   const revealRewards=()=>{
     document.body.classList.remove('case-roulette-running');
@@ -4110,7 +4122,12 @@ function closeCaseOverlay() {
   document.getElementById('caseOverlay').classList.remove('show');
   document.getElementById('rouletteMulti').classList.remove('is-finished');
   renderInventory();
-  if (selectedCaseId && CASES.some(item => item.id === selectedCaseId)) openCase(selectedCaseId, true);
+  const caseId = lastOpenedCaseId;
+  if (caseId && CASES.some(item => item.id === caseId)) {
+    selectedCaseId = caseId;
+    selectedCaseCount = Math.max(1, Math.min(5, Number(lastOpenedCaseCount) || 1));
+    openCase(caseId, true);
+  }
 }
 
 
@@ -6314,6 +6331,23 @@ body.case-roulette-running>.header{display:none!important}
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
     box-shadow:none!important;
   }
+}
+/* Keep the preview back control and its glass background perfectly aligned.
+   The wrapper supplies one rounded surface; the button only carries the arrow. */
+#casePreview .case-preview-top{
+  top:calc(86px + env(safe-area-inset-top))!important;
+  left:12px!important;width:42px!important;height:42px!important;min-height:42px!important;
+  padding:0!important;margin:0!important;border:1px solid rgba(255,255,255,.25)!important;
+  border-radius:14px!important;overflow:hidden!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.07))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 16px rgba(15,35,90,.18)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(145%)!important;backdrop-filter:blur(14px) saturate(145%)!important;
+}
+#casePreview .case-back{
+  position:absolute!important;inset:0!important;top:auto!important;left:auto!important;
+  width:100%!important;height:100%!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:inherit!important;background:transparent!important;
+  box-shadow:none!important;
 }
 </style>
 

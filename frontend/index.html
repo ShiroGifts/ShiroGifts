@@ -2568,11 +2568,11 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <div class="crash-feed-title">Последние полёты</div>
     <div class="crash-history" id="crashHistory"></div>
     <div class="crash-wager-buttons" id="crashWagerButtons">
-      <button class="crash-wager-icon" id="crashCurrencyBetButton" type="button" onclick="openCrashStakePicker()" aria-label="Поставить в валюте" title="Поставить в валюте">
-        <svg id="crashCurrencyBetIcon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5.7 12.1L43 18l-9.5 9.2L35.8 41 24 34.6 12.2 41l2.3-13.8L5 18l13.3-1.9L24 4z" fill="currentColor"/></svg>
+      <button class="crash-wager-icon" id="crashCurrencyBetButton" type="button" onclick="openCrashStakePicker()" aria-label="Ставка в валюте" title="Ставка в валюте">
+        <svg id="crashCurrencyBetIcon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5.7 12.1L43 18l-9.5 9.2L35.8 41 24 34.6 12.2 41l2.3-13.8L5 18l13.3-1.9L24 4z" fill="currentColor"/></svg><span>Ставка</span>
       </button>
-      <button class="crash-wager-icon" id="crashGiftBetButton" type="button" onclick="openCrashGiftPicker()" aria-label="Поставить подарком" title="Поставить подарком">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20h36v22H6zM4 13h40v8H4zM24 13v29M24 13H14.5a5 5 0 1 1 4.7-6.7C21 9.7 24 13 24 13zm0 0h9.5a5 5 0 1 0-4.7-6.7C27 9.7 24 13 24 13z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <button class="crash-wager-icon" id="crashGiftBetButton" type="button" onclick="openCrashGiftPicker()" aria-label="Ставка подарком" title="Ставка подарком">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20h36v22H6zM4 13h40v8H4zM24 13v29M24 13H14.5a5 5 0 1 1 4.7-6.7C21 9.7 24 13 24 13zm0 0h9.5a5 5 0 1 0-4.7-6.7C27 9.7 24 13 24 13z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ставка</span>
       </button>
     </div>
     <div class="crash-controls"><button class="btn-cashout" id="crashBtn" onclick="crashAction()">Забрать</button></div>
@@ -6034,6 +6034,25 @@ body {
   #crashStakePickerBackdrop .crash-quick-bets{margin-bottom:7px!important}
   #crashStakePickerBackdrop .crash-auto-note{margin:3px 0 6px!important}
 }
+</style>
+
+
+<style id="shiro-crash-bet-buttons-labels">
+/* Match Upgrade Lab typography and make wager choices self-explanatory. */
+#page-crash #crashBetsTitle{
+  font-family:'Montserrat',sans-serif!important;font-size:13px!important;
+  font-weight:800!important;letter-spacing:.35px!important;text-transform:none!important;
+}
+#page-crash .crash-wager-icon{
+  flex-direction:row!important;gap:9px!important;
+  font-family:'Montserrat',sans-serif!important;font-size:13px!important;
+  font-weight:800!important;letter-spacing:.15px!important;
+}
+#page-crash .crash-wager-icon svg{
+  width:25px!important;height:25px!important;flex:0 0 25px!important;
+}
+#page-crash .crash-wager-icon span{display:inline-block;line-height:1}
+#page-crash #crashGiftStatus{display:none!important}
 </style>
 
 </body>

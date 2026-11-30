@@ -2583,8 +2583,8 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
       <div class="crash-mult" id="crashMult">1.00x</div>
       <div class="crash-countdown" id="crashCountdown" style="display:none" aria-live="off"></div>
       <div id="crashGiftFlight" class="crash-gift-flight" style="display:none"></div>
-      <div class="crash-history" id="crashHistory" aria-label="История множителей"></div>
     </div>
+    <div class="crash-history" id="crashHistory" aria-label="История множителей"></div>
     <div class="crash-wager-buttons" id="crashWagerButtons">
       <button class="crash-wager-icon" id="crashCurrencyBetButton" type="button" onclick="openCrashStakePicker()" aria-label="Ставка в валюте" title="Ставка в валюте">
         <svg id="crashCurrencyBetIcon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5.7 12.1L43 18l-9.5 9.2L35.8 41 24 34.6 12.2 41l2.3-13.8L5 18l13.3-1.9L24 4z" fill="currentColor"/></svg><span>Ставка</span>
@@ -6386,5 +6386,91 @@ body:has(#page-crash.active) #page-crash .crash-box{
   padding-top:68px!important;
 }
 </style>
+
+<style id="shiro-crash-layout-rebuild">
+/* Rebuild Crash as normal document flow. Shared account header remains global. */
+body:has(#page-crash.active) { overflow-x:hidden!important; overflow-y:auto!important; }
+body:has(#page-crash.active)>.header {
+  display:flex!important; position:sticky!important; top:0!important;
+  inset:auto!important; width:auto!important; height:auto!important;
+  margin:0!important; padding:18px 18px 10px!important;
+  z-index:30!important; background:linear-gradient(180deg,var(--bg) 75%,transparent)!important;
+}
+body:has(#page-crash.active) #page-crash.active {
+  display:block!important; position:relative!important; inset:auto!important;
+  z-index:auto!important; width:auto!important; height:auto!important;
+  min-height:0!important; margin:0!important; padding:0 12px 18px!important;
+  overflow:visible!important; background:transparent!important;
+  animation:none!important;
+}
+#page-crash .crash-box {
+  display:flex!important; flex-direction:column!important; gap:0!important;
+  position:relative!important; inset:auto!important; width:100%!important;
+  height:auto!important; min-height:0!important; margin:0!important;
+  padding:12px!important; overflow:visible!important;
+  border:1px solid var(--border)!important; border-radius:18px!important;
+  background:linear-gradient(180deg,#0b1425,#101a2d)!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.24)!important;
+}
+#page-crash .crash-canvas-wrap {
+  order:1!important; position:relative!important; flex:0 0 auto!important;
+  width:100%!important; height:clamp(220px,34vh,320px)!important;
+  min-height:220px!important; margin:0!important; border:1px solid rgba(133,167,225,.12)!important;
+  border-radius:14px!important; overflow:hidden!important;
+}
+#page-crash .crash-history {
+  order:2!important; position:relative!important; inset:auto!important;
+  transform:none!important; display:flex!important; flex:0 0 auto!important;
+  width:100%!important; min-height:42px!important; height:auto!important;
+  margin:8px 0 12px!important; padding:6px 2px!important; gap:7px!important;
+  overflow-x:auto!important; overflow-y:hidden!important; scrollbar-width:none!important;
+  background:transparent!important; border:0!important; border-radius:0!important;
+}
+#page-crash .crash-history:empty { display:flex!important; }
+#page-crash .crash-history .h-chip { flex:0 0 auto!important; min-width:52px!important; }
+#page-crash .crash-wager-buttons {
+  order:3!important; position:relative!important; display:flex!important;
+  flex:0 0 auto!important; width:100%!important; margin:0 0 10px!important;
+  padding:0!important; gap:10px!important;
+}
+#page-crash .crash-wager-buttons .crash-wager-icon {
+  display:flex!important; flex:1 1 0!important; align-items:center!important;
+  justify-content:center!important; min-width:0!important; min-height:50px!important;
+  height:auto!important; margin:0!important; padding:10px!important;
+  border-radius:13px!important;
+}
+#page-crash .crash-controls#crashCashoutRow {
+  order:6!important; position:relative!important; inset:auto!important;
+  z-index:auto!important; display:flex!important; flex:0 0 auto!important;
+  width:100%!important; margin:12px 0 0!important; padding:0!important;
+  gap:0!important; background:transparent!important; border:0!important;
+  outline:0!important; box-shadow:none!important; border-radius:0!important;
+}
+#page-crash #crashCashoutRow #crashBtn {
+  display:block!important; position:relative!important; width:100%!important;
+  min-height:52px!important; flex:1 1 100%!important; margin:0!important;
+  box-sizing:border-box!important; border-radius:14px!important;
+}
+#page-crash #crashPreorderStatus { order:4!important; position:relative!important; }
+#page-crash #crashPreorderCancel { order:4!important; position:relative!important; }
+#page-crash #crashGiftStatus { display:none!important; }
+#page-crash #crashBetsTitle {
+  order:4!important; display:block!important; flex:0 0 auto!important;
+  margin:2px 0 7px!important; padding:0!important;
+  font-size:12px!important; color:#a9bad7!important;
+}
+#page-crash #crashFeed {
+  order:5!important; display:flex!important; flex:0 0 auto!important;
+  width:100%!important; height:auto!important; min-height:44px!important;
+  max-height:190px!important; overflow-x:hidden!important; overflow-y:auto!important;
+  margin:0!important; padding:0 1px!important; gap:6px!important;
+}
+#page-crash #crashFeed .feed-row { padding:8px 10px!important; }
+#page-crash .crash-legacy-controls { display:none!important; }
+@media(max-height:700px) {
+  #page-crash .crash-canvas-wrap { height:clamp(190px,31vh,260px)!important; min-height:190px!important; }
+}
+</style>
+
 </body>
 </html>

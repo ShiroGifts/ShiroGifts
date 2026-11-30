@@ -6164,5 +6164,26 @@ body:has(#page-crash.active)>.header{display:none!important}
 @media(prefers-reduced-motion:reduce){#page-crash .crash-countdown.visible,#page-crash .crash-countdown.tick .crash-timer-number{animation:none!important}}
 </style>
 
+
+<style id="shiro-crash-cashout-dock">
+/* Cashout is a standalone bottom-docked action, not a framed panel. */
+#page-crash .crash-controls#crashCashoutRow{
+  position:absolute!important;left:12px!important;right:12px!important;bottom:8px!important;
+  z-index:12!important;display:flex!important;width:auto!important;flex:0 0 auto!important;
+  margin:0!important;padding:0!important;gap:0!important;
+  border:0!important;outline:0!important;background:transparent!important;
+  box-shadow:none!important;border-radius:0!important;
+}
+#page-crash #crashCashoutRow #crashBtn{
+  display:block!important;width:100%!important;min-height:52px!important;flex:1 1 100%!important;
+  margin:0!important;box-sizing:border-box!important;
+}
+/* Keep the bets feed above the docked button instead of underneath it. */
+#page-crash #crashFeed{margin-bottom:68px!important}
+@media(max-height:700px){
+  #page-crash .crash-controls#crashCashoutRow{bottom:5px!important}
+  #page-crash #crashFeed{margin-bottom:62px!important}
+}
+</style>
 </body>
 </html>

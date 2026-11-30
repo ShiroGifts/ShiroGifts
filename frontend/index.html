@@ -6500,19 +6500,14 @@ body:has(#page-crash.active) #page-crash .crash-box{
 
 
 <style id="shiro-profile-top-spacing">
-/* Reserve a clear gap below the fixed account header before the Profile page content. */
+/* Match the Profile page's top spacing to every other page: the shared header
+   stays in normal document flow and the first section title keeps its 20px margin. */
 #page-inventory.active{
   margin-top:0!important;
-  padding-top:24px!important;
+  padding-top:0!important;
 }
 #page-inventory.active>.section-title{
-  margin-top:0!important;
-}
-#page-inventory.active>.profile-hero{
-  position:relative!important;
-  top:auto!important;
-  transform:none!important;
-  margin-top:0!important;
+  margin-top:20px!important;
 }
 </style>
 

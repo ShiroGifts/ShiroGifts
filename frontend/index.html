@@ -2461,7 +2461,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <div class="section-title profile-inventory-title">История апгрейдов</div>
     <div class="profile-history-list" id="profileUpgradeHistory"><div class="empty-state">Открой вкладку, чтобы загрузить историю.</div></div>
   </section>
-  <div class="ref-box">
+  <div class="ref-box" style="margin-top:15px">
     <div class="ref-title">🤝 Рефералы: <span id="refCount">0</span>/5</div>
     <div class="ref-text" id="refText"></div>
     <button class="btn btn-withdraw" style="width:100%" onclick="copyRefLink()">Копировать ссылку</button>
@@ -4170,6 +4170,41 @@ function renderProfileHistory(kind, items) {
   }).join('');
 }
 
+/* Progressive DOM rendering: large inventory/upgrade lists render a small batch first,
+   then append more as the user approaches the end of the list. */
+const progressiveRenderCleanup = new WeakMap();
+function renderProgressiveItems(container, items, renderItem, batchSize = 16) {
+  const previousCleanup = progressiveRenderCleanup.get(container);
+  if (previousCleanup) previousCleanup();
+  container.innerHTML = '';
+  if (!items.length) return;
+  let rendered = 0;
+  const appendNext = () => {
+    const end = Math.min(rendered + batchSize, items.length);
+    const html = items.slice(rendered, end).map(renderItem).join('');
+    if (html) container.insertAdjacentHTML('beforeend', html);
+    rendered = end;
+  };
+  const nearBottom = () => {
+    if (container === document.getElementById('invGrid')) {
+      const rect = container.getBoundingClientRect();
+      return rect.bottom <= window.innerHeight + 700;
+    }
+    return container.scrollHeight - container.scrollTop - container.clientHeight < 700;
+  };
+  const onScroll = () => {
+    if (rendered < items.length && nearBottom()) appendNext();
+  };
+  appendNext();
+  if (rendered < items.length) {
+    const target = container === document.getElementById('invGrid') ? window : container;
+    target.addEventListener('scroll', onScroll, {passive:true});
+    const cleanup = () => target.removeEventListener('scroll', onScroll);
+    progressiveRenderCleanup.set(container, cleanup);
+    while (rendered < items.length && nearBottom()) appendNext();
+  }
+}
+
 function renderInventory() {
   renderRef();
   const grid = document.getElementById('invGrid');
@@ -4180,7 +4215,7 @@ function renderInventory() {
     grid.innerHTML = `<div class="empty-state"><div class="big">🎒</div>Инвентарь пуст.<br>Открой кейс, чтобы получить подарок.</div>`;
     return;
   }
-  grid.innerHTML = owned.map(item => {
+  renderProgressiveItems(grid, owned, item => {
     const g = GIFTS[item.gift] || { img: item.emoji || '🎁', name: item.name || 'Подарок', rarity: item.rarity || '—', price: item.price || 0 };
     return `<div class="inv-item" id="inv-${item.uid}">
       <span class="gift-img">${g.img}</span>
@@ -4192,7 +4227,7 @@ function renderInventory() {
         <button class="btn btn-withdraw" onclick="askWithdraw('${item.uid}')">Вывести</button>
       </div>`}
     </div>`;
-  }).join('');
+  }, 16);
 }
 
 let modalAction = null;
@@ -4382,7 +4417,7 @@ function renderFromPicker() {
     wrap.innerHTML = `<div style="color:var(--text-dim);font-size:12px;padding:8px">Инвентарь пуст</div>`;
     return;
   }
-  wrap.innerHTML = owned.map(item => {
+  renderProgressiveItems(wrap, owned, item => {
     const g = GIFTS[item.gift];
     const sel = item.uid === upgradeFromUid ? 'selected' : '';
     return `<div class="inv-item picker-item ${sel}" onclick="selectFrom('${item.uid}')">
@@ -4391,7 +4426,7 @@ function renderFromPicker() {
       <div class="rarity">${g.rarity || 'Подарок'}</div>
       <div class="value">${money(g.price)}</div>
     </div>`;
-  }).join('');
+  }, 16);
 }
 
 function isConcreteNftUpgradeTarget(key) {
@@ -4468,7 +4503,7 @@ function renderToPicker() {
     wrap.innerHTML = `<div style="color:var(--text-dim);font-size:12px;padding:8px">Нет подходящих целей</div>`;
     return;
   }
-  wrap.innerHTML = keys.map(k => {
+  renderProgressiveItems(wrap, keys, k => {
     const g = GIFTS[k];
     const available = eligible.has(k);
     const chance = available ? calcChance(fromItem.gift,k) : 0;
@@ -4484,7 +4519,7 @@ function renderToPicker() {
       <div class="rarity">${detail}</div>
       <div class="value">${money(g.price)}</div>
     </div>`;
-  }).join('');
+  }, 16);
 }
 
 function selectFrom(uid) {
@@ -6255,17 +6290,10 @@ body:has(#page-crash.active)>.header{display:none!important}
 
 
 <style id="shiro-case-spin-and-scroll-performance-fix">
-/* Only hide the profile/balance bar while the roulette is moving, not on reward reveal. */
+/* Avoid content-visibility/containment heuristics on variable-height interactive gift cards;
+   inventory and upgrade pickers now progressively create DOM batches instead. */
 body.case-roulette-running>.header{display:none!important}
 #casePreview .case-back{top:calc(86px + env(safe-area-inset-top))!important}
-/* Skip paint/layout work for large card collections until they approach the viewport. */
-.inv-grid .inv-item,.picker-list .picker-item,.case-preview-drops .preview-drop{
-  content-visibility:auto!important;
-  contain:layout paint style!important;
-  contain-intrinsic-size:auto 210px!important;
-  transform:none!important;
-  transition:none!important;
-}
 @media(max-width:700px){
   .inv-grid .inv-item,.picker-list .picker-item,.case-preview-drops .preview-drop{
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;

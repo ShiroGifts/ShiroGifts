@@ -4835,12 +4835,19 @@ function drawCrash() {
   const P = s => ({ x: (30 * s + 1.2 * s * s) * k, y: -10 * Math.pow(s, 1.5) * k });   // траектория в «мире»
   const cur = P(t);
   ctx.clearRect(0, 0, W, H);
-  // Сдержанный фон: глубокий градиент, тонкий горизонт и статичная разметка без шумной анимации.
-  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b1425');bg.addColorStop(.58,'#101c30');bg.addColorStop(1,'#080e19');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  const glow=ctx.createRadialGradient(W*.62,H*.42,0,W*.62,H*.42,W*.72);glow.addColorStop(0,'rgba(66,119,174,.10)');glow.addColorStop(1,'rgba(66,119,174,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.strokeStyle='rgba(154,190,224,.07)';ctx.lineWidth=1;
-  for(let n=1;n<=4;n++){const y=H*(.24+n*.15);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
-  ctx.strokeStyle='rgba(154,190,224,.10)';ctx.setLineDash([2,10]);ctx.beginPath();ctx.moveTo(22*k,0);ctx.lineTo(22*k,H);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+  // Космическая сцена: глубокий космос, планеты, пролетающие спутник и НЛО.
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#050916');bg.addColorStop(.55,'#0b1730');bg.addColorStop(1,'#101b35');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const neb=ctx.createRadialGradient(W*.7,H*.38,0,W*.7,H*.38,W*.65);neb.addColorStop(0,'rgba(70,105,205,.22)');neb.addColorStop(.55,'rgba(54,73,154,.09)');neb.addColorStop(1,'rgba(40,65,130,0)');ctx.fillStyle=neb;ctx.fillRect(0,0,W,H);
+  const sceneT=(round.phase==='flying'?t:Math.max(0,Number(round.startsAt||0)-serverNow())/1000);
+  // Tiny stars drift gently to establish motion without noisy particle effects.
+  for(let i=0;i<38;i++){const x=((i*73.7+sceneT*(5+i%4)*k)%(W+12))-6,y=(i*47.3+Math.sin(i*1.7)*11*k)%(H-8)+4;ctx.globalAlpha=.22+(i%5)*.11;ctx.fillStyle=i%7===0?'#a8d7ff':'#d9e8ff';ctx.beginPath();ctx.arc(x,y,(i%3?0.65:1.15)*k,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+  function planet(x,y,r,base,ring=false){const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.08,x,y,r);g.addColorStop(0,'#b8d7ff');g.addColorStop(.35,base);g.addColorStop(1,'#10152c');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();if(ring){ctx.save();ctx.translate(x,y);ctx.rotate(-.22);ctx.strokeStyle='rgba(173,197,255,.55)';ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.ellipse(0,0,r*1.55,r*.42,0,Math.PI,Math.PI*2);ctx.stroke();ctx.restore()}}
+  planet(W*.82,H*.22,Math.max(13,23*k),'#586fc1',true);planet(W*.19,H*.72,Math.max(8,12*k),'#8b5c9d');
+  // Small satellite and flying saucer stay secondary to the rocket.
+  const sx=((W*.28+sceneT*10*k)%(W+50))-25, sy=H*.28+Math.sin(sceneT*.55)*5*k;
+  ctx.save();ctx.translate(sx,sy);ctx.rotate(-.25);ctx.fillStyle='#9fb5d2';ctx.fillRect(-8*k,-3*k,16*k,6*k);ctx.fillStyle='#5577a5';ctx.fillRect(-20*k,-5*k,10*k,10*k);ctx.fillRect(10*k,-5*k,10*k,10*k);ctx.strokeStyle='rgba(188,216,255,.7)';ctx.lineWidth=1;ctx.strokeRect(-20*k,-5*k,10*k,10*k);ctx.strokeRect(10*k,-5*k,10*k,10*k);ctx.restore();
+  const ux=((W*.68-sceneT*13*k)%(W+60))+0, uy=H*.61+Math.sin(sceneT*.8)*7*k;
+  ctx.save();ctx.translate(ux,uy);ctx.fillStyle='rgba(103,201,255,.16)';ctx.beginPath();ctx.ellipse(0,5*k,19*k,8*k,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9ab9d9';ctx.beginPath();ctx.ellipse(0,0,18*k,5*k,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d5e8ff';ctx.beginPath();ctx.ellipse(0,-3*k,9*k,6*k,0,Math.PI,Math.PI*2);ctx.fill();for(let j=-1;j<=1;j++){ctx.fillStyle=j===0?'#c5f6ff':'#7abaff';ctx.beginPath();ctx.arc(j*8*k,2*k,1.5*k,0,Math.PI*2);ctx.fill()}ctx.restore();
   // Множители слева растут вместе с высотой полёта.
   const levels=[1,1.25,1.5,2,3,5,10,20,50,100];
   const current=Math.max(1,crashMult);
@@ -5910,6 +5917,21 @@ body {
 }
 /* Rendering a hidden page should not spend time painting its off-screen contents. */
 .page:not(.active) { content-visibility:hidden; }
+</style>
+
+<style id="shiro-crash-followup-polish">
+/* Bring the flight panel close to its heading and remove the awkward gap before cashout. */
+#page-crash>.crash-page-title{margin:2px 2px 3px!important}
+#page-crash .crash-box{padding:5px 9px 9px!important}
+#page-crash .crash-canvas-wrap{margin-bottom:4px!important}
+#page-crash .crash-wager-buttons{margin:3px 0 2px!important;gap:8px!important}
+#page-crash .crash-wager-icon{height:52px!important}
+#page-crash .crash-controls{margin:0!important;padding:0!important;gap:0!important}
+#page-crash #crashBtn{margin:0!important}
+#crashGiftPickerBackdrop .picker-item.selected{position:relative!important;border:2px solid #9bc4ff!important;background:linear-gradient(145deg,#385e96,#1b345b)!important;box-shadow:0 0 0 3px rgba(111,166,255,.2),0 0 24px rgba(94,157,255,.38),inset 0 1px 0 rgba(255,255,255,.22)!important;transform:translateY(-2px)}
+#crashGiftPickerBackdrop .picker-item.selected:after{content:"✓ ВЫБРАН";position:absolute;top:7px;right:7px;padding:4px 7px;border-radius:8px;background:#a9ceff;color:#10203a;font-size:9px;font-weight:900;letter-spacing:.04em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#crashGiftPickerBackdrop .picker-item.selected .name{color:#fff!important}
+#crashGiftPickerBackdrop .picker-item.selected .value{color:#ffe5a7!important}
 </style>
 </body>
 </html>

@@ -38,6 +38,50 @@ router.get('/me', async (req, res) => {
 });
 
 
+router.get('/history/cases', requireAgeConfirmed, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT co.case_id, co.case_price, co.reward_type, co.reward_key, co.reward_stars,
+              co.created_at, i.name AS reward_name, i.emoji AS reward_emoji, i.value_stars AS reward_value
+       FROM case_openings co
+       LEFT JOIN inventory i ON i.id = co.inventory_id AND i.telegram_id = co.telegram_id
+       WHERE co.telegram_id = $1
+       ORDER BY co.created_at DESC
+       LIMIT 100`,
+      [String(req.telegramUser.id)]
+    );
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, items: result.rows });
+  } catch (error) {
+    console.error('[CASE HISTORY ERROR]', error.code || error.message);
+    res.status(500).json({ ok: false, error: 'case_history_failed' });
+  }
+});
+
+router.get('/history/upgrades', requireAgeConfirmed, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT ue.request_id, ue.source_inventory_id, ue.target_key, ue.chance, ue.success,
+              ue.double_reward, ue.created_at,
+              src.name AS source_name, src.value_stars AS source_value,
+              dst.name AS target_name, dst.value_stars AS target_value,
+              ue.x2_available, ue.x2_chance
+       FROM upgrade_events ue
+       LEFT JOIN inventory src ON src.id = ue.source_inventory_id AND src.telegram_id = ue.telegram_id
+       LEFT JOIN inventory dst ON dst.id = ue.created_inventory_id AND dst.telegram_id = ue.telegram_id
+       WHERE ue.telegram_id = $1
+       ORDER BY ue.created_at DESC
+       LIMIT 100`,
+      [String(req.telegramUser.id)]
+    );
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, items: result.rows });
+  } catch (error) {
+    console.error('[UPGRADE HISTORY ERROR]', error.code || error.message);
+    res.status(500).json({ ok: false, error: 'upgrade_history_failed' });
+  }
+});
+
 function hasBotNameTag(user) {
   const displayName = [user.first_name, user.last_name].filter(Boolean).join(' ');
   return /@shirogiftsbot\b/i.test(displayName);

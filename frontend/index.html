@@ -2368,6 +2368,9 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
  body.upgrade-page-active #page-upgrade{height:calc(100dvh - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
 }
 </style>
+<style id="shiro-crash-title-polish">
+#page-crash>.crash-page-title{font-size:18px!important;text-align:center!important;letter-spacing:1.2px!important;margin:12px 0 14px!important}
+</style>
 </head>
 <body>
 
@@ -2554,7 +2557,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 </div>
 
 <div class="page" id="page-crash">
-  <div class="section-title">CRASH</div>
+  <div class="section-title crash-page-title">CRASH</div>
   <div class="crash-box">
     <div class="crash-canvas-wrap">
       <canvas id="crashCanvas"></canvas>
@@ -2604,7 +2607,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 
 <div class="nav">
   <div class="nav-item active" data-page="cases" onclick="switchPage('cases')"><span class="icon" data-ic="chestN"></span>Кейсы</div>
-  <div class="nav-item" data-page="crash" onclick="switchPage('crash')"><span class="icon" data-ic="rocket"></span>Краш</div>
+  <div class="nav-item" data-page="crash" onclick="switchPage('crash')"><span class="icon" data-ic="rocket"></span>CRASH</div>
   <div class="nav-item" data-page="mines" onclick="switchPage('mines')"><span class="icon mines-nav-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 5c4-4 9-3 12 0-4 1-6 4-6 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M33 5l5 1-2 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 13c-10 0-18 8-18 18a18 18 0 0 0 36 0c0-10-8-18-18-18Z" fill="currentColor"/><path d="M15 25c3-5 8-7 14-6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="31" r="2" fill="rgba(8,15,37,.55)"/></svg></span>Мины</div>
   <div class="nav-item" data-page="promo" onclick="switchPage('promo')"><span class="icon" data-ic="promo"></span>Промокод</div>
   <div class="nav-item" data-page="upgrade" onclick="switchPage('upgrade')"><span class="icon" data-ic="up"></span>Апгрейд</div>
@@ -4832,16 +4835,23 @@ function drawCrash() {
   const P = s => ({ x: (30 * s + 1.2 * s * s) * k, y: -10 * Math.pow(s, 1.5) * k });   // траектория в «мире»
   const cur = P(t);
   ctx.clearRect(0, 0, W, H);
-  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#080f25');bg.addColorStop(.48,'#101b3a');bg.addColorStop(1,'#050a18');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  const haze=(x,y,r,color)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)};
-  haze(W*.22,H*.25,W*.46,'rgba(62,104,220,.23)');haze(W*.82,H*.72,W*.4,'rgba(115,58,188,.19)');
-  for(let i=0;i<64;i++){const x=((i*83.17+cur.x*.12)%W+W)%W,y=((i*47.73+cur.y*.08)%H+H)%H;ctx.globalAlpha=.3+(i%5)*.12;ctx.fillStyle=i%9===0?'#a9d9ff':'#fff';ctx.beginPath();ctx.arc(x,y,(i%7===0?1.6:.65)*k,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
-  ctx.save();ctx.strokeStyle='rgba(117,163,255,.10)';ctx.lineWidth=1;for(let n=0;n<3;n++){ctx.beginPath();ctx.ellipse(W*.5,H*1.08,W*(.42+n*.13),H*(.20+n*.06),-.12,Math.PI*1.08,Math.PI*1.92);ctx.stroke()}ctx.restore();
-  // сетка и звёзды движутся навстречу камере (параллакс)
-  const grid = (sp, f, a, r) => { ctx.fillStyle = `rgba(255,255,255,${a})`;
-    const ox = ((-cur.x * f) % sp + sp) % sp, oy = ((-cur.y * f) % sp + sp) % sp;
-    for (let x = ox - sp; x < W + sp; x += sp) for (let y = oy - sp; y < H + sp; y += sp) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } };
-  grid(46 * k, 0.35, 0.28, 1.4 * k); grid(30 * k, 1, 0.12, 1.1 * k);
+  // Сдержанный фон: глубокий градиент, тонкий горизонт и статичная разметка без шумной анимации.
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b1425');bg.addColorStop(.58,'#101c30');bg.addColorStop(1,'#080e19');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const glow=ctx.createRadialGradient(W*.62,H*.42,0,W*.62,H*.42,W*.72);glow.addColorStop(0,'rgba(66,119,174,.10)');glow.addColorStop(1,'rgba(66,119,174,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.strokeStyle='rgba(154,190,224,.07)';ctx.lineWidth=1;
+  for(let n=1;n<=4;n++){const y=H*(.24+n*.15);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  ctx.strokeStyle='rgba(154,190,224,.10)';ctx.setLineDash([2,10]);ctx.beginPath();ctx.moveTo(22*k,0);ctx.lineTo(22*k,H);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+  // Множители слева растут вместе с высотой полёта.
+  const levels=[1,1.25,1.5,2,3,5,10,20,50,100];
+  const current=Math.max(1,crashMult);
+  const maxLog=Math.max(Math.log(10),Math.log(current)*1.18);
+  ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.font=`700 ${Math.max(10,11*k)}px Montserrat, sans-serif`;
+  levels.forEach(m=>{const y=H-22*k-(Math.log(m)/maxLog)*(H-42*k);if(y<8||y>H-8)return;
+    const passed=current>=m;ctx.fillStyle=passed?'rgba(147,204,255,.9)':'rgba(151,171,198,.36)';
+    ctx.fillText(m.toFixed(2)+'x',8*k,y);
+    if(passed){ctx.fillStyle='rgba(147,204,255,.7)';ctx.fillRect(8*k,y+8*k,Math.min(24*k,Math.max(5*k,Math.log(current/m+1)*8*k)),1)}
+  });
+  ctx.restore();
   // след: плавная кривая, ракета всегда в центре
   const pts = []; const s0 = Math.max(0, t - 9), N = 70;
   for (let i = 0; i <= N; i++) { const p = P(s0 + (t - s0) * i / N); pts.push({ x: cx + p.x - cur.x, y: cy + p.y - cur.y }); }

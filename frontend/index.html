@@ -2351,6 +2351,16 @@ html.shiro-tg-fullscreen body {
 .profile-history-result.win{color:#74e0b2}.profile-history-result.loss{color:#ff8497}
 @media(max-width:360px){.profile-tab{font-size:11px;padding:10px 3px}.profile-history-entry{gap:8px;padding:10px}.profile-history-art{flex-basis:40px;width:40px;height:40px}}
 </style>
+
+<style id="shiro-upgrade-no-page-scroll">
+body.upgrade-page-active{overflow:hidden!important;overscroll-behavior:none!important}
+body.upgrade-page-active #page-upgrade{height:calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding-bottom:0!important;overscroll-behavior:none!important}
+body.upgrade-page-active #page-upgrade .upgrade-box{height:calc(100% - 28px)!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+@media(max-height:700px){
+ body.upgrade-page-active #page-upgrade{height:calc(100dvh - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+ body.upgrade-page-active #page-upgrade .upgrade-box{height:calc(100% - 24px)!important}
+}
+</style>
 </head>
 <body>
 
@@ -3660,6 +3670,7 @@ function refreshPepeEasterEggs(pageName) {
   selected.anchor.appendChild(pepe);
 }
 function switchPage(name) {
+  document.body.classList.toggle('upgrade-page-active', name === 'upgrade');
   if (document.getElementById('casePreview')?.classList.contains('show')) closeCasePreview();
   if (document.getElementById('upgradePickerBackdrop')?.classList.contains('show')) closeUpgradePicker();
   if (document.getElementById('crashGiftPickerBackdrop')?.classList.contains('show')) closeCrashGiftPicker();

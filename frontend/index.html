@@ -5003,10 +5003,20 @@ function openCrashGiftPicker(){
  back.classList.add('show');document.body.classList.add('upgrade-picker-open');
 }
 function selectCrashGift(uid){
-  document.getElementById('crashGiftSelect').value=uid;
+  const select=document.getElementById('crashGiftSelect');
+  if(!select)return;
+  select.value=uid;
+  // Update the visible cards immediately; changing the hidden select alone
+  // does not cause the picker list to re-render.
+  const items=inventory.filter(i=>i.status==='owned'&&!i.demo);
+  document.querySelectorAll('#crashGiftPickerList .picker-item').forEach((card,index)=>{
+    const active=items[index]?.uid===uid;
+    card.classList.toggle('selected',active);
+    card.setAttribute('aria-pressed',active?'true':'false');
+  });
   renderCrashGiftPicker();
   const submit=document.getElementById('crashGiftSubmit');
-  if(submit) submit.disabled=false;
+  if(submit)submit.disabled=false;
 }
 function closeCrashGiftPicker(){document.getElementById('crashGiftPickerBackdrop')?.classList.remove('show');document.body.classList.remove('upgrade-picker-open')}
 function openCrashStakePicker(){
@@ -5938,6 +5948,24 @@ body {
 #crashGiftPickerBackdrop .picker-item.selected:after{content:"✓ ВЫБРАН";position:absolute;top:7px;right:7px;padding:4px 7px;border-radius:8px;background:#a9ceff;color:#10203a;font-size:9px;font-weight:900;letter-spacing:.04em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #crashGiftPickerBackdrop .picker-item.selected .name{color:#fff!important}
 #crashGiftPickerBackdrop .picker-item.selected .value{color:#ffe5a7!important}
+/* Explicit, high-contrast selected state for Crash gift cards. */
+#crashGiftPickerBackdrop .picker-list .picker-item.selected,
+#crashGiftPickerBackdrop .picker-list .picker-item.selected:active{
+  position:relative!important;z-index:2!important;
+  border:3px solid #d9eaff!important;
+  background:linear-gradient(145deg,#4778bd 0%,#294d80 58%,#1b345b 100%)!important;
+  box-shadow:0 0 0 3px rgba(111,166,255,.32),0 0 28px rgba(94,157,255,.62),inset 0 0 0 2px rgba(255,255,255,.18),inset 0 1px 12px rgba(255,255,255,.12)!important;
+  transform:translateY(-2px)!important;
+}
+#crashGiftPickerBackdrop .picker-list .picker-item.selected:after{
+  content:"✓ ВЫБРАНО"!important;position:absolute!important;top:8px!important;right:8px!important;
+  z-index:5!important;padding:5px 8px!important;border:1px solid rgba(255,255,255,.7)!important;
+  border-radius:8px!important;background:#d9eaff!important;color:#102747!important;
+  font-size:9px!important;font-weight:1000!important;letter-spacing:.04em!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.3)!important;
+}
+#crashGiftPickerBackdrop .picker-list .picker-item.selected .name{color:#fff!important}
+#crashGiftPickerBackdrop .picker-list .picker-item.selected .value{color:#fff0bd!important}
 </style>
 </body>
 </html>

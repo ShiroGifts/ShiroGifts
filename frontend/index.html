@@ -5995,5 +5995,46 @@ body {
 #crashStakePickerBackdrop .crash-stake-sheet>.btn-big{width:100%;min-height:48px;margin-top:2px}
 </style>
 </style>
+
+<style id="shiro-crash-stake-compact">
+/* Compact stake sheet: tighter vertical rhythm without shrinking touch targets too far. */
+#crashStakePickerBackdrop .upgrade-picker-sheet{
+  padding:13px 14px calc(12px + env(safe-area-inset-bottom))!important;
+  max-height:72dvh!important;border-radius:20px!important;
+}
+#crashStakePickerBackdrop .upgrade-picker-head{
+  margin:0 0 8px!important;padding:0 0 8px!important;gap:8px!important;
+}
+#crashStakePickerBackdrop .upgrade-picker-head b{font-size:16px!important}
+#crashStakePickerBackdrop .upgrade-picker-head button{
+  width:34px!important;height:34px!important;flex-basis:34px!important;border-radius:10px!important;
+}
+#crashStakePickerBackdrop .crash-stake-label{margin:1px 0 5px!important;font-size:11px!important}
+#crashStakePickerBackdrop .crash-stake-input-wrap{margin:0!important}
+#crashStakePickerBackdrop #crashStakeAmount{height:44px!important;padding-top:8px!important;padding-bottom:8px!important;font-size:19px!important}
+#crashStakePickerBackdrop .crash-quick-bets,
+#crashStakePickerBackdrop .crash-auto-presets{gap:7px!important;margin:7px 0 10px!important}
+#crashStakePickerBackdrop .crash-quick-bets button,
+#crashStakePickerBackdrop .crash-auto-presets button{min-height:36px!important;border-radius:10px!important;font-size:13px!important}
+#crashStakePickerBackdrop .crash-auto-row{padding:8px 0 6px!important;gap:8px!important}
+#crashStakePickerBackdrop .crash-auto-row>div{gap:2px!important}
+#crashStakePickerBackdrop .crash-auto-row b{font-size:13px!important}
+#crashStakePickerBackdrop .crash-auto-row small{font-size:9px!important;line-height:1.2!important}
+#crashStakePickerBackdrop .crash-auto-switch{width:42px!important;height:24px!important;flex-basis:42px!important}
+#crashStakePickerBackdrop .crash-auto-switch span:after{width:18px!important;height:18px!important}
+#crashStakePickerBackdrop .crash-auto-switch input:checked+span:after{transform:translateX(18px)!important}
+#crashStakePickerBackdrop .crash-auto-target{margin:4px 0 0!important;font-size:11px!important}
+#crashStakePickerBackdrop .crash-auto-target-input input{width:76px!important;height:34px!important;font-size:15px!important}
+#crashStakePickerBackdrop .crash-auto-presets{margin:6px 0 2px!important}
+#crashStakePickerBackdrop .crash-auto-note{margin:4px 0 8px!important;font-size:9px!important;line-height:1.25!important}
+#crashStakePickerBackdrop .upgrade-picker-sheet>.btn-big{min-height:44px!important;padding:11px 14px!important;margin-top:0!important}
+@media(max-height:700px){
+  #crashStakePickerBackdrop .upgrade-picker-sheet{max-height:76dvh!important;padding-top:10px!important}
+  #crashStakePickerBackdrop .upgrade-picker-head{margin-bottom:6px!important;padding-bottom:6px!important}
+  #crashStakePickerBackdrop .crash-quick-bets{margin-bottom:7px!important}
+  #crashStakePickerBackdrop .crash-auto-note{margin:3px 0 6px!important}
+}
+</style>
+
 </body>
 </html>

@@ -6376,7 +6376,12 @@ body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{
 @media(max-height:700px){
   body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{bottom:5px!important}
 }
-</style>
+
+/* Move the profile and balance controls below the overlapping top action area. */
+body:has(#page-crash.active)>.header>.header-profile,
+body:has(#page-crash.active)>.header>.header-right{
+  transform:translateY(18px)!important;
+}</style>
 
 
 <style id="shiro-crash-multiplier-position">

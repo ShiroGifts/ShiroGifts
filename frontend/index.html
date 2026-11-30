@@ -6185,5 +6185,23 @@ body:has(#page-crash.active)>.header{display:none!important}
   #page-crash #crashFeed{margin-bottom:62px!important}
 }
 </style>
+
+<style id="shiro-crash-canvas-extended">
+/* Extend the Crash display 20% farther down while keeping the bottom controls docked. */
+#page-crash .crash-canvas-wrap{
+  flex:1 1 auto!important;
+  margin-bottom:-20vh!important;
+  min-height:calc(180px + 20vh)!important;
+  position:relative!important;
+  z-index:1!important;
+}
+#page-crash .crash-wager-buttons,
+#page-crash #crashCashoutRow,
+#page-crash #crashBetsTitle,
+#page-crash #crashFeed{position:relative;z-index:3}
+@media(max-height:700px){
+  #page-crash .crash-canvas-wrap{margin-bottom:-20dvh!important;min-height:calc(160px + 20dvh)!important}
+}
+</style>
 </body>
 </html>

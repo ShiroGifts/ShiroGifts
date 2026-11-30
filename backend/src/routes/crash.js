@@ -177,6 +177,47 @@ router.get('/crash/state', async (req, res) => {
   } catch(error) { console.error('[CRASH STATE]',error.code||error.message); res.status(500).json({ok:false,error:'crash_state_failed'}); }
 });
 
+
+router.get('/crash/history', async (req, res) => {
+  try {
+    const telegramId = String(req.telegramUser.id);
+    const result = await pool.query(`
+      SELECT b.id, b.round_id, b.stake_stars, b.wager_currency,
+             b.cashout_multiplier, b.payout_stars, b.created_at,
+             r.crash_multiplier,
+             src.item_key AS gift_key, src.emoji AS gift_emoji,
+             dst.item_key AS cashout_gift_key
+      FROM crash_bets b
+      JOIN crash_rounds r ON r.id = b.round_id
+      LEFT JOIN inventory src ON src.id = b.source_inventory_id
+      LEFT JOIN inventory dst ON dst.id = b.cashout_inventory_id
+      WHERE b.telegram_id = $1
+      ORDER BY b.created_at DESC, b.id DESC
+      LIMIT 50
+    `, [telegramId]);
+    res.json({
+      ok: true,
+      bets: result.rows.map(row => ({
+        id: String(row.id),
+        roundId: String(row.round_id),
+        date: row.created_at,
+        stake: Number(row.stake_stars) || 0,
+        currency: row.wager_currency || 'STARS',
+        cashoutMultiplier: row.cashout_multiplier == null ? null : Number(row.cashout_multiplier),
+        payout: row.payout_stars == null ? 0 : Number(row.payout_stars),
+        crashMultiplier: Number(row.crash_multiplier) || 1,
+        giftKey: row.gift_key || null,
+        giftEmoji: row.gift_emoji || null,
+        cashoutGiftKey: row.cashout_gift_key || null,
+        result: row.cashout_multiplier == null ? 'lose' : 'win'
+      }))
+    });
+  } catch (error) {
+    console.error('[CRASH HISTORY]', error.code || error.message);
+    res.status(500).json({ ok: false, error: 'crash_history_failed' });
+  }
+});
+
 router.post('/crash/bet', async (req,res) => {
   const inventoryId = String(req.body && req.body.inventoryId || '');
   const itemMode = /^\d+$/.test(inventoryId);

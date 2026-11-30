@@ -2700,6 +2700,10 @@ const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
+  // Prevent a downward swipe from collapsing the Telegram Mini App.
+  try {
+    if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+  } catch (e) {}
   if (tg.setHeaderColor) tg.setHeaderColor('#12141a');
   if (tg.BackButton) {
     tg.BackButton.show();

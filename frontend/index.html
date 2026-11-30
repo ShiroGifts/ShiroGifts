@@ -2384,7 +2384,14 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 <style id="shiro-crash-title-polish">
 #page-crash>.crash-page-title{font-size:18px!important;text-align:center!important;letter-spacing:1.2px!important;margin:12px 0 14px!important}
 </style>
-</head>
+<style id="static-gray-lightning-icons">
+.case-lightning-toggle .case-lightning-icon svg{display:block;width:24px;height:24px;flex:none}
+.case-lightning-toggle.is-on .case-lightning-icon svg,
+.case-lightning-toggle .case-lightning-icon svg{filter:none!important;opacity:1!important}
+.upgrade-lightning-toggle .upgrade-lightning-icon{display:block;width:24px;height:24px;flex:none}
+.upgrade-lightning-toggle.is-on .upgrade-lightning-icon,
+.upgrade-lightning-toggle .upgrade-lightning-icon{filter:none!important;opacity:1!important}
+</style></head>
 <body>
 
 <div class="header">
@@ -2563,7 +2570,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     </div>
     <div class="chance" id="chanceVal">—</div>
     <div class="upgrade-action-row" style="display:flex;gap:8px;align-items:stretch">
-      <button type="button" id="upgradeLightningToggle" class="upgrade-lightning-toggle" onclick="toggleUpgradeLightning()" aria-label="Молния выключена" aria-pressed="false" title="Ускорение выключено" style="flex:0 0 52px;min-width:52px">⚡</button>
+      <button type="button" id="upgradeLightningToggle" class="upgrade-lightning-toggle" onclick="toggleUpgradeLightning()" aria-label="Молния выключена" aria-pressed="false" title="Ускорение выключено" style="flex:0 0 52px;min-width:52px"><svg class="upgrade-lightning-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.8 5.2 13h5.3l-.9 8.2L18.8 10h-5.3z" fill="#9aa0a8" stroke="#737982" stroke-width="1.1" stroke-linejoin="round"/></svg></button>
       <button class="btn-big" id="upgradeBtn" onclick="doUpgrade()" disabled style="flex:1">Выберите предметы</button>
     </div>
   </div>
@@ -2676,7 +2683,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <div class="case-preview-title" id="previewTitle">Кейс</div>
     <div class="case-preview-art" id="previewArt">🎁</div>
     <div class="case-preview-price" id="previewPrice">★ 50</div>
-    <div class="case-quantity" id="caseQuantity" aria-label="Количество кейсов"><button type="button" class="active" data-count="1" onclick="selectCaseCount(1)">1</button><button type="button" data-count="2" onclick="selectCaseCount(2)">2</button><button type="button" data-count="3" onclick="selectCaseCount(3)">3</button><button type="button" data-count="4" onclick="selectCaseCount(4)">4</button><button type="button" data-count="5" onclick="selectCaseCount(5)">5</button><button type="button" id="caseFastOpenToggle" class="case-lightning-toggle" onclick="setCaseFastOpen(!caseFastOpen)" aria-label="Быстрое открытие выключено" aria-pressed="false" title="Быстрое открытие выключено"><span class="case-lightning-icon">⚡</span></button></div>
+    <div class="case-quantity" id="caseQuantity" aria-label="Количество кейсов"><button type="button" class="active" data-count="1" onclick="selectCaseCount(1)">1</button><button type="button" data-count="2" onclick="selectCaseCount(2)">2</button><button type="button" data-count="3" onclick="selectCaseCount(3)">3</button><button type="button" data-count="4" onclick="selectCaseCount(4)">4</button><button type="button" data-count="5" onclick="selectCaseCount(5)">5</button><button type="button" id="caseFastOpenToggle" class="case-lightning-toggle" onclick="setCaseFastOpen(!caseFastOpen)" aria-label="Быстрое открытие выключено" aria-pressed="false" title="Быстрое открытие выключено"><span class="case-lightning-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.8 5.2 13h5.3l-.9 8.2L18.8 10h-5.3z" fill="#9aa0a8" stroke="#737982" stroke-width="1.1" stroke-linejoin="round"/></svg></span></button></div>
     <button class="btn-big case-preview-open" id="previewOpenBtn" onclick="confirmOpenCase()">Открыть за ★ 50</button>
     <div class="case-preview-drops-title">Что может выпасть</div>
     <div class="case-preview-drops" id="previewDrops"></div>
@@ -3127,7 +3134,7 @@ const CASES = [
   { id: 'cigar', name: 'Сигаретный', price: 3000, icon: chest('#453a28','#c2a15c'), drops: ['snoop_cigar','vintage_cigar','stars_100','stars_200','stars_350','stars_500'] },
   { id: 'figurines', name: 'Фигурки', price: 1400, icon: chest('#3f5057','#b2c2c4'), drops: ['liberty_figure','toy_bear','rare_bird','mini_oscar','artisan_brick','kissed_frog','algorithm_cup','intelligence_cup','stars_100','stars_200','stars_350','stars_500'] },
   { id: 'nft', name: 'НФТ', price: 750, icon: chest('#5d4426','#e6bd75'), drops: ['plush_pepe', 'diamond_ring', 'durovs_glasses', 'durovs_cap', 'resistance_dog', 'precious_peach', 'scared_cat', 'heroic_helmet', 'astral_shard', 'loot_bag', 'vice_cream', 'lol_pop', 'chill_flame', 'mirage_lamp', 'snoop_dogg', 'love_candle', 'love_potion', 'snoop_cigar', 'crystal_ball', 'sky_stilettos', 'ufc_strike', 'ionic_dryer', 'neko_helmet', 'swiss_watch', 'perfume_bottle', 'stars_38'] },
-  { id: 'rich', name: 'Богач', price: 1300, icon: chest('#4b3515','#f5d477'), drops: ['mood_pack','snoop_cigar','vintage_cigar','swiss_watch','durovs_glasses','durovs_cap'] },
+  { id: 'rich', name: 'Богач', price: 1300, icon: chest('#4b3515','#f5d477'), drops: ['mood_pack','snoop_cigar','vintage_cigar','swiss_watch','durovs_glasses','durovs_cap','bow_tie'] },
   { id: 'nft2', name: 'НФТ 2', price: 600, icon: chest('#274b67','#62c8df'), drops: ['bday_candle', 'desk_calendar', 'jelly_bunny', 'jack_in_the_box', 'jester_hat', 'joyful_bundle', 'party_sparkler', 'pet_snake', 'bunny_muffin', 'jolly_chimp', 'ginger_cookie', 'snow_globe', 'moon_pendant', 'input_key', 'faith_amulet', 'top_hat', 'easter_egg', 'mousse_cake', 'money_pot', 'holiday_drink', 'winter_wreath', 'stars_30'] },
 ];
 
@@ -3904,7 +3911,7 @@ function openCase(caseId) {
     const item = dropMeta(key);
     const rarity = dropRarityInfo(item);
     const priceText = item.type === 'nothing' ? '—' : item.type === 'stars' ? '+' + money(item.amount) : money(item.price || 0);
-    const chance = odds[key] === undefined ? '' : '<div class="drop-chance">Шанс ' + formatChance(odds[key]) + '</div>';
+    const chance = '';
     return `<div class="preview-drop ${rarity.cls}"><div class="drop-price">${priceText}</div><div class="drop-img">${item.img}</div><div class="drop-name">${item.name}</div><div class="drop-rarity">${rarity.label}</div>${chance}${key === 'plush_pepe_royal' ? '<div class="jackpot-item-label">★ ДЖЕКПОТ ★</div>' : ''}</div>`;
   }).join('');
   document.getElementById('page-cases').classList.add('case-preview-active');
@@ -4743,8 +4750,8 @@ async function doUpgrade() {
       upgradeFromUid = null;
       upgradeToKey = null;
       upgradeBusy=false; renderInventory(); renderUpgrade();
-      if (success) showUpgradeOutcome(toGift, null, !!doubleReward, true);
-      else showUpgradeFailure();
+      if (success) { haptic('success'); showUpgradeOutcome(toGift, null, !!doubleReward, true); }
+      else { haptic('error'); showUpgradeFailure(); }
       return;
     }
     // Clear selection before refreshing inventory: a failed upgrade may have removed the source item.
@@ -4756,8 +4763,8 @@ async function doUpgrade() {
     upgradeToKey = null;
     if (success) {
       const newRewardIds = inventory.filter(item => !inventoryIdsBeforeSpin.has(String(item.uid)) && item.gift === targetGiftKey && item.status === 'owned').map(item => item.uid);
-      showUpgradeOutcome(toGift, newRewardIds, !!doubleReward, false);
-    } else showUpgradeFailure();
+      haptic('success'); showUpgradeOutcome(toGift, newRewardIds, !!doubleReward, false);
+    } else { haptic('error'); showUpgradeFailure(); }
   } catch (error) {
     const messages = {
       inventory_item_not_found:'Предмет уже использован или не принадлежит вам.',

@@ -2557,7 +2557,6 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 </div>
 
 <div class="page" id="page-crash">
-  <div class="section-title crash-page-title">CRASH</div>
   <div class="crash-box">
     <div class="crash-canvas-wrap">
       <canvas id="crashCanvas"></canvas>
@@ -2565,8 +2564,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
       <div class="crash-countdown" id="crashCountdown" style="display:none" aria-live="off"></div>
       <div id="crashGiftFlight" class="crash-gift-flight" style="display:none"></div>
     </div>
-    <div class="crash-feed-title">Последние полёты</div>
-    <div class="crash-history" id="crashHistory"></div>
+    <div class="crash-history" id="crashHistory" aria-label="История множителей"></div>
     <div class="crash-wager-buttons" id="crashWagerButtons">
       <button class="crash-wager-icon" id="crashCurrencyBetButton" type="button" onclick="openCrashStakePicker()" aria-label="Ставка в валюте" title="Ставка в валюте">
         <svg id="crashCurrencyBetIcon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5.7 12.1L43 18l-9.5 9.2L35.8 41 24 34.6 12.2 41l2.3-13.8L5 18l13.3-1.9L24 4z" fill="currentColor"/></svg><span>Ставка</span>
@@ -6053,6 +6051,45 @@ body {
 }
 #page-crash .crash-wager-icon span{display:inline-block;line-height:1}
 #page-crash #crashGiftStatus{display:none!important}
+</style>
+
+
+<style id="shiro-crash-fullscreen-frame">
+/* Edge-to-edge Crash arena: remove the page heading and let the flight frame reach the viewport top. */
+body:has(#page-crash.active)>.header{display:none!important}
+#page-crash.active{
+  position:fixed!important;inset:0 0 calc(70px + env(safe-area-inset-bottom)) 0!important;
+  z-index:5!important;width:100vw!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;background:#070d20!important;
+  animation:none!important;
+}
+#page-crash .crash-box{
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:0!important;margin:0!important;padding:0!important;border:0!important;
+  border-radius:0!important;overflow:hidden!important;box-shadow:none!important;
+  background:linear-gradient(180deg,#071020 0%,#0b1730 100%)!important;
+}
+#page-crash .crash-canvas-wrap{
+  flex:1 1 auto!important;min-height:180px!important;width:100%!important;height:auto!important;
+  margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;
+}
+#page-crash .crash-history{
+  order:2!important;flex:0 0 auto!important;min-height:28px!important;
+  margin:0!important;padding:8px 12px 5px!important;gap:6px!important;
+  background:rgba(7,15,31,.96)!important;border-top:1px solid rgba(135,169,235,.16)!important;
+}
+#page-crash .crash-history:empty{display:none!important}
+#page-crash .crash-wager-buttons{order:3!important;flex:0 0 auto!important;margin:0!important;padding:5px 12px 7px!important}
+#page-crash .crash-controls{order:4!important;flex:0 0 auto!important;margin:0!important;padding:0 12px 7px!important}
+#page-crash #crashPreorderStatus,#page-crash #crashPreorderCancel,
+#page-crash .crash-legacy-controls,#page-crash #crashGiftStatus,
+#page-crash #crashBetsTitle,#page-crash #crashFeed{display:none!important}
+@media(max-height:700px){
+  #page-crash.active{bottom:calc(64px + env(safe-area-inset-bottom))!important}
+  #page-crash .crash-wager-icon{height:44px!important}
+  #page-crash .crash-controls{padding-bottom:4px!important}
+}
 </style>
 
 </body>

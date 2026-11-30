@@ -4388,12 +4388,16 @@ function renderToPicker() {
     return;
   }
   const eligible = new Set(eligibleUpgradeTargetKeys(fromItem));
-  // Selected percentage is a maximum-chance filter. Show only eligible gifts
-  // whose calculated chance is at or below the selected percentage.
-  const maxChance = upgradeDesiredChance / 100;
-  const keys = Object.keys(GIFTS).filter(k =>
-    eligible.has(k) && calcChance(fromItem.gift, k) <= maxChance + 1e-9
-  ).sort((a,b) => GIFTS[a].price - GIFTS[b].price);
+  // Show up to 30 eligible targets closest to the selected chance.
+  // This keeps the picker useful even when few gifts fall below the exact percentage.
+  const desiredChance = upgradeDesiredChance;
+  const keys = [...eligible]
+    .sort((a,b) => {
+      const deltaA = Math.abs(calcChance(fromItem.gift,a)*100 - desiredChance);
+      const deltaB = Math.abs(calcChance(fromItem.gift,b)*100 - desiredChance);
+      return deltaA - deltaB || GIFTS[a].price - GIFTS[b].price;
+    })
+    .slice(0,30);
   if (keys.length === 0) {
     wrap.innerHTML = `<div style="color:var(--text-dim);font-size:12px;padding:8px">Нет подходящих целей</div>`;
     return;

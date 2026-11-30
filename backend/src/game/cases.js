@@ -107,12 +107,10 @@ const CASES = [
     { type: 'gift', key: 'perfume_bottle', weight: 100 },
     { type: 'stars', amount: 38, weight: 407100 },
   ]},
-  { id: 'rich', name: 'Богач', price: 750, drops: [
-    { type: 'gift', key: 'mood_pack', weight: 2750 }, { type: 'gift', key: 'snoop_cigar', weight: 100 },
-    { type: 'gift', key: 'vintage_cigar', weight: 100 }, { type: 'gift', key: 'swiss_watch', weight: 20 },
-    { type: 'gift', key: 'durovs_glasses', weight: 10 }, { type: 'gift', key: 'durovs_cap', weight: 20 },
-    { type: 'stars', amount: 50, weight: 3500 }, { type: 'stars', amount: 100, weight: 2000 },
-    { type: 'stars', amount: 150, weight: 1000 }, { type: 'stars', amount: 300, weight: 500 }
+  { id: 'rich', name: 'Богач', price: 1300, drops: [
+    { type: 'gift', key: 'mood_pack', weight: 9970 }, { type: 'gift', key: 'snoop_cigar', weight: 10 },
+    { type: 'gift', key: 'vintage_cigar', weight: 5 }, { type: 'gift', key: 'swiss_watch', weight: 2 },
+    { type: 'gift', key: 'durovs_glasses', weight: 2 }, { type: 'gift', key: 'durovs_cap', weight: 11 }
   ]},
   { id: 'nft2', name: 'НФТ 2', price: 600, drops: [
     { type: 'gift', key: 'bday_candle', weight: 600 },

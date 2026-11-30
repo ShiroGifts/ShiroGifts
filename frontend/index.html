@@ -6510,5 +6510,23 @@ body:has(#page-crash.active) #page-crash .crash-box{
 }
 </style>
 
+
+<style id="shiro-crash-header-safearea-final">
+/* Crash header: one geometry in fullscreen and regular Telegram viewport modes. */
+html.shiro-tg-fullscreen body:has(#page-crash.active) {
+  padding-top:calc(55px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px)))!important;
+}
+html.shiro-tg-fullscreen body:has(#page-crash.active)>.header,
+body:has(#page-crash.active)>.header {
+  position:fixed!important;
+  top:0!important;left:0!important;right:0!important;inset:0 0 auto 0!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  box-sizing:border-box!important;margin:0!important;
+  padding:calc(7px + max(env(safe-area-inset-top, 0px), var(--shiro-safe-top, 0px))) 12px 8px!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  z-index:145!important;
+}
+</style>
+
 </body>
 </html>

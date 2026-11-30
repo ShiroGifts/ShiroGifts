@@ -3141,6 +3141,13 @@ const CASE_ODDS = {
   rich: { mood_pack:27.5, snoop_cigar:1, vintage_cigar:1, swiss_watch:0.2, durovs_glasses:0.1, durovs_cap:0.2, stars_50:35, stars_100:20, stars_150:10, stars_300:5 }
 };
 
+const LEGACY_CASE_NAMES = {
+  bronze: 'Бронзовый',
+  gold: 'Золотой',
+  ruby: 'Рубиновый',
+  cosmic: 'Космический'
+};
+
 let balance = 0;
 let ageConfirmed = false;
 let inventory = [];
@@ -4146,7 +4153,7 @@ function renderProfileHistory(kind, items) {
   }
   box.innerHTML = items.map(item => {
     if (cases) {
-      const caseName = CASES.find(c => c.id === item.case_id)?.name || item.case_id || 'Кейс';
+      const caseName = CASES.find(c => c.id === item.case_id)?.name || LEGACY_CASE_NAMES[item.case_id] || item.case_id || 'Кейс';
       const rewardName = item.reward_type === 'stars' ? '+'+(Number(item.reward_stars)||0)+' ★' : item.reward_type === 'nothing' ? 'Пусто' : item.reward_name || GIFTS[item.reward_key]?.name || item.reward_key || 'Подарок';
       const art = item.reward_type === 'stars' ? '⭐' : item.reward_type === 'nothing' ? '—' : GIFTS[item.reward_key]?.img || item.reward_emoji || '🎁';
       const cost = Number(item.case_price) || 0;

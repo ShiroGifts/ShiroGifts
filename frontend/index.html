@@ -6472,19 +6472,31 @@ body:has(#page-crash.active) #page-crash.active {
 }
 </style>
 
-</body>
-</html>
 
-
-<style id="shiro-crash-profile-header-fix">
-/* Crash keeps the exact shared account header used on the other pages. */
+<style id="shiro-crash-profile-layout-final">
+/* One source of truth for Crash header geometry; neutralize fullscreen offsets. */
+body:has(#page-crash.active){
+  padding-top:calc(55px + env(safe-area-inset-top))!important;
+}
 body:has(#page-crash.active)>.header{
   display:flex!important;position:fixed!important;top:0!important;left:0!important;right:0!important;
   inset:0 0 auto 0!important;width:100%!important;height:auto!important;box-sizing:border-box!important;
   margin:0!important;padding:calc(env(safe-area-inset-top) + 7px) 12px 8px!important;
-  z-index:120!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+  z-index:145!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
   background:rgba(17,27,54,.43)!important;border-bottom:1px solid rgba(226,237,255,.12)!important;
   -webkit-backdrop-filter:blur(26px) saturate(175%)!important;backdrop-filter:blur(26px) saturate(175%)!important;
   box-shadow:0 7px 22px rgba(0,0,0,.10)!important;
 }
+body:has(#page-crash.active) #page-crash.active{
+  position:relative!important;inset:auto!important;z-index:auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:0 12px 18px!important;overflow:visible!important;
+}
+body:has(#page-crash.active) #page-crash .crash-box{
+  position:relative!important;inset:auto!important;width:100%!important;height:auto!important;
+  min-height:0!important;margin:0!important;padding:12px!important;
+}
 </style>
+
+</body>
+</html>

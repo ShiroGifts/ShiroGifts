@@ -3883,12 +3883,13 @@ function dropRarityInfo(item) {
   if (rarity.includes('nft')) return { cls: rarity.includes('джекпот') ? 'rarity-legendary' : 'rarity-nft', label: rarity.includes('джекпот') ? 'Джекпот NFT' : 'NFT' };
   return { cls: 'rarity-common', label: 'Обычный' };
 }
-function openCase(caseId) {
+function openCase(caseId, preserveCount = false) {
   if (!ageConfirmed) return toast('Сначала подтвердите возраст 18+.', true);
   const c = CASES.find(x => x.id === caseId);
   if (!c) return;
   selectedCaseId = caseId;
-  selectedCaseCount = 1;
+  if (!preserveCount) selectedCaseCount = 1;
+  selectedCaseCount = Math.max(1, Math.min(5, Number(selectedCaseCount) || 1));
   document.querySelectorAll("#caseQuantity button").forEach(button => button.classList.toggle("active", button.dataset.count === "1"));
   pendingCaseRequestIds = null;
   document.getElementById('previewTitle').textContent = c.name;
@@ -3941,7 +3942,6 @@ function closeCasePreview() {
 function repeatCaseOpen() {
   if (!selectedCaseId || !CASES.some(item => item.id === selectedCaseId)) return toast('Не удалось определить кейс. Откройте его заново.', true);
   closeCaseOverlay();
-  openCase(selectedCaseId);
 }
 async function confirmOpenCase() {
   if (!ageConfirmed) return toast('Сначала подтвердите возраст 18+.', true);
@@ -4028,6 +4028,8 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
   else if(winners.length===4)multi.classList.add('has-four');
   else if(winners.length>=5)multi.classList.add('has-five');
   caseRewardInventoryIds=demo?[]:inventoryIds.map(String);
+  const againBtn=document.getElementById('caseResultAgainBtn');
+  if(againBtn){const repeatCost=Math.max(0,Number(c?.price)||0)*Math.max(1,Number(selectedCaseCount)||1);againBtn.textContent='Прокрутить ещё раз · '+(repeatCost>0?money(repeatCost):'Бесплатно');}
   result.classList.remove('show');multi.classList.remove('is-finished');
   const revealRewards=()=>{
     document.body.classList.remove('case-roulette-running');
@@ -4108,6 +4110,7 @@ function closeCaseOverlay() {
   document.getElementById('caseOverlay').classList.remove('show');
   document.getElementById('rouletteMulti').classList.remove('is-finished');
   renderInventory();
+  if (selectedCaseId && CASES.some(item => item.id === selectedCaseId)) openCase(selectedCaseId, true);
 }
 
 

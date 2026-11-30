@@ -2613,11 +2613,8 @@ html.shiro-tg-fullscreen body {
     <div class="case-preview-title" id="previewTitle">Кейс</div>
     <div class="case-preview-art" id="previewArt">🎁</div>
     <div class="case-preview-price" id="previewPrice">★ 50</div>
-    <div class="case-quantity" id="caseQuantity" aria-label="Количество кейсов"><button type="button" class="active" data-count="1" onclick="selectCaseCount(1)">1</button><button type="button" data-count="2" onclick="selectCaseCount(2)">2</button><button type="button" data-count="3" onclick="selectCaseCount(3)">3</button><button type="button" data-count="4" onclick="selectCaseCount(4)">4</button><button type="button" data-count="5" onclick="selectCaseCount(5)">5</button></div>
-    <div class="case-preview-open-row">
-      <button type="button" id="caseFastOpenToggle" class="upgrade-lightning-toggle case-lightning-toggle" onclick="setCaseFastOpen(!caseFastOpen)" aria-label="Быстрое открытие выключено" aria-pressed="false" title="Быстрое открытие выключено"><span class="case-lightning-icon">⚡</span></button>
-      <button class="btn-big case-preview-open" id="previewOpenBtn" onclick="confirmOpenCase()">Открыть за ★ 50</button>
-    </div>
+    <div class="case-quantity" id="caseQuantity" aria-label="Количество кейсов"><button type="button" class="active" data-count="1" onclick="selectCaseCount(1)">1</button><button type="button" data-count="2" onclick="selectCaseCount(2)">2</button><button type="button" data-count="3" onclick="selectCaseCount(3)">3</button><button type="button" data-count="4" onclick="selectCaseCount(4)">4</button><button type="button" data-count="5" onclick="selectCaseCount(5)">5</button><button type="button" id="caseFastOpenToggle" class="case-lightning-toggle" onclick="setCaseFastOpen(!caseFastOpen)" aria-label="Быстрое открытие выключено" aria-pressed="false" title="Быстрое открытие выключено"><span class="case-lightning-icon">⚡</span></button></div>
+    <button class="btn-big case-preview-open" id="previewOpenBtn" onclick="confirmOpenCase()">Открыть за ★ 50</button>
     <div class="case-preview-drops-title">Что может выпасть</div>
     <div class="case-preview-drops" id="previewDrops"></div>
   </div>
@@ -5728,12 +5725,12 @@ body {
 </style>
 
 <style id="shiro-case-open-inline-toggle">
-/* Компактная кнопка быстрого открытия слева от основной кнопки. */
-.case-preview-open-row{display:flex;align-items:stretch;gap:9px;width:100%;margin:0 auto 18px}
-.case-preview-open-row .case-lightning-toggle{flex:0 0 52px!important;width:52px!important;min-width:52px!important;max-width:52px!important;min-height:52px!important;height:52px!important;margin:0!important;padding:0!important;border-radius:15px!important;gap:0!important}
-.case-preview-open-row .case-lightning-icon{font-size:23px!important}
-.case-preview-open-row .case-lightning-label{display:none!important}
-.case-preview-open-row .case-preview-open{flex:1;min-width:0;margin:0!important}
+/* Быстрое открытие — шестая кнопка в общей панели выбора количества. */
+.case-quantity{align-items:center;gap:8px}
+.case-quantity #caseFastOpenToggle{display:flex;align-items:center;justify-content:center;flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0!important;border:1px solid rgba(160,180,225,.18)!important;border-radius:11px!important;background:rgba(255,255,255,.04)!important;color:var(--text-dim)!important;filter:grayscale(1);opacity:.72;box-shadow:none!important;transform:none!important}
+.case-quantity #caseFastOpenToggle .case-lightning-icon{font-size:19px!important;line-height:1}
+.case-quantity #caseFastOpenToggle.is-on{background:linear-gradient(145deg,#fff0a6,#ffc42e 55%,#e58a12)!important;border:1px solid #fff0a6!important;color:#3a2100!important;filter:none;opacity:1;box-shadow:0 0 12px rgba(255,183,35,.48),inset 0 1px 2px rgba(255,255,255,.75)!important}
+.case-quantity #caseFastOpenToggle:active{transform:scale(.96)!important}
 </style>
 </body>
 </html>

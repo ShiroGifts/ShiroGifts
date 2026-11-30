@@ -6351,5 +6351,32 @@ body.case-roulette-running>.header{display:none!important}
 }
 </style>
 
+
+<style id="shiro-crash-profile-header-layout">
+/* Crash: restore the shared account header above the flight arena.
+   The cashout dock remains independently anchored to the viewport bottom. */
+body:has(#page-crash.active)>.header{
+  display:flex!important;position:fixed!important;top:0!important;left:0!important;right:0!important;
+  width:100%!important;height:calc(56px + env(safe-area-inset-top))!important;
+  box-sizing:border-box!important;align-items:center!important;justify-content:space-between!important;
+  padding:calc(env(safe-area-inset-top) + 6px) 12px 6px!important;
+  margin:0!important;z-index:15!important;
+  background:linear-gradient(180deg,rgba(8,16,34,.97),rgba(8,16,34,.88))!important;
+  border-bottom:1px solid rgba(164,195,255,.16)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+}
+body:has(#page-crash.active) #page-crash .crash-box{
+  padding-top:calc(56px + env(safe-area-inset-top))!important;
+}
+/* Do not move or resize the bottom-docked "Забрать" button. */
+body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{
+  bottom:8px!important;
+}
+@media(max-height:700px){
+  body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{bottom:5px!important}
+}
+</style>
+
 </body>
 </html>

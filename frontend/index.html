@@ -2629,7 +2629,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 </div>
 
 <div class="upgrade-picker-backdrop" id="crashGiftPickerBackdrop" onclick="closeCrashGiftPicker()"><div class="upgrade-picker-sheet crash-gift-sheet" onclick="event.stopPropagation()"><div class="upgrade-picker-head"><b>Выберите подарок для ставки</b><button type="button" onclick="closeCrashGiftPicker()">✕</button></div><div class="picker-list" id="crashGiftPickerList"></div><button class="btn-big" id="crashGiftSubmit" type="button" onclick="submitCrashGift()" disabled>Поставить подарком</button></div></div>
-<div class="upgrade-picker-backdrop" id="crashStakePickerBackdrop" onclick="closeCrashStakePicker()"><div class="upgrade-picker-sheet crash-stake-sheet" onclick="event.stopPropagation()"><div class="upgrade-picker-head"><b>Ставка</b><button type="button" onclick="closeCrashStakePicker()">✕</button></div><label class="crash-stake-label" for="crashStakeAmount">Размер ставки</label><div class="crash-stake-input-wrap"><input class="crash-input" id="crashStakeAmount" type="number" value="50" min="1" step="1"><span id="crashStakeCurrencyLabel">Stars</span></div><button class="btn-big" type="button" onclick="submitCrashStake()">Поставить</button></div></div>
+<div class="upgrade-picker-backdrop" id="crashStakePickerBackdrop" onclick="closeCrashStakePicker()"><div class="upgrade-picker-sheet crash-stake-sheet" onclick="event.stopPropagation()"><div class="upgrade-picker-head"><b>Ставка</b><button type="button" onclick="closeCrashStakePicker()">✕</button></div><label class="crash-stake-label" for="crashStakeAmount">Размер ставки</label><div class="crash-stake-input-wrap"><input class="crash-input" id="crashStakeAmount" type="number" value="50" min="1" step="1"><span id="crashStakeCurrencyLabel">Stars</span></div><div class="crash-quick-bets" aria-label="Быстро увеличить ставку"><button type="button" onclick="adjustCrashStake(1)">+1</button><button type="button" onclick="adjustCrashStake(5)">+5</button><button type="button" onclick="adjustCrashStake(10)">+10</button><button type="button" onclick="adjustCrashStake(50)">+50</button></div><div class="crash-auto-row"><div><b>Авто-вывод</b><small>Автоматически забрать ставку на выбранном иксе</small></div><label class="crash-auto-switch"><input id="crashAutoCashout" type="checkbox" onchange="toggleCrashAutoCashout(this.checked)"><span></span></label></div><div class="crash-auto-target" id="crashAutoTargetWrap"><label for="crashAutoTarget">Вывести при</label><div class="crash-auto-target-input"><input id="crashAutoTarget" type="number" min="1.01" max="1000" step="0.1" value="2.0"><b>x</b></div></div><div class="crash-auto-presets" aria-label="Быстрый выбор множителя"><button type="button" onclick="setCrashAutoTarget(1.5)">x1.5</button><button type="button" onclick="setCrashAutoTarget(2)">x2.0</button><button type="button" onclick="setCrashAutoTarget(5)">x5</button><button type="button" onclick="setCrashAutoTarget(10)">x10</button></div><p class="crash-auto-note">Авто-вывод срабатывает, пока игра открыта и соединение активно.</p><button class="btn-big" type="button" onclick="submitCrashStake()">Поставить</button></div></div>
 <div class="toast" id="toast"></div>
 
 <div class="loader" id="loader">
@@ -5019,10 +5019,18 @@ function selectCrashGift(uid){
   if(submit)submit.disabled=false;
 }
 function closeCrashGiftPicker(){document.getElementById('crashGiftPickerBackdrop')?.classList.remove('show');document.body.classList.remove('upgrade-picker-open')}
+let crashAutoCashoutEnabled=false,crashAutoCashoutTarget=2,crashAutoCashoutTriggered=false,crashAutoCashoutBusy=false;
+function adjustCrashStake(delta){const input=document.getElementById('crashStakeAmount');if(!input)return;const step=currencyMode==='TON'?delta/STARS_PER_TON:delta;const decimals=currencyMode==='TON'?2:0;input.value=(Math.max(currencyMode==='TON'?0.01:1,Number(input.value||0)+step)).toFixed(decimals);}
+function toggleCrashAutoCashout(enabled){crashAutoCashoutEnabled=!!enabled;document.getElementById('crashAutoTargetWrap')?.classList.toggle('active',crashAutoCashoutEnabled);}
+function setCrashAutoTarget(value){crashAutoCashoutTarget=Number(value);const input=document.getElementById('crashAutoTarget');if(input)input.value=Number(value).toFixed(1);document.querySelectorAll('.crash-auto-presets button').forEach(b=>b.classList.toggle('active',Number(b.textContent.replace(/^x/i,''))===Number(value)));}
+async function maybeCrashAutoCashout(){if(!crashAutoCashoutEnabled||crashAutoCashoutTriggered||crashAutoCashoutBusy||round.phase!=='flying'||!myBet||myBet.cashed!==null||crashMult<crashAutoCashoutTarget)return;crashAutoCashoutTriggered=true;crashAutoCashoutBusy=true;try{const result=await apiRequest('/api/crash/cashout',{method:'POST',body:'{}'});haptic('success');toast(result.upgradedGift?('Авто-вывод: '+result.upgradedGift.name):('Авто-вывод на '+Number(result.multiplier).toFixed(2)+'x'));await loadAccount();await syncCrashState();}catch(error){toast(error.message==='round_already_crashed'?'Авто-вывод не успел сработать — раунд уже завершился.':'Ошибка авто-вывода: '+error.message,true);await syncCrashState().catch(()=>{});}finally{crashAutoCashoutBusy=false;}}
 function openCrashStakePicker(){
   if(myPreorder&&myPreorder.status==='pending')return toast('У вас уже есть ставка на следующий раунд.',true);
   const input=document.getElementById('crashStakeAmount');
   if(input)input.value=currencyMode==='TON'?'0.50':'50';
+  const auto=document.getElementById('crashAutoCashout');if(auto)auto.checked=crashAutoCashoutEnabled;
+  const target=document.getElementById('crashAutoTarget');if(target)target.value=crashAutoCashoutTarget.toFixed(1);
+  toggleCrashAutoCashout(crashAutoCashoutEnabled);setCrashAutoTarget(crashAutoCashoutTarget);
   updateCurrencyCopy();
   document.getElementById('crashStakePickerBackdrop')?.classList.add('show');
   document.body.classList.add('upgrade-picker-open');
@@ -5059,6 +5067,8 @@ async function submitCrashWager(type,payload){
   }
 }
 async function submitCrashStake(){
+  const target=Number(document.getElementById('crashAutoTarget')?.value||2);if(crashAutoCashoutEnabled&&(!Number.isFinite(target)||target<1.01||target>1000))return toast('Укажите множитель авто-вывода от 1.01x до 1000x.',true);
+  crashAutoCashoutTarget=target;crashAutoCashoutTriggered=false;
   const entered=Number(String(document.getElementById('crashStakeAmount').value).replace(',','.'));
   const amount=currencyMode==='TON'?Math.round(entered*STARS_PER_TON):Math.round(entered);
   if(!Number.isFinite(entered)||!Number.isSafeInteger(amount)||amount<1||amount>10000||(currencyMode==='TON'&&Math.abs(entered-amount/STARS_PER_TON)>0.000001))return toast('Ставка минимум 1 Star (0,01 TON).',true);
@@ -5139,6 +5149,7 @@ function crashFrame() {
     crashMult = Math.max(1, multAt((serverNow() - round.startedAt) / 1000));
     multEl.classList.remove('wait'); multEl.textContent = crashMult.toFixed(2) + 'x';
     updateCrashGiftProgress();
+    maybeCrashAutoCashout();
     const cw = document.getElementById('crashCanvas').parentElement, k = Math.min(cw.clientWidth, cw.clientHeight) / 250;
     const th = crashHeading(timeAt(crashMult)), tx = cw.clientWidth / 2 - Math.cos(th) * 24 * k, ty = cw.clientHeight * 0.52 - Math.sin(th) * 24 * k;
     for (let i = 0; i < 2; i++) crashParticles.push({ x: tx, y: ty, vx: -Math.cos(th) * 2.2 + (Math.random() - .5), vy: -Math.sin(th) * 2.2 + (Math.random() - .5) - 0.1, r: Math.random() * 3 + 2, life: 0.8, color: Math.random() < .5 ? '#ffc42e' : '#ff6a2b' });
@@ -5966,6 +5977,23 @@ body {
 }
 #crashGiftPickerBackdrop .picker-list .picker-item.selected .name{color:#fff!important}
 #crashGiftPickerBackdrop .picker-list .picker-item.selected .value{color:#fff0bd!important}
+
+<style id="crash-stake-controls-style">
+#crashStakePickerBackdrop .crash-stake-sheet{gap:0!important;padding:20px!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important}
+#crashStakePickerBackdrop .crash-stake-label{display:block;margin:4px 0 8px;color:#dce7fa;font-size:12px;font-weight:800}
+#crashStakePickerBackdrop .crash-stake-input-wrap{display:flex;align-items:center;gap:10px}
+#crashStakePickerBackdrop #crashStakeAmount{height:52px;flex:1;font-size:20px!important;font-weight:900;text-align:center}
+#crashStakePickerBackdrop #crashStakeCurrencyLabel{min-width:52px;color:#c5d5ef;font-size:12px;font-weight:900}
+.crash-quick-bets,.crash-auto-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.crash-quick-bets button,.crash-auto-presets button{min-width:0;min-height:42px;border:1px solid rgba(151,183,235,.25);border-radius:11px;background:linear-gradient(145deg,#29466e,#1a2e4b);color:#eaf2ff;font-size:14px;font-weight:900}
+.crash-quick-bets button:active,.crash-auto-presets button:active{transform:scale(.96)}
+.crash-auto-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0 9px;border-top:1px solid rgba(151,183,235,.18)}
+.crash-auto-row>div{display:flex;flex-direction:column;gap:4px}.crash-auto-row b{font-size:14px;color:#f1f5ff}.crash-auto-row small{font-size:10px;line-height:1.35;color:#9eafca}
+.crash-auto-switch{position:relative;width:48px;height:28px;flex:0 0 48px}.crash-auto-switch input{position:absolute;opacity:0;width:1px;height:1px}.crash-auto-switch span{position:absolute;inset:0;border-radius:20px;background:#34435a;transition:.18s}.crash-auto-switch span:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#dce6f6;transition:.18s}.crash-auto-switch input:checked+span{background:#318e78}.crash-auto-switch input:checked+span:after{transform:translateX(20px);background:#fff}
+.crash-auto-target{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 0;color:#c7d5eb;font-size:12px;font-weight:800}.crash-auto-target-input{display:flex;align-items:center;gap:7px}.crash-auto-target-input input{width:88px;height:38px;border:1px solid rgba(151,183,235,.28);border-radius:10px;background:#0d1a2c;color:#fff;text-align:center;font-size:16px;font-weight:900}.crash-auto-target-input b{color:#b9c9e2}.crash-auto-presets{margin:9px 0 4px}.crash-auto-presets button.active{border-color:#a8caff;background:linear-gradient(145deg,#527eb8,#294d7b);box-shadow:0 0 0 2px rgba(131,181,255,.2)}
+.crash-auto-note{margin:5px 0 14px;color:#8296b6;font-size:9px;line-height:1.4}
+#crashStakePickerBackdrop .crash-stake-sheet>.btn-big{width:100%;min-height:48px;margin-top:2px}
+</style>
 </style>
 </body>
 </html>

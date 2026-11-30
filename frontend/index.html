@@ -6500,13 +6500,19 @@ body:has(#page-crash.active) #page-crash .crash-box{
 
 
 <style id="shiro-profile-top-spacing">
-/* Profile starts at the same content offset as standard pages, below the shared header. */
+/* Reserve a clear gap below the fixed account header before the Profile page content. */
 #page-inventory.active{
   margin-top:0!important;
-  padding-top:0!important;
+  padding-top:24px!important;
 }
 #page-inventory.active>.section-title{
-  margin-top:24px!important;
+  margin-top:0!important;
+}
+#page-inventory.active>.profile-hero{
+  position:relative!important;
+  top:auto!important;
+  transform:none!important;
+  margin-top:0!important;
 }
 </style>
 

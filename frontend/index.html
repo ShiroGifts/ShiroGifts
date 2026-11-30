@@ -3939,7 +3939,7 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
   }
   multi.innerHTML=winners.map((winnerKey,rowIndex)=>{
     const winnerIndex=15,items=[];for(let i=0;i<23;i++)items.push(c.drops[Math.floor(Math.random()*c.drops.length)]);items[winnerIndex]=winnerKey;
-    return '<div class="roulette-strip-wrap"><div class="roulette-strip" data-row="'+rowIndex+'">'+items.map((key,i)=>{const item=dropMeta(key);const rarity=dropRarityInfo(item);return '<div class="roulette-item '+rarity.cls+' '+(i===winnerIndex?'winner':'')+'"><span class="gift-img">'+rouletteStaticGiftImage(item)+'</span><span class="roulette-item-name">'+item.name+'</span></div>';}).join('')+'</div><div class="roulette-pointer"></div></div>';
+    return '<div class="roulette-strip-wrap"><div class="roulette-strip" data-row="'+rowIndex+'">'+items.map((key,i)=>{const item=dropMeta(key);const rarity=dropRarityInfo(item);return '<div class="roulette-item '+rarity.cls+'" '+(i===winnerIndex?'data-stop="true"':'')+'><span class="gift-img">'+rouletteStaticGiftImage(item)+'</span><span class="roulette-item-name">'+item.name+'</span></div>';}).join('')+'</div><div class="roulette-pointer"></div></div>';
   }).join('');
   document.getElementById('multiRewards').innerHTML='';overlay.classList.add('show');playUiSound('spin');
   let rewardsRevealed=false;
@@ -3953,15 +3953,20 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
   requestAnimationFrame(()=>{
     strips.forEach((strip,index)=>{
       const wrap=strip.parentElement;
-      const winner=strip.querySelector('.roulette-item.winner');
+      const winner=strip.querySelector('.roulette-item[data-stop="true"]');
       if(!wrap||!winner)return;
       const target=Math.max(0,winner.offsetLeft+winner.offsetWidth/2-wrap.clientWidth/2);
-      const duration=7200+index*180;
+      const duration=5100+index*240;
+      const distance=target;
       strip.style.transform='translate3d(0,0,0)';
-      const animation=strip.animate(
-        [{transform:'translate3d(0,0,0)'},{transform:'translate3d(-'+target+'px,0,0)'}],
-        {duration,easing:'cubic-bezier(.10,.68,.18,1)',fill:'forwards'}
-      );
+      const animation=strip.animate([
+        {transform:'translate3d(0,0,0)',offset:0,easing:'cubic-bezier(.12,.82,.22,1)'},
+        {transform:'translate3d(-'+(distance*.16)+'px,0,0)',offset:.16,easing:'cubic-bezier(.32,0,.68,.18)'},
+        {transform:'translate3d(-'+(distance*.78)+'px,0,0)',offset:.68,easing:'cubic-bezier(.18,.72,.24,1)'},
+        {transform:'translate3d(-'+(distance*.94)+'px,0,0)',offset:.86,easing:'cubic-bezier(.12,.8,.2,1)'},
+        {transform:'translate3d(-'+(distance*.985)+'px,0,0)',offset:.95,easing:'cubic-bezier(.08,.72,.18,1)'},
+        {transform:'translate3d(-'+distance+'px,0,0)',offset:1}
+      ],{duration,fill:'forwards',delay:index*110});
       animation.onfinish=()=>{
         strip.style.transform='translate3d(-'+target+'px,0,0)';
         animation.cancel();
@@ -3972,7 +3977,7 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
     Promise.all(animations.map(animation=>animation.finished.catch(()=>null))).then(()=>{
       if(overlay.classList.contains('show'))finishRoulette();
     });
-    setTimeout(finishRoulette,7900+strips.length*180);
+    setTimeout(finishRoulette,5700+strips.length*260);
   });
 }
 
@@ -5532,6 +5537,7 @@ body {
   backdrop-filter:blur(18px) saturate(145%)!important;
 }
 #caseOverlay .roulette-multi{width:100%;max-width:760px;gap:12px}
+#caseOverlay .roulette-multi.is-finished{display:none!important}
 #caseOverlay .roulette-strip-wrap{
   width:100%;max-width:none;height:clamp(150px,25vh,220px);
   border:1.5px solid rgba(151,184,255,.38)!important;
@@ -5549,7 +5555,7 @@ body {
 #caseOverlay .roulette-strip-wrap{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;contain:layout paint;}
 #caseOverlay .roulette-item .gift-img{font-size:52px;margin-bottom:4px;max-width:100%;display:flex;align-items:center;justify-content:center}
 #caseOverlay .roulette-item .gift-img img,#caseOverlay .roulette-item .gift-img svg{width:auto!important;height:auto!important;max-width:72px!important;max-height:72px!important;object-fit:contain!important}
-#caseOverlay .roulette-item.winner{color:#fff;text-shadow:0 0 14px rgba(100,160,255,.85)}
+/* Победитель не выделяется до полной остановки ленты. */
 /* Rarity frames in the moving roulette */
 #caseOverlay .roulette-item{position:relative;isolation:isolate;border-right:1px solid rgba(160,180,225,.12)}
 #caseOverlay .roulette-item:before{content:"";position:absolute;inset:7px 5px;border:1px solid transparent;border-radius:13px;pointer-events:none;z-index:-1}
@@ -5558,7 +5564,6 @@ body {
 #caseOverlay .roulette-item.rarity-legendary:before{border-color:rgba(255,205,91,.9);background:linear-gradient(145deg,rgba(255,190,55,.2),rgba(255,190,55,.035));box-shadow:inset 0 0 15px rgba(255,190,55,.18),0 0 13px rgba(255,190,55,.2)}
 #caseOverlay .roulette-item.rarity-mythic:before{border-color:rgba(255,105,145,.9);background:linear-gradient(145deg,rgba(255,70,125,.2),rgba(255,70,125,.035));box-shadow:inset 0 0 15px rgba(255,70,125,.18),0 0 14px rgba(255,70,125,.22)}
 #caseOverlay .roulette-item.rarity-nft:before{border-color:rgba(205,151,255,.9);background:linear-gradient(145deg,rgba(177,111,255,.2),rgba(177,111,255,.035));box-shadow:inset 0 0 15px rgba(177,111,255,.18),0 0 13px rgba(177,111,255,.2)}
-#caseOverlay .roulette-item.winner:before{filter:brightness(1.25);box-shadow:inset 0 0 18px currentColor,0 0 16px currentColor}
 #caseOverlay .roulette-pointer{width:3px;background:linear-gradient(180deg,#fff,#72a8ff);box-shadow:0 0 12px #73aaff,0 0 28px rgba(61,123,255,.9)}
 #caseOverlay .case-open-result{width:100%;max-width:760px}
 #caseOverlay .multi-rewards{width:100%;max-width:660px;gap:10px;margin:0 auto 18px}

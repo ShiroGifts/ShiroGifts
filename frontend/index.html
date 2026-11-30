@@ -5173,11 +5173,30 @@ function crashFrame() {
   } else { multEl.classList.remove('wait'); multEl.textContent = crashMult.toFixed(2) + 'x'; }
   const countdown = document.getElementById('crashCountdown');
   if (countdown) {
-    if (round.phase === 'betting' && Number.isFinite(Number(round.startsAt))) {
-      const left = Math.max(0, (Number(round.startsAt) - serverNow()) / 1000);
-      countdown.textContent = 'ВЗЛЁТ ЧЕРЕЗ ' + left.toFixed(1) + ' с';
-      countdown.style.display = 'block';
-    } else countdown.style.display = 'none';
+    const left = round.phase === 'betting' && Number.isFinite(Number(round.startsAt))
+      ? (Number(round.startsAt) - serverNow()) / 1000 : Infinity;
+    if (left > 0 && left <= 5) {
+      if (!countdown.querySelector('.crash-timer-ring')) {
+        countdown.innerHTML = '<svg class="crash-timer-ring" viewBox="0 0 112 112" aria-hidden="true"><circle class="crash-timer-track" cx="56" cy="56" r="48"></circle><circle class="crash-timer-progress" cx="56" cy="56" r="48"></circle></svg><span class="crash-timer-number">5</span><span class="crash-timer-caption">ДО ВЗЛЁТА</span>';
+      }
+      const seconds = Math.min(5, Math.max(1, Math.ceil(left)));
+      const number = countdown.querySelector('.crash-timer-number');
+      const progress = countdown.querySelector('.crash-timer-progress');
+      if (number && countdown.dataset.seconds !== String(seconds)) {
+        number.textContent = String(seconds);
+        countdown.dataset.seconds = String(seconds);
+        countdown.classList.remove('tick');
+        void countdown.offsetWidth;
+        countdown.classList.add('tick');
+      }
+      if (progress) progress.style.strokeDashoffset = String(301.59 * (1 - Math.min(1, left / 5)));
+      countdown.style.display = 'grid';
+      countdown.classList.add('visible');
+    } else {
+      countdown.style.display = 'none';
+      countdown.classList.remove('visible', 'tick');
+      countdown.dataset.seconds = '';
+    }
   }
   updateParticles();
   if (document.getElementById('page-crash').classList.contains('active')) {
@@ -6110,3 +6129,26 @@ body:has(#page-crash.active)>.header{display:none!important}
 
 </body>
 </html>
+
+
+/* iPhone-inspired centered 5-second launch countdown */
+#page-crash .crash-countdown{
+  position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;
+  width:116px!important;height:116px!important;padding:0!important;box-sizing:border-box!important;
+  display:none;place-items:center!important;transform:translate(-50%,-50%)!important;
+  border:0!important;border-radius:50%!important;background:rgba(7,15,34,.78)!important;
+  color:#f5f8ff!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 10px 38px rgba(0,0,0,.38),inset 0 0 24px rgba(113,159,255,.09)!important;
+  pointer-events:none!important;z-index:8!important;overflow:visible!important;
+}
+#page-crash .crash-countdown.visible{display:grid!important;animation:crashTimerAppear .28s cubic-bezier(.2,.8,.2,1) both}
+#page-crash .crash-timer-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#page-crash .crash-timer-track,#page-crash .crash-timer-progress{fill:none;stroke-width:3.5}
+#page-crash .crash-timer-track{stroke:rgba(190,207,239,.16)}
+#page-crash .crash-timer-progress{stroke:#8db8ff;stroke-linecap:round;stroke-dasharray:301.59;stroke-dashoffset:0;filter:drop-shadow(0 0 5px rgba(117,169,255,.7))}
+#page-crash .crash-timer-number{position:relative;z-index:1;margin-top:-7px;font-size:48px;font-weight:750;line-height:1;letter-spacing:-2px;color:#fff;text-shadow:0 2px 18px rgba(115,164,255,.38);font-variant-numeric:tabular-nums}
+#page-crash .crash-timer-caption{position:absolute;z-index:1;top:76px;font-size:8px;font-weight:800;letter-spacing:1.6px;color:#a9bddf}
+#page-crash .crash-countdown.tick .crash-timer-number{animation:crashTimerTick .34s cubic-bezier(.16,1,.3,1)}
+@keyframes crashTimerAppear{from{opacity:0;transform:translate(-50%,-46%) scale(.82)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes crashTimerTick{0%{opacity:.35;transform:scale(.72);filter:blur(3px)}65%{opacity:1;transform:scale(1.12);filter:blur(0)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#page-crash .crash-countdown.visible,#page-crash .crash-countdown.tick .crash-timer-number{animation:none!important}}

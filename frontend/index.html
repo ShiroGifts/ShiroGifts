@@ -3693,7 +3693,7 @@ function renderCases() {
     return `
       <div class="case-card tier-${c.id}" onclick="openCase('${c.id}')">
         ${tag}
-        <div class="gift-img">${imageAsset(CHEST_ART, "Сундук " + c.name)}</div>
+        <div class="gift-img">${c.id === "rich" ? imageAsset("/images/case-rich.webp", "Кейс Богач — золотой сундук с премиальными подарками") : imageAsset(CHEST_ART, "Сундук " + c.name)}</div>
         <div class="name">${c.name}</div>
         <div class="price">${money(c.price)}</div>
         ${nftHint}
@@ -3770,7 +3770,7 @@ function openCase(caseId) {
   document.getElementById('previewTitle').textContent = c.name + ' кейс';
   const previewArt = document.getElementById('previewArt');
   previewArt.className = 'case-preview-art tier-' + c.id;
-  previewArt.innerHTML = imageAsset(CHEST_ART, 'Сундук ' + c.name);
+  previewArt.innerHTML = c.id === 'rich' ? imageAsset('/images/case-rich.webp', 'Кейс Богач — золотой сундук с премиальными подарками') : imageAsset(CHEST_ART, 'Сундук ' + c.name);
   document.getElementById('previewPrice').textContent = money(c.price);
   const fastToggle = document.getElementById('caseFastOpenToggle');
   if (fastToggle) fastToggle.checked = caseFastOpen;

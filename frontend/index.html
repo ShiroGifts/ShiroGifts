@@ -5781,3 +5781,24 @@ body {
 </style>
 </body>
 </html>
+
+
+/* Rich case uses a complete bespoke composition: remove generic chest overlays and tinting. */
+.case-card.tier-rich:before,
+.case-card.tier-rich:after,
+.case-card.tier-rich .gift-img:before{
+  content:none!important;display:none!important;background:none!important;
+}
+.case-card.tier-rich .gift-img{
+  height:124px!important;min-height:124px!important;
+  margin:0 auto 9px!important;overflow:visible!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  filter:none!important;
+}
+.case-card.tier-rich .gift-img img{
+  display:block!important;width:100%!important;height:122px!important;
+  max-width:100%!important;max-height:122px!important;
+  object-fit:contain!important;object-position:center!important;
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.38))!important;
+  transform:none!important;opacity:1!important;
+}

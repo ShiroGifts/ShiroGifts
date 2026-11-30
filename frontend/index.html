@@ -2391,44 +2391,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 .upgrade-lightning-toggle .upgrade-lightning-icon{display:block;width:24px;height:24px;flex:none}
 .upgrade-lightning-toggle.is-on .upgrade-lightning-icon,
 .upgrade-lightning-toggle .upgrade-lightning-icon{filter:none!important;opacity:1!important}
-</style><style id="shiro-crash-profile-header-alignment-fix">
-/* One consistent top row: remove the extra profile offset and the separator line. */
-body:has(#page-crash.active)>.header{
-  display:flex!important;
-  position:fixed!important;
-  top:0!important;left:0!important;right:0!important;
-  width:100%!important;
-  height:calc(78px + env(safe-area-inset-top))!important;
-  min-height:calc(78px + env(safe-area-inset-top))!important;
-  box-sizing:border-box!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  padding:calc(env(safe-area-inset-top) + 6px) 12px 6px!important;
-  margin:0!important;
-  border:0!important;
-  border-bottom:0!important;
-  box-shadow:none!important;
-}
-body:has(#page-crash.active)>.header>.header-profile,
-body:has(#page-crash.active)>.header>.header-right{
-  transform:none!important;
-  margin-top:0!important;
-  margin-bottom:0!important;
-  align-self:center!important;
-}
-body:has(#page-crash.active) #page-crash .crash-box{
-  padding-top:calc(78px + env(safe-area-inset-top))!important;
-}
-/* Keep the bottom cashout control exactly where it was. */
-body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{
-  bottom:8px!important;
-}
-@media(max-height:700px){
-  body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{bottom:5px!important}
-}
-</style>
-
-</head>
+</style></head>
 <body>
 
 <div class="header">
@@ -6389,21 +6352,6 @@ body.case-roulette-running>.header{display:none!important}
 </style>
 
 
-<style id="shiro-crash-profile-header-layout">
-/* Keep the exact shared account header used by every other tab.
-   Only reserve its normal vertical space inside the full-screen Crash arena. */
-body:has(#page-crash.active) #page-crash .crash-box{
-  padding-top:calc(55px + env(safe-area-inset-top))!important;
-}
-/* Keep the bottom-docked cashout action unchanged. */
-body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{
-  bottom:8px!important;
-}
-@media(max-height:700px){
-  body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{bottom:5px!important}
-}</style>
-
-
 <style id="shiro-crash-multiplier-position">
 /* Dark liquid-glass frame for the live multiplier; positioned slightly above center. */
 #page-crash .crash-canvas-wrap .crash-mult{
@@ -6423,6 +6371,19 @@ body:has(#page-crash.active) #page-crash .crash-controls#crashCashoutRow{
 }
 #page-crash .crash-canvas-wrap .crash-mult.crashed{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 7px 22px rgba(0,0,0,.38),0 0 18px rgba(232,93,93,.16)!important;
+}
+</style>
+<style id="shiro-crash-shared-header-final">
+/* Crash uses the same single account header and sizing as every other page.
+   The arena begins below the shared header; no duplicate header geometry. */
+body:has(#page-crash.active)>.header{
+  display:flex!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:10!important;
+}
+body:has(#page-crash.active) #page-crash .crash-box{
+  padding-top:68px!important;
 }
 </style>
 </body>

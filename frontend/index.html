@@ -3098,19 +3098,14 @@ const GIFTS = {
 };
 function rarityTierByPrice(price) {
   const value = Number(price) || 0;
-  if (value < 50) return 'Обычный';
-  if (value < 150) return 'Редкий';
-  if (value < 1000) return 'Эпический';
-  if (value < 5000) return 'Легендарный';
-  return 'Мифический';
+  if (value > 10000) return 'Мифический';
+  if (value > 1000) return 'Легендарный';
+  if (value > 300) return 'Эпический';
+  if (value > 40) return 'Редкий';
+  return 'Обычный';
 }
 function nftRarityTierByPrice(price) {
-  const value = Number(price) || 0;
-  if (value >= 10000) return 'Мифический';
-  if (value >= 1000) return 'Легендарный';
-  if (value >= 250) return 'Эпический';
-  if (value >= 50) return 'Редкий';
-  return 'Обычный';
+  return rarityTierByPrice(price);
 }
 Object.values(GIFTS).forEach(gift => {
   const current = String(gift.rarity || '').trim();
@@ -3961,9 +3956,7 @@ function repeatCaseOpen() {
   selectedCaseCount = Math.max(1, Math.min(5, Number(lastOpenedCaseCount) || 1));
   document.getElementById('caseOverlay').classList.remove('show');
   document.getElementById('rouletteMulti').classList.remove('is-finished');
-  document.getElementById('casePreview').classList.remove('show');
-  document.getElementById('page-cases').classList.remove('case-preview-active');
-  confirmOpenCase();
+  openCase(caseId, true);
 }
 async function confirmOpenCase() {
   if (!ageConfirmed) return toast('Сначала подтвердите возраст 18+.', true);

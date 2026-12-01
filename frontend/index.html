@@ -3340,6 +3340,20 @@ async function loadAccount() {
     loadDailyNameRewardStatus();
     if (ageConfirmed) checkPendingTonPayment();
   } catch (error) {
+    const ageGate = document.getElementById('ageGate');
+    const ageError = document.getElementById('ageGateError');
+    // Keep the age/authentication state visible when account loading fails.
+    // The server remains authoritative: confirmation still requires valid Telegram initData.
+    if (ageGate && error.message !== 'Откройте приложение через Telegram, чтобы войти в аккаунт.') {
+      ageGate.classList.add('show');
+    }
+    if (ageError) {
+      ageError.textContent = error.message === 'invalid_telegram_init_data'
+        ? 'Telegram не удалось авторизовать. Проверьте, что TELEGRAM_BOT_TOKEN на сервере совпадает с токеном этого бота, затем перезапустите сервер.'
+        : error.message === 'database_unavailable'
+          ? 'Сервер временно не может подключиться к базе данных. Попробуйте позже.'
+          : 'Не удалось загрузить аккаунт. Проверьте подключение и попробуйте ещё раз.';
+    }
     toast(error.message, true);
   }
 }

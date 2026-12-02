@@ -3954,7 +3954,8 @@ function closeCasePreview() {
   document.getElementById('casePreview').classList.remove('show');
   document.getElementById('page-cases').classList.remove('case-preview-active');
   document.getElementById('caseQuantity').style.display = '';
-  document.getElementById('previewDrops').parentElement.style.display = '';
+  document.querySelector('.case-preview-drops-title').style.display = '';
+  document.getElementById('previewDrops').style.display = '';
   document.getElementById('promoCaseEntry').style.display = 'none';
   const openBtn = document.getElementById('previewOpenBtn');
   openBtn.onclick = confirmOpenCase;

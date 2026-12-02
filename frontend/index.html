@@ -6745,3 +6745,27 @@ body:has(#page-crash.active) #page-crash.active {
 </style>
 
 
+
+<style id="case-preview-top-spacing-fix">
+/* Case preview is a full-screen layer: don't reserve space for the hidden global profile. */
+#casePreview{
+  padding-top:calc(8px + env(safe-area-inset-top))!important;
+}
+#casePreview .case-preview-top{
+  position:fixed!important;
+  top:calc(8px + env(safe-area-inset-top))!important;
+  left:12px!important;
+  width:42px!important;height:42px!important;min-height:42px!important;
+  margin:0!important;padding:0!important;
+}
+#casePreview .case-back{
+  position:absolute!important;inset:0!important;
+  top:auto!important;left:auto!important;
+  width:100%!important;height:100%!important;
+}
+#casePreview .case-preview-main{
+  margin:0 auto!important;padding:0 0 24px!important;
+}
+#casePreview .case-preview-title{margin-top:0!important}
+#casePreview .case-preview-art{margin-top:0!important}
+</style>

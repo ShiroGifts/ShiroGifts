@@ -5390,8 +5390,10 @@ function updateCrashMilestones(value) {
   const current = Number(value) || 1;
   const active = levels.findIndex(level => current < level);
   track.querySelectorAll('[data-level]').forEach((node, index) => {
-    node.classList.toggle('is-current', index === (active < 0 ? levels.length - 1 : active));
-    node.classList.toggle('is-passed', current >= levels[index]);
+    const isPassed = current >= levels[index];
+    node.classList.toggle('is-current', !isPassed && index === (active < 0 ? levels.length - 1 : active));
+    node.classList.toggle('is-passed', isPassed);
+    node.classList.toggle('is-upcoming', !isPassed && index !== (active < 0 ? levels.length - 1 : active));
   });
 }
 function crashFrame() {

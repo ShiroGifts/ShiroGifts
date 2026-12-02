@@ -487,13 +487,13 @@ body{background:linear-gradient(165deg,#2a46d8 0%,#6a35e0 60%,#b43fd9 100%) fixe
 .tier-snoop{background:linear-gradient(160deg,#7750b9,#38215f)}
 .tier-newyear{background:linear-gradient(160deg,#bd3d45,#6d252d)}
 .tier-fighting{background:linear-gradient(160deg,#c44d3b,#6f2222)}
-.tier-cigar{background:linear-gradient(160deg,#8a7040,#433323)}
+.tier-collection{background:linear-gradient(160deg,#72569c,#35264f)}
 .tier-figurines{background:linear-gradient(160deg,#8b9b9d,#46565c)}
 .tier-pets .gift-img img,.case-preview-art.tier-pets img{filter:hue-rotate(135deg) saturate(1.35)}
 .tier-snoop .gift-img img,.case-preview-art.tier-snoop img{filter:hue-rotate(225deg) saturate(1.3)}
 .tier-newyear .gift-img img,.case-preview-art.tier-newyear img{filter:hue-rotate(335deg) saturate(1.35)}
 .tier-fighting .gift-img img,.case-preview-art.tier-fighting img{filter:hue-rotate(0deg) saturate(1.5)}
-.tier-cigar .gift-img img,.case-preview-art.tier-cigar img{filter:hue-rotate(25deg) saturate(.85)}
+
 .tier-figurines .gift-img img,.case-preview-art.tier-figurines img{filter:hue-rotate(180deg) saturate(.65)}
 .case-card .badge.limited{background:#ff4d4d;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px}
 .tier-gold{background:linear-gradient(160deg,#ffd84d,#ff9f1c)}.tier-legend{background:linear-gradient(160deg,#c05cff,#6b2fe0)}
@@ -2560,6 +2560,13 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <div class="promo-status" id="promoStatus" aria-live="polite"></div>
   </div>
   <div class="promo-panel">
+    <div class="promo-heading">Бесплатный кейс</div>
+    <div class="promo-description">Введи промокод, чтобы сразу открыть бесплатный кейс. Каждый код можно использовать один раз на аккаунт.</div>
+    <input class="promo-input" id="promoCaseCodeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="ПРОМОКОД НА КЕЙС">
+    <button class="btn-big" type="button" onclick="redeemPromoCase()">Ввести и открыть</button>
+    <div class="promo-status" id="promoCaseStatus" aria-live="polite"></div>
+  </div>
+  <div class="promo-panel">
     <div class="promo-heading">Пополнение без комиссии</div>
     <div class="promo-description">Для пополнения без комиссии отправьте Stars или передайте NFT с подписью своего Telegram ID (скопируйте его ниже) на аккаунт <b>@zik_3</b>. В течение 24 часов Stars поступят на ваш аккаунт.</div>
     <div class="promo-heading" id="promoTelegramId">Telegram ID: —</div>
@@ -2583,7 +2590,16 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <div id="promoExpiryWrap" style="display:none"><label class="promo-label" for="promoAdminExpiry">Действует до</label><input class="promo-input" id="promoAdminExpiry" type="datetime-local"></div>
     <button class="btn-big" onclick="createPromo()">Создать промокод</button>
     <div class="promo-status" id="promoAdminResult" aria-live="polite"></div>
-
+    <div class="promo-heading" style="margin-top:22px">Промокод на бесплатный кейс</div>
+    <div class="promo-description">Создай код, который сразу открывает бесплатный кейс. Один игрок может активировать конкретный код только один раз.</div>
+    <label class="promo-label" for="promoCaseAdminCode">Код бесплатного кейса</label>
+    <input class="promo-input" id="promoCaseAdminCode" maxlength="32" placeholder="FREECASE">
+    <label class="promo-label" for="promoCaseAdminLimit">Максимум использований (пусто — без лимита)</label>
+    <input class="promo-input" id="promoCaseAdminLimit" type="number" min="1" max="1000000" placeholder="100">
+    <label class="promo-label" for="promoCaseAdminExpiry">Действует до (необязательно)</label>
+    <input class="promo-input" id="promoCaseAdminExpiry" type="datetime-local">
+    <button class="btn-big" type="button" onclick="createPromoCase()">Создать промокод на кейс</button>
+    <div class="promo-status" id="promoCaseAdminResult" aria-live="polite"></div>
   </div>
 </div>
 <div class="page" id="page-upgrade">
@@ -3111,7 +3127,7 @@ const CASES = [
   { id: 'snoop', name: 'Снуп дог', price: 1500, icon: chest('#42246b','#a778f1'), drops: ['snoop_dogg','snoop_cigar','vintage_cigar','low_rider','westside_sign','stars_100','stars_200','stars_350','stars_500'] },
   { id: 'newyear', name: 'Новогодний', price: 900, limited: true, icon: chest('#7d2c2d','#e9b55b'), drops: ['xmas_stocking','ginger_cookie','winter_wreath','santa_hat','snow_globe','snow_mittens','sleigh_bell','jingle_bells','stars_100','stars_200','stars_350','stars_500'] },
   { id: 'fighting', name: 'MMA', price: 1200, icon: chest('#6f2525','#e46b58'), drops: ['victory_medal','light_sword','ufc_strike','khabibs_papakha','mighty_arm','heroic_helmet','stars_100','stars_200','stars_350','stars_500'] },
-  { id: 'cigar', name: 'Сигаретный', price: 3000, icon: chest('#453a28','#c2a15c'), drops: ['snoop_cigar','vintage_cigar','stars_100','stars_200','stars_350','stars_500'] },
+  { id: 'collection', name: 'Коллекционный', price: 3000, icon: chest('#493b68','#c5a5f5'), drops: ['love_potion','crystal_ball','sky_stilettos','ionic_dryer','perfume_bottle','mood_pack','liberty_figure','artisan_brick','berry_box','bling_binky','bonded_ring','bow_tie','cupid_charm','electric_skull','eternal_rose','evil_eye','flying_broom','gem_signet','genie_lamp','heart_locket','kissed_frog','magic_potion','mini_oscar','nail_bracelet','record_player','sharp_tongue','signet_ring','toy_bear','valentine_box','voodoo_doll','stars_100','stars_200','stars_350','stars_500'] },
   { id: 'figurines', name: 'Фигурки', price: 1400, icon: chest('#3f5057','#b2c2c4'), drops: ['liberty_figure','toy_bear','rare_bird','mini_oscar','artisan_brick','kissed_frog','algorithm_cup','intelligence_cup','stars_100','stars_200','stars_350','stars_500'] },
   { id: 'nft', name: 'НФТ', price: 750, icon: chest('#5d4426','#e6bd75'), drops: ['plush_pepe', 'diamond_ring', 'durovs_glasses', 'durovs_cap', 'resistance_dog', 'precious_peach', 'scared_cat', 'heroic_helmet', 'astral_shard', 'loot_bag', 'vice_cream', 'lol_pop', 'chill_flame', 'mirage_lamp', 'snoop_dogg', 'love_candle', 'love_potion', 'snoop_cigar', 'crystal_ball', 'sky_stilettos', 'ufc_strike', 'ionic_dryer', 'neko_helmet', 'swiss_watch', 'perfume_bottle', 'stars_38'] },
   { id: 'rich', name: 'Богач', price: 1300, icon: chest('#4b3515','#f5d477'), drops: ['mood_pack','snoop_cigar','vintage_cigar','swiss_watch','durovs_glasses','durovs_cap','bow_tie'] },
@@ -5811,6 +5827,50 @@ async function redeemPromo() {
     toast(messages[error.message] || error.message, true);
   }
 }
+
+async function redeemPromoCase() {
+  const input = document.getElementById('promoCaseCodeInput');
+  const code = input.value.trim().toUpperCase();
+  const status = document.getElementById('promoCaseStatus');
+  if (!code) return toast('Введите промокод.', true);
+  try {
+    const data = await apiRequest('/api/promos/case/redeem', { method: 'POST', body: JSON.stringify({ code }) });
+    balance = Number(data.balance) || 0;
+    updateBalanceUI();
+    const reward = data.reward || {};
+    status.textContent = reward.type === 'stars' ? `Выигрыш: ${reward.amount} Stars` : `Выигрыш: ${GIFTS[reward.key]?.name || reward.key || 'подарок'}`;
+    input.value = '';
+    if (typeof loadInventory === 'function') await loadInventory().catch(() => {});
+    haptic('success');
+    toast(data.duplicate ? 'Этот промокод уже был использован — показан прошлый результат.' : 'Бесплатный кейс открыт!');
+  } catch (error) {
+    const messages = {
+      promo_not_found: 'Такого промокода нет.',
+      promo_expired: 'Срок действия промокода истёк.',
+      promo_limit_reached: 'Лимит использований исчерпан.',
+      promo_already_used: 'Вы уже использовали этот промокод.',
+      invalid_promo_code: 'Проверьте формат промокода.'
+    };
+    status.textContent = messages[error.message] || 'Не удалось открыть бесплатный кейс.';
+    toast(status.textContent, true);
+  }
+}
+async function createPromoCase() {
+  const code = document.getElementById('promoCaseAdminCode').value.trim().toUpperCase();
+  const usageLimit = document.getElementById('promoCaseAdminLimit').value.trim();
+  const expiryRaw = document.getElementById('promoCaseAdminExpiry').value;
+  const expiresAt = expiryRaw ? new Date(expiryRaw).toISOString() : null;
+  try {
+    const data = await apiRequest('/api/promos/case/create', { method: 'POST', body: JSON.stringify({ code, usageLimit: usageLimit || null, expiresAt }) });
+    document.getElementById('promoCaseAdminResult').textContent = `Создан промокод ${data.promo.code} — бесплатный кейс`;
+    haptic('success'); toast('Промокод на кейс создан!');
+  } catch (error) {
+    const messages = { admin_only: 'Нет прав администратора.', promo_code_exists: 'Такой промокод уже существует.', invalid_promo_code: 'Код: 3–32 символа, латиница, цифры, _ или -.', invalid_usage_limit: 'Проверь лимит использований.', invalid_expiry: 'Укажи будущую дату.' };
+    document.getElementById('promoCaseAdminResult').textContent = messages[error.message] || 'Не удалось создать промокод.';
+    toast(document.getElementById('promoCaseAdminResult').textContent, true);
+  }
+}
+
 async function createPromo() {
   const code = document.getElementById('promoAdminCode').value.trim().toUpperCase();
   const rewardStars = Number(document.getElementById('promoAdminStars').value);

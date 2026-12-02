@@ -2659,12 +2659,22 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
       <button type="button" class="mines-currency-choice" id="minesStarsChoice" onclick="setMinesCurrency('STARS')"><span class="mines-choice-icon">✦</span><span>Ставка</span><b>Stars</b></button>
       <button type="button" class="mines-currency-choice" id="minesTonChoice" onclick="setMinesCurrency('TON')"><span class="mines-choice-icon">◆</span><span>Ставка</span><b>TON</b></button>
     </div>
-    <section class="mines-config-card">
-      <div class="mines-config-row">
-        <div class="mines-config-label"><span>✹</span><b>Сумма ставки</b></div>
-        <div class="mines-stepper mines-bet-stepper"><button type="button" class="mines-step-btn" aria-label="Уменьшить ставку" onclick="adjustMinesBet(-1)">−</button><div class="mines-value-wrap"><input id="minesBetInput" class="mines-input" type="number" value="1" min="1" step="1" inputmode="decimal" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();finishMinesBetEdit()}"><span id="minesCurrencyLabel">Stars</span><button type="button" class="mines-bet-done" onclick="finishMinesBetEdit()">Готово</button></div><button type="button" class="mines-step-btn" aria-label="Увеличить ставку" onclick="adjustMinesBet(1)">+</button></div>
+    <section class="mines-ton-bet-menu" id="minesTonBetMenu" hidden aria-label="Настройка ставки в TON">
+      <div class="mines-ton-bet-head"><b>Сумма ставки</b><button type="button" onclick="finishMinesBetEdit()" aria-label="Закрыть">✕</button></div>
+      <div class="mines-stepper mines-bet-stepper">
+        <button type="button" class="mines-step-btn" aria-label="Уменьшить ставку на 0,01 TON" onclick="adjustMinesBet(-1)">−</button>
+        <div class="mines-value-wrap"><input id="minesBetInput" class="mines-input" type="number" value="0.01" min="0.01" max="100" step="0.01" inputmode="decimal" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();finishMinesBetEdit()}"><span id="minesCurrencyLabel">TON</span></div>
+        <button type="button" class="mines-step-btn" aria-label="Увеличить ставку на 0,01 TON" onclick="adjustMinesBet(1)">+</button>
       </div>
-      <div class="mines-config-divider"></div>
+      <div class="mines-ton-quick-row" aria-label="Быстро изменить ставку">
+        <button type="button" onclick="adjustMinesBetBy(-10)">−10</button>
+        <button type="button" onclick="adjustMinesBetBy(-1)">−1</button>
+        <button type="button" onclick="adjustMinesBetBy(1)">+1</button>
+        <button type="button" onclick="adjustMinesBetBy(10)">+10</button>
+      </div>
+      <button type="button" class="mines-ton-done" onclick="finishMinesBetEdit()">Готово</button>
+    </section>
+    <section class="mines-config-card">
       <div class="mines-config-row">
         <div class="mines-config-label"><span>✹</span><b>Количество мин</b></div>
         <div class="mines-stepper"><button type="button" class="mines-step-btn" aria-label="Уменьшить количество мин" onclick="adjustMinesCount(-1)">−</button><div class="mines-count-value" id="minesCountValue" aria-live="polite">5</div><button type="button" class="mines-step-btn" aria-label="Увеличить количество мин" onclick="adjustMinesCount(1)">+</button></div>
@@ -4851,13 +4861,16 @@ function setMinesCurrency(mode){
   if(minesGame?.status==='active'||minesBusy)return;
   if(mode!=='TON'&&mode!=='STARS')return;
   if(currencyMode!==mode)toggleCurrency();
+  const menu=document.getElementById('minesTonBetMenu');
+  if(menu)menu.hidden=mode!=='TON';
   renderMinesCurrency();
   haptic('light');
 }
 function finishMinesBetEdit(){
   const input=document.getElementById('minesBetInput');
-  if(!input)return;
-  input.blur();
+  const menu=document.getElementById('minesTonBetMenu');
+  if(input)input.blur();
+  if(menu)menu.hidden=true;
   haptic('light');
 }
 function adjustMinesBet(direction) {
@@ -4868,6 +4881,15 @@ function adjustMinesBet(direction) {
   const current=Number(String(input.value||min).replace(',','.'));
   const next=Math.max(min,Math.min(max,(Number.isFinite(current)?current:min)+direction*step));
   input.value=currencyMode==='TON'?next.toFixed(2):String(Math.round(next));
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  haptic('light');
+}
+function adjustMinesBetBy(amount){
+  const input=document.getElementById('minesBetInput');
+  if(!input||input.disabled||currencyMode!=='TON')return;
+  const current=Number(String(input.value||'0.01').replace(',','.'));
+  const next=Math.max(0.01,Math.min(100,(Number.isFinite(current)?current:0.01)+Number(amount)));
+  input.value=next.toFixed(2);
   input.dispatchEvent(new Event('input',{bubbles:true}));
   haptic('light');
 }
@@ -4892,10 +4914,14 @@ function renderMinesCurrency(){
   const starsButton=document.getElementById('minesStarsChoice'),tonButton=document.getElementById('minesTonChoice');
   if(starsButton){starsButton.classList.toggle('active',currencyMode!=='TON');starsButton.disabled=!!(minesGame?.status==='active'||minesBusy);}
   if(tonButton){tonButton.classList.toggle('active',currencyMode==='TON');tonButton.disabled=!!(minesGame?.status==='active'||minesBusy);}
-
   const input=document.getElementById('minesBetInput'),label=document.getElementById('minesCurrencyLabel');
-  if(input){input.step=currencyMode==='TON'?'0.01':'1';input.min=currencyMode==='TON'?'0.01':'1';if(!input.dataset.currencyReady){input.value=currencyMode==='TON'?'0.01':'1';input.dataset.currencyReady='1';}}
+  if(input){
+    input.step=currencyMode==='TON'?'0.01':'1';input.min=currencyMode==='TON'?'0.01':'1';input.max=currencyMode==='TON'?'100':'10000';
+    if(!input.dataset.currencyReady){input.value=currencyMode==='TON'?'0.01':'1';input.dataset.currencyReady='1';}
+  }
   if(label)label.textContent=currencyMode==='TON'?'TON':'Stars';
+  const menu=document.getElementById('minesTonBetMenu');
+  if(menu){menu.hidden=currencyMode!=='TON'||!!(minesGame?.status==='active'||minesBusy);menu.querySelectorAll('button').forEach(button=>button.disabled=!!(minesGame?.status==='active'||minesBusy));}
 }
 function minesCurrencySvg(){
   if(currencyMode==='TON')return '<span class="mines-ton-glow" aria-label="TON">'+IC.ton+'</span>';
@@ -6900,6 +6926,25 @@ body:has(#page-crash.active) #page-crash.active {
 .crash-personal-history-bottom{margin-top:8px;font-size:11px;color:#b8c5dc;flex-wrap:wrap}
 .crash-personal-history-bottom b{font-size:12px;color:#79e0ad}
 .crash-personal-history-item.is-lose .crash-personal-history-bottom b{color:#ff8999}
+</style>
+
+<style id="mines-ton-bet-popup">
+#page-mines .mines-ton-bet-menu{order:2;position:relative;margin:0 0 2px;padding:14px;border:1px solid rgba(74,158,255,.3);border-radius:20px;background:linear-gradient(145deg,rgba(12,25,48,.98),rgba(7,12,24,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 26px rgba(0,0,0,.24);animation:minesBetMenuIn .2s ease-out}
+#page-mines .mines-ton-bet-menu[hidden]{display:none!important}
+#page-mines .mines-ton-bet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;color:#dce8ff;font-size:13px}
+#page-mines .mines-ton-bet-head button{width:28px;height:28px;border:1px solid rgba(190,210,245,.16);border-radius:9px;background:rgba(255,255,255,.07);color:#dce8ff;font-size:15px}
+#page-mines .mines-ton-bet-menu .mines-stepper{width:100%;height:50px;grid-template-columns:44px minmax(0,1fr) 44px;border-color:rgba(99,167,255,.28)}
+#page-mines .mines-ton-bet-menu .mines-step-btn{width:40px;height:40px;font-size:23px}
+#page-mines .mines-ton-bet-menu .mines-value-wrap{display:flex;align-items:center;justify-content:center;gap:7px}
+#page-mines .mines-ton-bet-menu .mines-input{width:110px;max-width:55%;height:100%;padding:0;border:0;background:transparent;color:#fff;text-align:right;font-size:22px;font-weight:900;outline:none}
+#page-mines .mines-ton-bet-menu .mines-value-wrap span{position:static;transform:none;color:#9ecaff;font-size:13px;font-weight:900}
+#page-mines .mines-ton-quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+#page-mines .mines-ton-quick-row button{height:36px;border:1px solid rgba(145,180,230,.16);border-radius:11px;background:rgba(255,255,255,.055);color:#dce8ff;font:800 13px 'Manrope',sans-serif}
+#page-mines .mines-ton-quick-row button:active{background:rgba(35,139,245,.25);transform:scale(.97)}
+#page-mines .mines-ton-done{width:100%;height:40px;margin-top:10px;border:1px solid rgba(75,165,255,.42);border-radius:12px;background:linear-gradient(145deg,#168ee9,#0875d8);color:#fff;font:900 13px 'Manrope',sans-serif;box-shadow:0 5px 16px rgba(0,125,255,.2)}
+#page-mines .mines-config-card{order:3}
+@keyframes minesBetMenuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#page-mines .mines-ton-bet-menu{animation:none}}
 </style>
 
 </body>

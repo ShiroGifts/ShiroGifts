@@ -7322,3 +7322,22 @@ body:has(#page-crash.active) #page-crash.active{
 #page-crash .crash-milestones{gap:9px!important}
 @media(max-width:360px){#page-crash .crash-milestones{gap:7px!important}}
 </style>
+
+<style id="crash-milestones-even-spacing">
+/* Keep milestone chips evenly spaced and centered during every queue transition. */
+#page-crash .crash-milestones{
+  align-items:center!important;
+  justify-content:flex-start!important;
+  row-gap:7px!important;
+  column-gap:0!important;
+}
+#page-crash .crash-milestones span{
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin:0!important;
+  transform-origin:center center!important;
+}
+@media(max-width:360px){
+  #page-crash .crash-milestones{row-gap:6px!important}
+}
+</style>

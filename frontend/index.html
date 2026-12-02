@@ -4879,6 +4879,7 @@ function selectMinesCount(count) {
   document.querySelectorAll('#minesCountPicker [data-mines-count]').forEach(button => {
     button.classList.toggle('active', Number(button.dataset.minesCount) === value);
   });
+  document.querySelectorAll('#page-mines .mines-count-presets [data-count]').forEach(button=>button.classList.toggle('active',Number(button.dataset.count)===value));
   haptic('light');
 }
 function renderMinesCurrency(){

@@ -2626,8 +2626,8 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
       <div class="crash-mult" id="crashMult">1.00x</div>
       <div class="crash-countdown" id="crashCountdown" style="display:none" aria-live="off"></div>
       <div id="crashGiftFlight" class="crash-gift-flight" style="display:none"></div>
+      <div class="crash-history" id="crashHistory" aria-label="История множителей"></div>
     </div>
-    <div class="crash-history" id="crashHistory" aria-label="История множителей"></div>
     <div class="crash-wager-buttons" id="crashWagerButtons">
       <button class="crash-wager-icon" id="crashCurrencyBetButton" type="button" onclick="openCrashStakePicker()" aria-label="Ставка в валюте" title="Ставка в валюте">
         <svg id="crashCurrencyBetIcon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5.7 12.1L43 18l-9.5 9.2L35.8 41 24 34.6 12.2 41l2.3-13.8L5 18l13.3-1.9L24 4z" fill="currentColor"/></svg><span>Ставка</span>
@@ -5034,14 +5034,27 @@ function drawCrash() {
   const hull=ctx.createLinearGradient(0,-7*k,0,7*k);hull.addColorStop(0,'#e6f1ff');hull.addColorStop(.38,'#91abc9');hull.addColorStop(1,'#354e70');ctx.fillStyle=hull;ctx.beginPath();ctx.moveTo(-20*k,1*k);ctx.quadraticCurveTo(-16*k,-1*k,-10*k,-3*k);ctx.quadraticCurveTo(0,-7*k,10*k,-3*k);ctx.quadraticCurveTo(17*k,-1*k,20*k,1*k);ctx.quadraticCurveTo(12*k,7*k,0,7*k);ctx.quadraticCurveTo(-12*k,7*k,-20*k,1*k);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(223,240,255,.75)';ctx.lineWidth=.8*k;ctx.stroke();
   const dome=ctx.createLinearGradient(0,-10*k,0,1*k);dome.addColorStop(0,'#dff8ff');dome.addColorStop(.45,'#76bde5');dome.addColorStop(1,'#315d91');ctx.fillStyle=dome;ctx.beginPath();ctx.ellipse(0,-2*k,9*k,6*k,0,Math.PI,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(216,244,255,.8)';ctx.stroke();
   ctx.shadowColor='#8ce5ff';ctx.shadowBlur=8*k;ctx.fillStyle='#9ceaff';for(let j=-1;j<=1;j++){ctx.beginPath();ctx.arc(j*12*k,2*k,1.05*k,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;ctx.restore();
-  // Множители слева растут вместе с высотой полёта.
+  // Left-side milestones: compact liquid-glass chips; passed values disappear.
   const levels=[1,1.25,1.5,2,3,5,10,20,50,100];
   const current=Math.max(1,crashMult);
-  const maxLog=Math.max(Math.log(10),Math.log(current)*1.18);
-  ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.font=`700 ${Math.max(10,11*k)}px Montserrat, sans-serif`;
-  levels.filter(m=>m>=current-0.0001).forEach(m=>{const relative=m/current;const y=H-62*k-(Math.log(relative)/Math.max(Math.log(10),Math.log(Math.max(1.01,Math.max(...levels)/current)))*(H-42*k));if(y<8||y>H-8)return;
-    ctx.fillStyle=relative<=1.0001?'rgba(147,204,255,.95)':'rgba(151,171,198,.48)';
-    ctx.fillText((relative<10?relative.toFixed(2):relative.toFixed(0))+'x',8*k,y);
+  const visible=levels.filter(m=>m>=current-0.0001);
+  const first=visible[0]||current;
+  const last=Math.max(...levels);
+  const span=Math.max(Math.log(10),Math.log(Math.max(1.01,last/current)));
+  const chipH=Math.max(20,25*k), chipW=Math.max(43,52*k), chipX=10*k;
+  const chipTop=18*k, chipBottom=H-58*k;
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  visible.forEach(m=>{
+    const rel=m/current;
+    const y=chipTop+(Math.log(m/first)/Math.max(.001,Math.log(last/first)))*(chipBottom-chipTop);
+    if(y<chipTop-chipH/2||y>chipBottom+chipH/2)return;
+    const x=chipX, w=chipW, h=chipH, top=y-h/2, rad=h/2;
+    ctx.beginPath();ctx.moveTo(x+rad,top);ctx.arcTo(x+w,top,x+w,top+h,rad);ctx.arcTo(x+w,top+h,x,top+h,rad);ctx.arcTo(x,top+h,x,top,rad);ctx.arcTo(x,top,x+w,top,rad);ctx.closePath();
+    ctx.fillStyle=m<=current+0.0001?'rgba(92,151,226,.34)':'rgba(19,31,53,.62)';ctx.fill();
+    ctx.strokeStyle=m<=current+0.0001?'rgba(180,218,255,.78)':'rgba(168,196,239,.28)';ctx.lineWidth=1*k;ctx.stroke();
+    ctx.fillStyle=m<=current+0.0001?'#eaf5ff':'rgba(193,211,239,.76)';
+    ctx.font=`800 ${Math.max(9,10*k)}px Montserrat, sans-serif`;
+    ctx.fillText((m<10?m.toFixed(2):m.toFixed(0))+'x',x+w/2,y);
   });
   ctx.restore();
   // след: плавная кривая, ракета всегда в центре
@@ -7012,4 +7025,17 @@ body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 .upgrade-x2-card{z-index:3}
 @keyframes x2ConfettiFall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}8%{opacity:1}90%{opacity:.95}100%{transform:translate3d(var(--drift),110vh,0) rotate(760deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.x2-confetti-piece{animation-duration:4s}}
+</style>
+
+<style id="crash-edge-to-edge-glass-history">
+/* Full-bleed flight canvas; keep history inside the animation frame. */
+#page-crash.active{padding-left:0!important;padding-right:0!important}
+#page-crash .crash-box{width:100vw!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important}
+#page-crash .crash-canvas-wrap{width:100vw!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;position:relative!important}
+#page-crash .crash-history{position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:5!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:8px 12px calc(8px + env(safe-area-inset-bottom))!important;min-height:42px!important;display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;background:linear-gradient(180deg,transparent,rgba(4,10,24,.76) 25%,rgba(4,10,24,.94))!important;border:0!important;border-radius:0!important}
+#page-crash .crash-history:empty{display:flex!important}
+#page-crash .crash-history .h-chip{flex:0 0 auto!important;min-width:52px!important}
+#page-crash .crash-controls#crashCashoutRow{display:flex!important;align-items:stretch!important;gap:12px!important;margin:8px 12px 8px!important;padding:0!important;width:calc(100% - 24px)!important;box-sizing:border-box!important}
+#page-crash #crashBtn{flex:1 1 auto!important;min-width:0!important;width:auto!important;min-height:46px!important}
+#page-crash #crashPersonalHistoryButton{flex:0 0 46px!important;width:46px!important;height:46px!important;margin:0!important}
 </style>

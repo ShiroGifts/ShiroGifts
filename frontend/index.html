@@ -4854,6 +4854,7 @@ function selectMinesCount(count) {
   const value = Math.max(3, Math.min(10, Number(count) || 5));
   const select = document.getElementById('minesCountSelect');
   if (select) select.value = String(value);
+  const countDisplay=document.getElementById('minesCountValue');if(countDisplay)countDisplay.textContent=String(value);
   document.querySelectorAll('#minesCountPicker [data-mines-count]').forEach(button => {
     button.classList.toggle('active', Number(button.dataset.minesCount) === value);
   });
@@ -4896,6 +4897,8 @@ function renderMinesUI(){
   if(action){action.disabled=minesBusy||(active&&safeCount<1);action.textContent=active?('Забрать '+money(Math.floor(Number(game?.betStars||0)*Number(game?.multiplier||1)))):'Начать игру';action.classList.toggle('mines-action-cashout',active);}
   if(betInput)betInput.disabled=active||minesBusy;
   if(countInput)countInput.disabled=active||minesBusy;
+  const countDisplay=document.getElementById('minesCountValue');if(countDisplay)countDisplay.textContent=String(Number(countInput?.value)||5);
+  document.querySelectorAll('#page-mines .mines-step-btn').forEach(button=>button.disabled=active||minesBusy);
   document.querySelectorAll('#minesCountPicker [data-mines-count]').forEach(button=>{
     button.disabled=active||minesBusy;
     button.classList.toggle('active',Number(button.dataset.minesCount)===(Number(countInput?.value)||5));

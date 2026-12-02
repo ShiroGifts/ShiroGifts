@@ -2452,13 +2452,6 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
   </div>
   <div class="section-title">Выбери свой кейс</div>
   <div class="cases-grid" id="casesGrid"></div>
-  <div class="promo-panel" id="promoCaseEntry" style="display:none;margin-top:16px">
-    <div class="promo-heading">Бесплатный кейс</div>
-    <div class="promo-description">Введи одноразовый промокод, чтобы открыть этот кейс.</div>
-    <input class="promo-input" id="promoCaseCodeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="ПРОМОКОД НА КЕЙС">
-    <button class="btn-big" type="button" onclick="redeemPromoCase()">Открыть бесплатный кейс</button>
-    <div class="promo-status" id="promoCaseStatus" aria-live="polite"></div>
-  </div>
 </div>
 
 <div class="page" id="page-inventory">
@@ -2663,7 +2656,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <div class="mines-heading"><div class="mines-heading-icon">✦</div><div><div class="mines-heading-title">Найди безопасные клетки</div><div class="mines-heading-copy">Открывай поле 5×5 и забирай выигрыш, пока не попалась мина</div></div></div>
     <div class="mines-controls">
       <div class="mines-field"><label for="minesBetInput">Ставка</label><div class="mines-bet-wrap"><input id="minesBetInput" class="mines-input" type="number" value="50" min="1" step="1" inputmode="decimal"><span id="minesCurrencyLabel">Stars</span></div></div>
-      <div class="mines-field"><label for="minesCountSelect">Количество мин</label><select id="minesCountSelect" class="mines-input"><option value="3">3 мины</option><option value="4">4 мины</option><option value="5" selected>5 мин</option><option value="6">6 мин</option><option value="7">7 мин</option><option value="8">8 мин</option><option value="9">9 мин</option><option value="10">10 мин</option></select></div>
+      <div class="mines-field"><label>Количество мин</label><div class="mines-count-picker" id="minesCountPicker" role="group" aria-label="Количество мин"><button type="button" class="" data-mines-count="3" onclick="selectMinesCount(3)">3</button><button type="button" class="" data-mines-count="4" onclick="selectMinesCount(4)">4</button><button type="button" class="active" data-mines-count="5" onclick="selectMinesCount(5)">5</button><button type="button" class="" data-mines-count="6" onclick="selectMinesCount(6)">6</button><button type="button" class="" data-mines-count="7" onclick="selectMinesCount(7)">7</button><button type="button" class="" data-mines-count="8" onclick="selectMinesCount(8)">8</button><button type="button" class="" data-mines-count="9" onclick="selectMinesCount(9)">9</button><button type="button" class="" data-mines-count="10" onclick="selectMinesCount(10)">10</button></div><select id="minesCountSelect" class="mines-input" aria-hidden="true" tabindex="-1" style="display:none"><option value="3">3 мины</option><option value="4">4 мины</option><option value="5" selected>5 мин</option><option value="6">6 мин</option><option value="7">7 мин</option><option value="8">8 мин</option><option value="9">9 мин</option><option value="10">10 мин</option></select></div>
     </div>
     <button class="btn-big mines-start" id="minesActionBtn" type="button" onclick="minesGame?.status==='active'?cashoutMines():startMinesGame()">Начать игру</button>
     <div class="mines-stats"><div><small>Мин</small><b id="minesMineCount">—</b></div><div><small>Открыто</small><b id="minesSafeCount">0</b></div><div><small>Множитель</small><b id="minesMultiplier">x1.00</b></div><div><small>К выводу</small><b id="minesPayout">0 Stars</b></div></div>
@@ -2676,7 +2669,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 <div class="nav">
   <div class="nav-item active" data-page="cases" onclick="switchPage('cases')"><span class="icon" data-ic="chestN"></span>Кейсы</div>
   <div class="nav-item" data-page="crash" onclick="switchPage('crash')"><span class="icon" data-ic="rocket"></span>CRASH</div>
-  <div class="nav-item" data-page="mines" onclick="switchPage('mines')"><span class="icon mines-nav-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 5c4-4 9-3 12 0-4 1-6 4-6 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M33 5l5 1-2 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 13c-10 0-18 8-18 18a18 18 0 0 0 36 0c0-10-8-18-18-18Z" fill="currentColor"/><path d="M15 25c3-5 8-7 14-6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="31" r="2" fill="rgba(8,15,37,.55)"/></svg></span>Мины</div>
+  <div class="nav-item" data-page="mines" onclick="switchPage('mines')"><span class="icon mines-nav-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 11c2-5 7-7 12-5l-5 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 14c-9 1-16 8-16 17a18 18 0 1 0 36 0c0-9-7-16-16-17l-2-1-2 1Z" fill="currentColor"/><path d="M17 25l-3-3m17 3 3-3M24 21v-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M20 33h8" stroke="var(--bg)" stroke-width="2.8" stroke-linecap="round"/></svg></span>Мины</div>
   <div class="nav-item" data-page="promo" onclick="switchPage('promo')"><span class="icon" data-ic="promo"></span>Промокод</div>
   <div class="nav-item" data-page="upgrade" onclick="switchPage('upgrade')"><span class="icon" data-ic="up"></span>Апгрейд</div>
 </div>
@@ -2733,6 +2726,10 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <div class="case-preview-art" id="previewArt">🎁</div>
     <div class="case-preview-title" id="previewTitle">Кейс</div>
     <div class="case-preview-price" id="previewPrice">★ 50</div>
+    <div class="promo-case-entry" id="promoCaseEntry" style="display:none">
+      <input class="promo-input promo-case-code-input" id="promoCaseCodeInput" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ВВЕДИТЕ ПРОМОКОД" aria-label="Промокод бесплатного кейса">
+      <div class="promo-status" id="promoCaseStatus" aria-live="polite"></div>
+    </div>
     <div class="case-quantity" id="caseQuantity" aria-label="Количество кейсов"><button type="button" class="active" data-count="1" onclick="selectCaseCount(1)">1</button><button type="button" data-count="2" onclick="selectCaseCount(2)">2</button><button type="button" data-count="3" onclick="selectCaseCount(3)">3</button><button type="button" data-count="4" onclick="selectCaseCount(4)">4</button><button type="button" data-count="5" onclick="selectCaseCount(5)">5</button><button type="button" id="caseFastOpenToggle" class="case-lightning-toggle" onclick="setCaseFastOpen(!caseFastOpen)" aria-label="Быстрое открытие выключено" aria-pressed="false" title="Быстрое открытие выключено"><span class="case-lightning-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.8 5.2 13h5.3l-.9 8.2L18.8 10h-5.3z" fill="#9aa0a8" stroke="#737982" stroke-width="1.1" stroke-linejoin="round"/></svg></span></button></div>
     <button class="btn-big case-preview-open" id="previewOpenBtn" onclick="confirmOpenCase()">Открыть за ★ 50</button>
     <div class="case-preview-drops-title">Что может выпасть</div>
@@ -3816,7 +3813,7 @@ function renderCases() {
       </div>`;
   }
   html += `
-      <div class="case-card tier-free" onclick="showPromoCaseEntry()" style="border-color:var(--gold)">
+      <div class="case-card tier-free" onclick="openPromoCase()" style="border-color:var(--gold)">
         <div class="badge">ПО ПРОМОКОДУ</div>
         <div class="gift-img">${imageAsset(CHEST_ART, 'Бесплатный кейс')}</div>
         <div class="name">Бесплатный кейс</div>
@@ -3914,8 +3911,13 @@ function openCase(caseId, preserveCount = false) {
   const fastToggle = document.getElementById('caseFastOpenToggle');
   if (fastToggle) fastToggle.checked = caseFastOpen;
   const btn = document.getElementById('previewOpenBtn');
+  btn.style.display = '';
+  btn.onclick = confirmOpenCase;
   btn.textContent = selectedCaseCount > 1 ? 'Открыть ' + selectedCaseCount + ' · ' + money(previewTotal) : 'Открыть за ' + money(previewTotal);
   btn.disabled = false;
+  document.getElementById('caseQuantity').style.display = '';
+  document.getElementById('previewDrops').parentElement.style.display = '';
+  document.getElementById('promoCaseEntry').style.display = 'none';
   const drops = c.drops.slice().sort((a,b) => {
     const rank = key => { const r=dropRarityInfo(dropMeta(key)).label; return ({'Джекпот NFT':7,'Мифический':6,'Легендарный':5,'NFT':4,'Эпический':3,'Редкий':2,'Обычный':1,'Пусто':0})[r] ?? 0; };
     const rankDiff = rank(b)-rank(a);
@@ -3950,6 +3952,11 @@ function selectCaseCount(count) {
 function closeCasePreview() {
   document.getElementById('casePreview').classList.remove('show');
   document.getElementById('page-cases').classList.remove('case-preview-active');
+  document.getElementById('caseQuantity').style.display = '';
+  document.getElementById('previewDrops').parentElement.style.display = '';
+  document.getElementById('promoCaseEntry').style.display = 'none';
+  const openBtn = document.getElementById('previewOpenBtn');
+  openBtn.onclick = confirmOpenCase;
   selectedCaseId = null;
   pendingCaseRequestIds = null;
 }
@@ -4823,6 +4830,15 @@ async function doUpgrade() {
 
 /* ===== MINES ===== */
 let minesGame=null,minesBusy=false;
+function selectMinesCount(count) {
+  const value = Math.max(3, Math.min(10, Number(count) || 5));
+  const select = document.getElementById('minesCountSelect');
+  if (select) select.value = String(value);
+  document.querySelectorAll('#minesCountPicker [data-mines-count]').forEach(button => {
+    button.classList.toggle('active', Number(button.dataset.minesCount) === value);
+  });
+  haptic('light');
+}
 function renderMinesCurrency(){
   const input=document.getElementById('minesBetInput'),label=document.getElementById('minesCurrencyLabel');
   if(input){input.step=currencyMode==='TON'?'0.01':'1';input.min=currencyMode==='TON'?'0.01':'1';if(!input.dataset.currencyReady){input.value=currencyMode==='TON'?'0.50':'50';input.dataset.currencyReady='1';}}
@@ -4860,6 +4876,10 @@ function renderMinesUI(){
   if(action){action.disabled=minesBusy||(active&&safeCount<1);action.textContent=active?('Забрать '+money(Math.floor(Number(game?.betStars||0)*Number(game?.multiplier||1)))):'Начать игру';action.classList.toggle('mines-action-cashout',active);}
   if(betInput)betInput.disabled=active||minesBusy;
   if(countInput)countInput.disabled=active||minesBusy;
+  document.querySelectorAll('#minesCountPicker [data-mines-count]').forEach(button=>{
+    button.disabled=active||minesBusy;
+    button.classList.toggle('active',Number(button.dataset.minesCount)===(Number(countInput?.value)||5));
+  });
   const status=document.getElementById('minesStatus'),fair=document.getElementById('minesFairness');
   if(status){
     if(!game)status.textContent='Выбери ставку и количество мин, чтобы начать.';
@@ -5835,28 +5855,60 @@ async function redeemPromo() {
   }
 }
 
-function showPromoCaseEntry() {
-  const panel = document.getElementById('promoCaseEntry');
-  if (!panel) return;
-  panel.style.display = 'block';
-  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  document.getElementById('promoCaseCodeInput')?.focus({ preventScroll: true });
+function openPromoCase() {
+  selectedCaseId = 'promo_free';
+  selectedCaseCount = 1;
+  pendingCaseRequestIds = null;
+  document.getElementById('previewTitle').textContent = 'Бесплатный кейс';
+  const art = document.getElementById('previewArt');
+  art.className = 'case-preview-art tier-free';
+  art.innerHTML = imageAsset(CHEST_ART, 'Бесплатный кейс');
+  document.getElementById('previewPrice').textContent = 'БЕСПЛАТНО · ПО ПРОМОКОДУ';
+  document.getElementById('caseQuantity').style.display = 'none';
+  document.getElementById('previewDrops').parentElement.style.display = 'none';
+  const inputWrap = document.getElementById('promoCaseEntry');
+  inputWrap.style.display = 'none';
+  document.getElementById('promoCaseCodeInput').value = '';
+  document.getElementById('promoCaseStatus').textContent = '';
+  const btn = document.getElementById('previewOpenBtn');
+  btn.style.display = '';
+  btn.disabled = false;
+  btn.textContent = 'Ввести промокод';
+  btn.onclick = revealPromoCaseInput;
+  document.getElementById('page-cases').classList.add('case-preview-active');
+  document.getElementById('casePreview').classList.add('show');
+  haptic('light'); playUiSound('preview');
+}
+function revealPromoCaseInput() {
+  const wrap = document.getElementById('promoCaseEntry');
+  const btn = document.getElementById('previewOpenBtn');
+  wrap.style.display = 'block';
+  btn.textContent = 'Открыть бесплатный кейс';
+  btn.onclick = redeemPromoCase;
+  document.getElementById('promoCaseCodeInput')?.focus({preventScroll:true});
 }
 async function redeemPromoCase() {
   const input = document.getElementById('promoCaseCodeInput');
   const code = input.value.trim().toUpperCase();
   const status = document.getElementById('promoCaseStatus');
-  if (!code) return toast('Введите промокод.', true);
+  const btn = document.getElementById('previewOpenBtn');
+  if (!code) { input.focus(); return toast('Введите промокод.', true); }
+  btn.disabled = true;
+  btn.textContent = 'Проверяем промокод…';
   try {
     const data = await apiRequest('/api/promos/case/redeem', { method: 'POST', body: JSON.stringify({ code }) });
     balance = Number(data.balance) || 0;
     updateBalanceUI();
     const reward = data.reward || {};
-    status.textContent = reward.type === 'stars' ? `Выигрыш: ${reward.amount} Stars` : `Выигрыш: ${GIFTS[reward.key]?.name || reward.key || 'подарок'}`;
+    const winnerKey = reward.type === 'stars' ? 'stars_' + Number(reward.amount) : reward.key;
+    if (!winnerKey || (reward.type === 'gift' && !GIFTS[winnerKey])) throw new Error('invalid_promo_reward');
+    const promoCase = {id:'promo_free',name:'Бесплатный кейс',price:0,drops:Object.keys(GIFTS).filter(key=>key!=='random_nft').concat(Array.from({length:10},(_,i)=>'stars_'+(i+1)))};
+    closeCasePreview();
+    showCaseOverlay(promoCase,[winnerKey],false,false,false,reward.inventoryId?[String(reward.inventoryId)]:[]);
     input.value = '';
     if (typeof loadInventory === 'function') await loadInventory().catch(() => {});
     haptic('success');
-    toast(data.duplicate ? 'Этот промокод уже был использован — показан прошлый результат.' : 'Бесплатный кейс открыт!');
+    if (data.duplicate) toast('Этот промокод уже использован — показан прошлый результат.');
   } catch (error) {
     const messages = {
       promo_not_found: 'Такого промокода нет.',
@@ -5867,6 +5919,8 @@ async function redeemPromoCase() {
     };
     status.textContent = messages[error.message] || 'Не удалось открыть бесплатный кейс.';
     toast(status.textContent, true);
+    btn.disabled = false;
+    btn.textContent = 'Открыть бесплатный кейс';
   }
 }
 async function createPromoCase() {
@@ -6900,3 +6954,43 @@ body.upgrade-picker-open {
 .hero-scene-spark { display:none!important; }
 </style>
 </html>
+
+
+<style id="shiro-custom-promo-mines-nav">
+/* Custom promo-code entry and native-looking mine count controls. */
+.promo-case-entry{margin:8px 0 12px}
+.promo-case-code-input{
+  display:block;width:100%;height:54px;margin:0;padding:0 16px;
+  border:1px solid rgba(198,211,255,.28);border-radius:16px;
+  outline:none;background:linear-gradient(145deg,rgba(8,17,35,.88),rgba(22,31,53,.9));
+  color:#f7f8ff;font:900 15px 'Manrope',sans-serif;letter-spacing:1.6px;
+  text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 20px rgba(0,0,0,.18);
+  -webkit-appearance:none;appearance:none;
+}
+.promo-case-code-input::placeholder{color:#8795af;letter-spacing:1.2px}
+.promo-case-code-input:focus{border-color:#a99aff;box-shadow:0 0 0 3px rgba(169,154,255,.13),inset 0 1px 0 rgba(255,255,255,.08)}
+.mines-count-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mines-count-picker button{
+  min-width:0;height:40px;border:1px solid rgba(196,211,242,.2);border-radius:11px;
+  background:linear-gradient(145deg,rgba(30,44,68,.95),rgba(17,27,45,.95));
+  color:#b9c6dc;font:900 13px 'Manrope',sans-serif;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .12s,border-color .12s,background .12s;
+}
+.mines-count-picker button.active{
+  color:#fff;border-color:#a99aff;
+  background:linear-gradient(145deg,rgba(133,117,255,.55),rgba(84,74,174,.42));
+  box-shadow:0 0 0 2px rgba(169,154,255,.12),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.mines-count-picker button:disabled{opacity:.42;cursor:default}
+.mines-nav-icon svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav{
+  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  width:calc(100% - 20px)!important;max-width:700px!important;
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  border:1px solid rgba(160,180,220,.2)!important;border-radius:20px!important;
+  padding:8px 7px!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+#page-cases.case-preview-active~.nav{display:none!important}
+</style>

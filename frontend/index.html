@@ -5035,29 +5035,7 @@ function drawCrash() {
   const hull=ctx.createLinearGradient(0,-7*k,0,7*k);hull.addColorStop(0,'#e6f1ff');hull.addColorStop(.38,'#91abc9');hull.addColorStop(1,'#354e70');ctx.fillStyle=hull;ctx.beginPath();ctx.moveTo(-20*k,1*k);ctx.quadraticCurveTo(-16*k,-1*k,-10*k,-3*k);ctx.quadraticCurveTo(0,-7*k,10*k,-3*k);ctx.quadraticCurveTo(17*k,-1*k,20*k,1*k);ctx.quadraticCurveTo(12*k,7*k,0,7*k);ctx.quadraticCurveTo(-12*k,7*k,-20*k,1*k);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(223,240,255,.75)';ctx.lineWidth=.8*k;ctx.stroke();
   const dome=ctx.createLinearGradient(0,-10*k,0,1*k);dome.addColorStop(0,'#dff8ff');dome.addColorStop(.45,'#76bde5');dome.addColorStop(1,'#315d91');ctx.fillStyle=dome;ctx.beginPath();ctx.ellipse(0,-2*k,9*k,6*k,0,Math.PI,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(216,244,255,.8)';ctx.stroke();
   ctx.shadowColor='#8ce5ff';ctx.shadowBlur=8*k;ctx.fillStyle='#9ceaff';for(let j=-1;j<=1;j++){ctx.beginPath();ctx.arc(j*12*k,2*k,1.05*k,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;ctx.restore();
-  // Left-side milestones: compact liquid-glass chips; passed values disappear.
-  const levels=[1,1.25,1.5,2,3,5,10,20,50,100];
-  const current=Math.max(1,crashMult);
-  const visible=levels.filter(m=>m>=current-0.0001);
-  const first=visible[0]||current;
-  const last=Math.max(...levels);
-  const span=Math.max(Math.log(10),Math.log(Math.max(1.01,last/current)));
-  const chipH=Math.max(20,25*k), chipW=Math.max(43,52*k), chipX=10*k;
-  const chipTop=18*k, chipBottom=H-58*k;
-  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
-  visible.forEach(m=>{
-    const rel=m/current;
-    const y=chipTop+(Math.log(m/first)/Math.max(.001,Math.log(last/first)))*(chipBottom-chipTop);
-    if(y<chipTop-chipH/2||y>chipBottom+chipH/2)return;
-    const x=chipX, w=chipW, h=chipH, top=y-h/2, rad=h/2;
-    ctx.beginPath();ctx.moveTo(x+rad,top);ctx.arcTo(x+w,top,x+w,top+h,rad);ctx.arcTo(x+w,top+h,x,top+h,rad);ctx.arcTo(x,top+h,x,top,rad);ctx.arcTo(x,top,x+w,top,rad);ctx.closePath();
-    ctx.fillStyle=m<=current+0.0001?'rgba(92,151,226,.34)':'rgba(19,31,53,.62)';ctx.fill();
-    ctx.strokeStyle=m<=current+0.0001?'rgba(180,218,255,.78)':'rgba(168,196,239,.28)';ctx.lineWidth=1*k;ctx.stroke();
-    ctx.fillStyle=m<=current+0.0001?'#eaf5ff':'rgba(193,211,239,.76)';
-    ctx.font=`800 ${Math.max(9,10*k)}px Montserrat, sans-serif`;
-    ctx.fillText((m<10?m.toFixed(2):m.toFixed(0))+'x',x+w/2,y);
-  });
-  ctx.restore();
+  // Milestones are rendered as a single vertical DOM rail on the right.
   // след: плавная кривая, ракета всегда в центре
   const pts = []; const s0 = Math.max(0, t - 9), N = 70;
   for (let i = 0; i <= N; i++) { const p = P(s0 + (t - s0) * i / N); pts.push({ x: cx + p.x - cur.x, y: cy + p.y - cur.y }); }
@@ -7136,5 +7114,56 @@ body:has(#page-crash.active) #page-crash.active{
 @media(max-width:360px){
   #page-crash .crash-milestones{gap:4px!important;left:9px!important;right:9px!important}
   #page-crash .crash-milestones span{height:27px!important}
+}
+</style>
+
+
+<style id="crash-milestones-single-right-rail">
+/* One vertical milestone rail on the right; the duplicate canvas-drawn left rail is removed. */
+#page-crash .crash-canvas-wrap{position:relative!important}
+#page-crash .crash-milestones{
+  position:absolute!important;left:auto!important;right:12px!important;
+  top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+  z-index:6!important;display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:center!important;gap:8px!important;
+  width:58px!important;max-width:18vw!important;box-sizing:border-box!important;
+  pointer-events:none!important;perspective:500px!important;
+}
+#page-crash .crash-milestones span{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;height:32px!important;flex:0 0 32px!important;
+  padding:0 3px!important;border:1px solid rgba(174,198,239,.24)!important;
+  border-radius:11px!important;
+  background:linear-gradient(145deg,rgba(23,37,62,.82),rgba(7,15,31,.88))!important;
+  color:rgba(218,230,250,.72)!important;
+  font:800 11px/1 Manrope,sans-serif!important;white-space:nowrap!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.16)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(145%)!important;backdrop-filter:blur(14px) saturate(145%)!important;
+  opacity:1;transform:translateX(0) scale(1);
+  transition:opacity .38s ease,transform .48s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s,color .3s,box-shadow .3s!important;
+}
+#page-crash .crash-milestones span.is-current{
+  color:#f4fff9!important;border-color:rgba(111,238,180,.85)!important;
+  background:linear-gradient(145deg,rgba(42,151,111,.9),rgba(10,59,53,.94))!important;
+  box-shadow:0 0 0 1px rgba(111,238,180,.16),0 0 22px rgba(73,222,165,.34),inset 0 1px 0 rgba(255,255,255,.25)!important;
+  transform:translateX(-4px) scale(1.08)!important;
+  animation:crashMilestonePulse 1.7s ease-in-out infinite;
+}
+#page-crash .crash-milestones span.is-passed{
+  opacity:0!important;transform:translateX(18px) scale(.72)!important;
+  height:0!important;flex-basis:0!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;
+  border-width:0!important;overflow:hidden!important;pointer-events:none!important;
+}
+#page-crash .crash-milestones span.is-upcoming{opacity:.72}
+@keyframes crashMilestonePulse{
+  0%,100%{box-shadow:0 0 0 1px rgba(111,238,180,.12),0 0 13px rgba(73,222,165,.22),inset 0 1px 0 rgba(255,255,255,.2)}
+  50%{box-shadow:0 0 0 2px rgba(111,238,180,.2),0 0 24px rgba(73,222,165,.42),inset 0 1px 0 rgba(255,255,255,.3)}
+}
+@media(max-width:360px){
+  #page-crash .crash-milestones{right:8px!important;width:51px!important;gap:6px!important}
+  #page-crash .crash-milestones span{height:29px!important;flex-basis:29px!important;font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #page-crash .crash-milestones span{transition:none!important;animation:none!important}
 }
 </style>

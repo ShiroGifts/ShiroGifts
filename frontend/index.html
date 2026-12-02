@@ -2452,6 +2452,13 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
   </div>
   <div class="section-title">Выбери свой кейс</div>
   <div class="cases-grid" id="casesGrid"></div>
+  <div class="promo-panel" id="promoCaseEntry" style="display:none;margin-top:16px">
+    <div class="promo-heading">Бесплатный кейс</div>
+    <div class="promo-description">Введи одноразовый промокод, чтобы открыть этот кейс.</div>
+    <input class="promo-input" id="promoCaseCodeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="ПРОМОКОД НА КЕЙС">
+    <button class="btn-big" type="button" onclick="redeemPromoCase()">Открыть бесплатный кейс</button>
+    <div class="promo-status" id="promoCaseStatus" aria-live="polite"></div>
+  </div>
 </div>
 
 <div class="page" id="page-inventory">
@@ -2558,13 +2565,6 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <input class="promo-input" id="promoCodeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="ВВЕДИТЕ ПРОМОКОД">
     <button class="btn-big" onclick="redeemPromo()">Активировать</button>
     <div class="promo-status" id="promoStatus" aria-live="polite"></div>
-  </div>
-  <div class="promo-panel">
-    <div class="promo-heading">Бесплатный кейс</div>
-    <div class="promo-description">Введи промокод, чтобы сразу открыть бесплатный кейс. Каждый код можно использовать один раз на аккаунт.</div>
-    <input class="promo-input" id="promoCaseCodeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="ПРОМОКОД НА КЕЙС">
-    <button class="btn-big" type="button" onclick="redeemPromoCase()">Ввести и открыть</button>
-    <div class="promo-status" id="promoCaseStatus" aria-live="polite"></div>
   </div>
   <div class="promo-panel">
     <div class="promo-heading">Пополнение без комиссии</div>
@@ -3815,6 +3815,13 @@ function renderCases() {
         <div class="price">Подпишитесь на канал</div>
       </div>`;
   }
+  html += `
+      <div class="case-card tier-free" onclick="showPromoCaseEntry()" style="border-color:var(--gold)">
+        <div class="badge">ПО ПРОМОКОДУ</div>
+        <div class="gift-img">${imageAsset(CHEST_ART, 'Бесплатный кейс')}</div>
+        <div class="name">Бесплатный кейс</div>
+        <div class="price">Ввести промокод</div>
+      </div>`;
   html += CASES.slice().sort((a,b) => a.price - b.price).map(c => {
     const hasNft = c.id === 'nft2' || c.drops.some(key => key === 'random_nft' || key.includes('pepe') || key.includes('nft') || String(GIFTS[key]?.rarity || '').toUpperCase().includes('NFT') || ['diamond_ring','durovs_glasses','durovs_cap','resistance_dog','precious_peach','scared_cat','heroic_helmet','astral_shard','loot_bag'].includes(key));
     const jackpot = c.id === 'diamond';
@@ -5828,6 +5835,13 @@ async function redeemPromo() {
   }
 }
 
+function showPromoCaseEntry() {
+  const panel = document.getElementById('promoCaseEntry');
+  if (!panel) return;
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document.getElementById('promoCaseCodeInput')?.focus({ preventScroll: true });
+}
 async function redeemPromoCase() {
   const input = document.getElementById('promoCaseCodeInput');
   const code = input.value.trim().toUpperCase();

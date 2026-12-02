@@ -2669,7 +2669,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 <div class="nav">
   <div class="nav-item active" data-page="cases" onclick="switchPage('cases')"><span class="icon" data-ic="chestN"></span>Кейсы</div>
   <div class="nav-item" data-page="crash" onclick="switchPage('crash')"><span class="icon" data-ic="rocket"></span>CRASH</div>
-  <div class="nav-item" data-page="mines" onclick="switchPage('mines')"><span class="icon mines-nav-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 11c2-5 7-7 12-5l-5 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 14c-9 1-16 8-16 17a18 18 0 1 0 36 0c0-9-7-16-16-17l-2-1-2 1Z" fill="currentColor"/><path d="M17 25l-3-3m17 3 3-3M24 21v-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M20 33h8" stroke="var(--bg)" stroke-width="2.8" stroke-linecap="round"/></svg></span>Мины</div>
+  <div class="nav-item" data-page="mines" onclick="switchPage('mines')"><span class="icon mines-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.9 5.2 18 2.8l2.1 1.8-2.5 2.8a9.3 9.3 0 1 1-1.7-2.2ZM18.5 2l1.2-1.2 2.1 1.8-1.2 1.3L18.5 2Z"/></svg></span>Мины</div>
   <div class="nav-item" data-page="promo" onclick="switchPage('promo')"><span class="icon" data-ic="promo"></span>Промокод</div>
   <div class="nav-item" data-page="upgrade" onclick="switchPage('upgrade')"><span class="icon" data-ic="up"></span>Апгрейд</div>
 </div>
@@ -4617,9 +4617,10 @@ function updateUpgradeSlots() {
 
 function showUpgradeDoubleReward(toGift){
   const overlay=document.createElement('div');overlay.className='upgrade-x2-celebration';overlay.setAttribute('role','alertdialog');overlay.setAttribute('aria-modal','true');
-  overlay.innerHTML=`<div class="upgrade-x2-card"><div class="upgrade-x2-title">СЕКРЕТНОЕ УДВОЕНИЕ!</div><div class="upgrade-x2-subtitle">Ты попал в золотой сектор</div><div class="upgrade-x2-gifts"><div class="upgrade-x2-gift">${toGift.img}</div><div class="upgrade-x2-plus">+</div><div class="upgrade-x2-gift">${toGift.img}</div></div><div class="upgrade-x2-name">2 × ${escapeHtmlText(toGift.name)}</div><button class="upgrade-x2-continue" type="button">Забрать оба подарка</button></div>`;
+  const confetti=Array.from({length:44},(_,i)=>'<i class="x2-confetti-piece" style="--x:'+((i*37)%100)+'%;--delay:'+((i%11)*-.19)+'s;--duration:'+(2.2+(i%6)*.24)+'s;--drift:'+(((i*19)%120)-60)+'px"></i>').join('');
+  overlay.innerHTML=`<div class="x2-confetti" aria-hidden="true">${confetti}</div><div class="upgrade-x2-card"><div class="upgrade-x2-title">СЕКРЕТНОЕ УДВОЕНИЕ!</div><div class="upgrade-x2-subtitle">Ты попал в золотой сектор</div><div class="upgrade-x2-gifts"><div class="upgrade-x2-gift">${toGift.img}</div><div class="upgrade-x2-plus">+</div><div class="upgrade-x2-gift">${toGift.img}</div></div><div class="upgrade-x2-name">2 × ${escapeHtmlText(toGift.name)}</div><button class="upgrade-x2-continue" type="button">Забрать оба подарка</button></div>`;
   const close=()=>overlay.remove();overlay.querySelector('button').addEventListener('click',close);overlay.addEventListener('click',e=>{if(e.target===overlay)close();});document.body.appendChild(overlay);haptic('success');
-  setTimeout(()=>{if(overlay.isConnected)close();},3200);
+  setTimeout(()=>{if(overlay.isConnected)close();},4200);
 }
 
 function renderUpgradeWheelSecret(chance,available){
@@ -6996,4 +6997,19 @@ body.upgrade-picker-open {
 }
 body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 #page-cases.case-preview-active~.nav{display:none!important}
+</style>
+
+<style id="mines-icon-x2-confetti-fix">
+/* Keep the bomb fully inside its tab and render it as a single solid silhouette. */
+.nav .mines-nav-icon{width:26px;height:26px;display:grid;place-items:center;overflow:visible;flex:0 0 26px}
+.nav .mines-nav-icon svg{display:block;width:24px!important;height:24px!important;min-width:24px;min-height:24px;overflow:visible;fill:currentColor!important;stroke:none!important}
+.x2-confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.x2-confetti-piece{position:absolute;top:-18px;left:var(--x);width:8px;height:13px;border-radius:2px;background:#ffd75e;opacity:0;animation:x2ConfettiFall var(--duration) linear var(--delay) infinite}
+.x2-confetti-piece:nth-child(4n+1){background:#ff668e;width:7px;height:10px}
+.x2-confetti-piece:nth-child(4n+2){background:#69e4c1;width:6px;height:15px}
+.x2-confetti-piece:nth-child(4n+3){background:#8d9cff;width:9px;height:8px;border-radius:50%}
+.x2-confetti-piece:nth-child(5n){background:#fff0a1;width:5px;height:12px}
+.upgrade-x2-card{z-index:3}
+@keyframes x2ConfettiFall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}8%{opacity:1}90%{opacity:.95}100%{transform:translate3d(var(--drift),110vh,0) rotate(760deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.x2-confetti-piece{animation-duration:4s}}
 </style>

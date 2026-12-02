@@ -6,8 +6,6 @@
 <title>ShiroGifts — Mini App</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -2446,7 +2444,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
         <span class="hero-chest-body"><i></i><i></i><i></i></span>
         <span class="hero-chest-lock">✦</span>
       </div>
-      <span class="tg-gift-animation hero-plush-pepe" data-tgs-url="https://cdn.jsdelivr.net/gh/ssamy2/TG_Photos@main/tgs/by_name/plush_pepe.tgs">
+      <span class="hero-plush-pepe">
         <img src="https://cdn.jsdelivr.net/gh/ssamy2/TG_Photos@main/webp/by_name/plush_pepe.webp" alt="Plush Pepe" loading="eager" decoding="async">
       </span>
       <span class="hero-gift-caption">PLUSH PEPE · JACKPOT</span>
@@ -2901,9 +2899,9 @@ const chest=(a,b)=>`<svg class="ic case-chest-art" viewBox="0 0 96 96" xmlns="ht
 </svg>`;
 function imageAsset(url, alt) { return '<img src="' + url + '" alt="' + alt + '" loading="lazy" decoding="async">'; }
 function tgAnimatedNft(name, alt) {
+  // NFT gifts are intentionally rendered as optimized static WebP images.
   const webp = 'https://cdn.jsdelivr.net/gh/ssamy2/TG_Photos@main/webp/by_name/' + name + '.webp';
-  const tgs = 'https://cdn.jsdelivr.net/gh/ssamy2/TG_Photos@main/tgs/by_name/' + name + '.tgs';
-  return '<span class="tg-gift-animation" data-tgs-url="' + tgs + '">' + imageAsset(webp, alt) + '</span>';
+  return imageAsset(webp, alt);
 }
 // Адаптивный менеджер TGS: не запускаем десятки тяжёлых SVG-анимаций одновременно.
 const tgGiftVisibleElements = new Set();
@@ -6965,4 +6963,20 @@ body.upgrade-picker-open {
 </script>
 
 </body>
+
+<style id="shiro-static-nft-gifts">
+/* NFT gifts are static images: preserve the artwork and premium composition without playback. */
+.tg-gift-animation > img { display:block!important; opacity:1!important; }
+.tg-gift-animation > svg { display:none!important; }
+.hero-chest-lid,.hero-plush-pepe,.hero-chest-light,.hero-scene-glow,.hero-scene-spark {
+  animation:none!important;
+}
+.hero-plush-pepe {
+  opacity:1!important;
+  transform:translateX(-50%)!important;
+  filter:drop-shadow(0 7px 12px rgba(0,0,0,.35));
+}
+.hero-chest-light,.hero-scene-glow { opacity:.48!important; }
+.hero-scene-spark { display:none!important; }
+</style>
 </html>

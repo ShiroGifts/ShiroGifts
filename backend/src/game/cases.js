@@ -66,8 +66,22 @@ const CASES = [
     { type: 'stars', amount: 100, weight: 1200 }, { type: 'stars', amount: 200, weight: 1000 },
     { type: 'stars', amount: 350, weight: 600 }, { type: 'stars', amount: 500, weight: 200 }
   ]},
-  { id: 'cigar', name: 'Cigar', price: 3000, drops: [
-    { type: 'gift', key: 'snoop_cigar', weight: 6000 }, { type: 'gift', key: 'vintage_cigar', weight: 1000 },
+  { id: 'collection', name: 'Коллекционный', price: 3000, drops: [
+    { type: 'gift', key: 'love_potion', weight: 700 }, { type: 'gift', key: 'crystal_ball', weight: 700 },
+    { type: 'gift', key: 'sky_stilettos', weight: 650 }, { type: 'gift', key: 'ionic_dryer', weight: 650 },
+    { type: 'gift', key: 'perfume_bottle', weight: 600 }, { type: 'gift', key: 'mood_pack', weight: 800 },
+    { type: 'gift', key: 'liberty_figure', weight: 800 }, { type: 'gift', key: 'artisan_brick', weight: 300 },
+    { type: 'gift', key: 'berry_box', weight: 600 }, { type: 'gift', key: 'bling_binky', weight: 500 },
+    { type: 'gift', key: 'bonded_ring', weight: 450 }, { type: 'gift', key: 'bow_tie', weight: 700 },
+    { type: 'gift', key: 'cupid_charm', weight: 400 }, { type: 'gift', key: 'electric_skull', weight: 250 },
+    { type: 'gift', key: 'eternal_rose', weight: 350 }, { type: 'gift', key: 'evil_eye', weight: 450 },
+    { type: 'gift', key: 'flying_broom', weight: 300 }, { type: 'gift', key: 'gem_signet', weight: 180 },
+    { type: 'gift', key: 'genie_lamp', weight: 300 }, { type: 'gift', key: 'heart_locket', weight: 5 },
+    { type: 'gift', key: 'kissed_frog', weight: 300 }, { type: 'gift', key: 'magic_potion', weight: 120 },
+    { type: 'gift', key: 'mini_oscar', weight: 200 }, { type: 'gift', key: 'nail_bracelet', weight: 80 },
+    { type: 'gift', key: 'record_player', weight: 250 }, { type: 'gift', key: 'sharp_tongue', weight: 100 },
+    { type: 'gift', key: 'signet_ring', weight: 250 }, { type: 'gift', key: 'toy_bear', weight: 180 },
+    { type: 'gift', key: 'valentine_box', weight: 250 }, { type: 'gift', key: 'voodoo_doll', weight: 120 },
     { type: 'stars', amount: 100, weight: 1200 }, { type: 'stars', amount: 200, weight: 1000 },
     { type: 'stars', amount: 350, weight: 600 }, { type: 'stars', amount: 500, weight: 200 }
   ]},

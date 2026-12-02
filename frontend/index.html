@@ -4991,6 +4991,7 @@ async function startMinesGame(){
   const betStars=currencyMode==='TON'?Math.round(entered*STARS_PER_TON):Math.round(entered);
   const mineCount=Number(document.getElementById('minesCountSelect')?.value||5);
   if(!Number.isFinite(entered)||entered<=0||!Number.isSafeInteger(betStars)||betStars<1||betStars>10000||(currencyMode==='TON'&&Math.abs(entered-betStars/STARS_PER_TON)>0.000001))return toast('Ставка должна быть от 1 Star (0,01 TON) до 10000 Stars.',true);
+  minesTonBetOpen=false;
   minesBusy=true;renderMinesUI();
   try{
     const data=await apiRequest('/api/mines/start',{method:'POST',body:JSON.stringify({betStars,mineCount})});

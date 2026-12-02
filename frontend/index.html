@@ -4864,10 +4864,6 @@ function setMinesCurrency(mode){
   // Сумма не занимает место на игровом экране: редактор открывается только по нажатию TON.
   minesTonBetOpen=mode==='TON';
   renderMinesCurrency();
-  if(mode==='TON'){
-    const input=document.getElementById('minesBetInput');
-    if(input)input.focus({preventScroll:true});
-  }
   haptic('light');
 }
 function finishMinesBetEdit(){

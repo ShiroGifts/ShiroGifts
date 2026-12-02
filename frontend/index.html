@@ -2669,7 +2669,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 
 <div class="upgrade-picker-backdrop" id="upgradePickerBackdrop" onclick="closeUpgradePicker()">
   <div class="upgrade-picker-sheet" onclick="event.stopPropagation()">
-    <div class="upgrade-picker-head"><b id="upgradePickerTitle">Выберите предмет</b><button type="button" onclick="closeUpgradePicker()">✕</button></div>
+    <div class="upgrade-picker-head"><button type="button" onclick="closeUpgradePicker()">Закрыть</button><b id="upgradePickerTitle">Выберите предмет</b></div>
     <div class="upgrade-chance-control" id="upgradeChanceControl" style="display:none">
       <div class="upgrade-chance-presets" role="group" aria-label="Желаемый шанс апгрейда">
         <button type="button" data-chance="10" onclick="event.stopPropagation();setUpgradeDesiredChance(10)">10%</button>
@@ -6805,3 +6805,9 @@ body:has(#page-crash.active) #page-crash.active {
 #casePreview .case-preview-title{margin-top:0!important}
 #casePreview .case-preview-art{margin-top:0!important}
 </style>
+
+
+/* Upgrade gift picker header: close action first, title second. */
+#upgradePickerBackdrop .upgrade-picker-head{justify-content:space-between!important}
+#upgradePickerBackdrop .upgrade-picker-head button{width:auto!important;min-width:76px!important;flex:0 0 auto!important;padding:0 13px!important;font-size:13px!important;font-weight:800!important;white-space:nowrap!important}
+#upgradePickerBackdrop .upgrade-picker-head b{text-align:right!important}

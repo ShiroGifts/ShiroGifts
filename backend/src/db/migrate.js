@@ -202,6 +202,31 @@ async function migrate() {
     );
     CREATE INDEX IF NOT EXISTS promo_codes_active_idx ON promo_codes(active, expires_at);
     CREATE INDEX IF NOT EXISTS promo_redemptions_user_idx ON promo_redemptions(telegram_id, redeemed_at DESC);
+    CREATE TABLE IF NOT EXISTS promo_case_codes (
+      id BIGSERIAL PRIMARY KEY,
+      code TEXT NOT NULL UNIQUE,
+      usage_limit INTEGER CHECK (usage_limit IS NULL OR usage_limit > 0),
+      uses_count INTEGER NOT NULL DEFAULT 0 CHECK (uses_count >= 0),
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      expires_at TIMESTAMPTZ,
+      created_by BIGINT NOT NULL REFERENCES users(telegram_id),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS promo_case_redemptions (
+      id BIGSERIAL PRIMARY KEY,
+      promo_id BIGINT NOT NULL REFERENCES promo_case_codes(id),
+      telegram_id BIGINT NOT NULL REFERENCES users(telegram_id),
+      request_id UUID NOT NULL UNIQUE,
+      reward_type TEXT NOT NULL CHECK (reward_type IN ('gift','stars')),
+      reward_key TEXT,
+      reward_stars BIGINT CHECK (reward_stars IS NULL OR reward_stars BETWEEN 1 AND 10),
+      inventory_id BIGINT REFERENCES inventory(id),
+      redeemed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (promo_id, telegram_id),
+      CHECK ((reward_type='gift' AND reward_key IS NOT NULL AND reward_stars IS NULL AND inventory_id IS NOT NULL) OR (reward_type='stars' AND reward_key IS NULL AND reward_stars IS NOT NULL AND inventory_id IS NULL))
+    );
+    CREATE INDEX IF NOT EXISTS promo_case_codes_active_idx ON promo_case_codes(active, expires_at);
+    CREATE INDEX IF NOT EXISTS promo_case_redemptions_user_idx ON promo_case_redemptions(telegram_id, redeemed_at DESC);
     `);
     await client.query('COMMIT');
   } catch (error) {

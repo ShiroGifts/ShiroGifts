@@ -3040,6 +3040,8 @@ const tgGiftAnimationObserver = new MutationObserver(records => {
   }
 });
 if (document.body) tgGiftAnimationObserver.observe(document.body, {childList:true,subtree:true});
+// Обрабатываем и подарки, которые уже присутствовали в DOM до запуска observer.
+initTelegramGiftAnimations(document);
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

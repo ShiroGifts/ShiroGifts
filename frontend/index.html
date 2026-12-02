@@ -2626,7 +2626,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
       <div class="crash-mult" id="crashMult">1.00x</div>
       <div class="crash-countdown" id="crashCountdown" style="display:none" aria-live="off"></div>
       <div id="crashGiftFlight" class="crash-gift-flight" style="display:none"></div>
-      <div class="crash-milestones" id="crashMilestones" aria-label="Этапы множителя"><span data-level="1.5">x1.5</span><span data-level="2">x2</span><span data-level="5">x5</span><span data-level="10">x10</span><span data-level="20">x20</span></div>
+      <div class="crash-milestones" id="crashMilestones" aria-label="Этапы множителя"><span data-level="1.5">x1.5</span><span data-level="2">x2</span><span data-level="5">x5</span><span data-level="10">x10</span><span data-level="20">x20</span><span data-level="30">x30</span></div>
       <div class="crash-history" id="crashHistory" aria-label="История множителей"></div>
     </div>
     <div class="crash-wager-buttons" id="crashWagerButtons">
@@ -5386,14 +5386,17 @@ document.addEventListener('visibilitychange', () => {
 function updateCrashMilestones(value) {
   const track = document.getElementById('crashMilestones');
   if (!track) return;
-  const levels = [1.5, 2, 5, 10, 20];
+  // Milestones are ordered from the first threshold to the next upcoming one.
+  // column-reverse places the active/nearest threshold at the bottom.
+  const levels = [1.5, 2, 5, 10, 20, 30];
   const current = Number(value) || 1;
   const active = levels.findIndex(level => current < level);
+  const activeIndex = active < 0 ? levels.length - 1 : active;
   track.querySelectorAll('[data-level]').forEach((node, index) => {
     const isPassed = current >= levels[index];
-    node.classList.toggle('is-current', !isPassed && index === (active < 0 ? levels.length - 1 : active));
+    node.classList.toggle('is-current', !isPassed && index === activeIndex);
     node.classList.toggle('is-passed', isPassed);
-    node.classList.toggle('is-upcoming', !isPassed && index !== (active < 0 ? levels.length - 1 : active));
+    node.classList.toggle('is-upcoming', !isPassed && index !== activeIndex);
   });
 }
 function crashFrame() {
@@ -7163,6 +7166,61 @@ body:has(#page-crash.active) #page-crash.active{
 }
 @media(max-width:360px){
   #page-crash .crash-milestones{right:8px!important;width:51px!important;gap:6px!important}
+  #page-crash .crash-milestones span{height:29px!important;flex-basis:29px!important;font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #page-crash .crash-milestones span{transition:none!important;animation:none!important}
+}
+</style>
+
+<style id="crash-milestones-left-bottom-up-v3">
+/* A single vertical milestone queue on the left, growing upward from the active level. */
+#page-crash .crash-canvas-wrap{position:relative!important}
+#page-crash .crash-milestones{
+  position:absolute!important;left:12px!important;right:auto!important;
+  top:auto!important;bottom:52px!important;transform:none!important;
+  z-index:6!important;display:flex!important;flex-direction:column-reverse!important;
+  align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;
+  width:58px!important;max-width:19vw!important;box-sizing:border-box!important;
+  pointer-events:none!important;perspective:700px!important;
+}
+#page-crash .crash-milestones span{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;height:31px!important;flex:0 0 31px!important;
+  margin:0!important;padding:0 3px!important;overflow:hidden!important;
+  border:1px solid rgba(174,198,239,.25)!important;border-radius:11px!important;
+  background:linear-gradient(145deg,rgba(30,45,72,.86),rgba(7,15,31,.9))!important;
+  color:rgba(218,230,250,.76)!important;font:800 11px/1 Manrope,sans-serif!important;
+  white-space:nowrap!important;opacity:1!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 4px 12px rgba(0,0,0,.18)!important;
+  -webkit-backdrop-filter:blur(15px) saturate(150%)!important;
+  backdrop-filter:blur(15px) saturate(150%)!important;
+  transition:flex-basis .55s cubic-bezier(.2,.8,.2,1),height .55s cubic-bezier(.2,.8,.2,1),
+    margin .55s cubic-bezier(.2,.8,.2,1),padding .55s cubic-bezier(.2,.8,.2,1),
+    opacity .35s ease,transform .55s cubic-bezier(.2,.8,.2,1),
+    background .3s,border-color .3s,color .3s,box-shadow .3s!important;
+}
+#page-crash .crash-milestones span.is-current{
+  color:#f4fff9!important;border-color:rgba(111,238,180,.9)!important;
+  background:linear-gradient(145deg,rgba(42,151,111,.94),rgba(10,59,53,.96))!important;
+  box-shadow:0 0 0 1px rgba(111,238,180,.18),0 0 22px rgba(73,222,165,.34),
+    inset 0 1px 0 rgba(255,255,255,.27)!important;
+  transform:translateX(3px) scale(1.07)!important;
+  animation:crashMilestonePulseLeft 1.8s ease-in-out infinite;
+}
+#page-crash .crash-milestones span.is-passed{
+  opacity:0!important;flex-basis:0!important;height:0!important;
+  margin:0!important;padding-top:0!important;padding-bottom:0!important;
+  border-width:0!important;transform:translateY(-10px) scale(.78)!important;
+  box-shadow:none!important;
+}
+#page-crash .crash-milestones span.is-upcoming{opacity:.72!important}
+@keyframes crashMilestonePulseLeft{
+  0%,100%{box-shadow:0 0 0 1px rgba(111,238,180,.12),0 0 13px rgba(73,222,165,.22),inset 0 1px 0 rgba(255,255,255,.2)}
+  50%{box-shadow:0 0 0 2px rgba(111,238,180,.22),0 0 24px rgba(73,222,165,.42),inset 0 1px 0 rgba(255,255,255,.3)}
+}
+@media(max-width:360px){
+  #page-crash .crash-milestones{left:8px!important;width:52px!important;gap:6px!important;bottom:50px!important}
   #page-crash .crash-milestones span{height:29px!important;flex-basis:29px!important;font-size:10px!important}
 }
 @media(prefers-reduced-motion:reduce){

@@ -6844,11 +6844,19 @@ body.upgrade-picker-open {
 (function(){
   const title=document.getElementById('upgradePickerTitle');
   if(!title || title.dataset.copyFix==='1') return;
-  const original=window.openUpgradePicker;
-  if(typeof original!=='function') return;
+  const originalOpen=window.openUpgradePicker;
+  const originalClose=window.closeUpgradePicker;
+  if(typeof originalOpen!=='function' || typeof originalClose!=='function') return;
+  let savedScrollY=0;
   window.openUpgradePicker=function(which){
-    const result=original.apply(this,arguments);
+    savedScrollY=window.scrollY||window.pageYOffset||0;
+    const result=originalOpen.apply(this,arguments);
     title.textContent=which==='from'?'Выберите подарок':'Выберите желаемый подарок:';
+    return result;
+  };
+  window.closeUpgradePicker=function(){
+    const result=originalClose.apply(this,arguments);
+    window.scrollTo(0,savedScrollY);
     return result;
   };
   title.dataset.copyFix='1';

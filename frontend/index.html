@@ -2659,7 +2659,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
       <button type="button" class="mines-currency-choice" id="minesStarsChoice" onclick="setMinesCurrency('STARS')"><span class="mines-choice-icon">✦</span><span>Ставка</span><b>Stars</b></button>
       <button type="button" class="mines-currency-choice" id="minesTonChoice" onclick="setMinesCurrency('TON')"><span class="mines-choice-icon">◆</span><span>Ставка</span><b>TON</b></button>
     </div>
-    <section class="mines-ton-bet-menu" id="minesTonBetMenu" hidden aria-label="Настройка ставки в TON">
+    <section class="mines-ton-bet-menu" id="minesTonBetMenu" hidden role="dialog" aria-modal="false" aria-label="Настройка ставки в TON">
       <div class="mines-ton-bet-head"><b>Сумма ставки</b><button type="button" onclick="finishMinesBetEdit()" aria-label="Закрыть">✕</button></div>
       <div class="mines-stepper mines-bet-stepper">
         <button type="button" class="mines-step-btn" aria-label="Уменьшить ставку на 0,01 TON" onclick="adjustMinesBet(-1)">−</button>
@@ -4856,21 +4856,25 @@ async function doUpgrade() {
 }
 
 /* ===== MINES ===== */
-let minesGame=null,minesBusy=false;
+let minesGame=null,minesBusy=false,minesTonBetOpen=false;
 function setMinesCurrency(mode){
   if(minesGame?.status==='active'||minesBusy)return;
   if(mode!=='TON'&&mode!=='STARS')return;
   if(currencyMode!==mode)toggleCurrency();
-  const menu=document.getElementById('minesTonBetMenu');
-  if(menu)menu.hidden=mode!=='TON';
+  // Сумма не занимает место на игровом экране: редактор открывается только по нажатию TON.
+  minesTonBetOpen=mode==='TON';
   renderMinesCurrency();
+  if(mode==='TON'){
+    const input=document.getElementById('minesBetInput');
+    if(input)input.focus({preventScroll:true});
+  }
   haptic('light');
 }
 function finishMinesBetEdit(){
   const input=document.getElementById('minesBetInput');
-  const menu=document.getElementById('minesTonBetMenu');
   if(input)input.blur();
-  if(menu)menu.hidden=true;
+  minesTonBetOpen=false;
+  renderMinesCurrency();
   haptic('light');
 }
 function adjustMinesBet(direction) {
@@ -4921,7 +4925,11 @@ function renderMinesCurrency(){
   }
   if(label)label.textContent=currencyMode==='TON'?'TON':'Stars';
   const menu=document.getElementById('minesTonBetMenu');
-  if(menu){menu.hidden=currencyMode!=='TON'||!!(minesGame?.status==='active'||minesBusy);menu.querySelectorAll('button').forEach(button=>button.disabled=!!(minesGame?.status==='active'||minesBusy));}
+  if(menu){
+    const locked=!!(minesGame?.status==='active'||minesBusy);
+    menu.hidden=currencyMode!=='TON'||!minesTonBetOpen||locked;
+    menu.querySelectorAll('button,input').forEach(control=>control.disabled=locked);
+  }
 }
 function minesCurrencySvg(){
   if(currencyMode==='TON')return '<span class="mines-ton-glow" aria-label="TON">'+IC.ton+'</span>';

@@ -3916,7 +3916,8 @@ function openCase(caseId, preserveCount = false) {
   btn.textContent = selectedCaseCount > 1 ? 'Открыть ' + selectedCaseCount + ' · ' + money(previewTotal) : 'Открыть за ' + money(previewTotal);
   btn.disabled = false;
   document.getElementById('caseQuantity').style.display = '';
-  document.getElementById('previewDrops').parentElement.style.display = '';
+  document.querySelector('.case-preview-drops-title').style.display = '';
+  document.getElementById('previewDrops').style.display = '';
   document.getElementById('promoCaseEntry').style.display = 'none';
   const drops = c.drops.slice().sort((a,b) => {
     const rank = key => { const r=dropRarityInfo(dropMeta(key)).label; return ({'Джекпот NFT':7,'Мифический':6,'Легендарный':5,'NFT':4,'Эпический':3,'Редкий':2,'Обычный':1,'Пусто':0})[r] ?? 0; };
@@ -5865,7 +5866,8 @@ function openPromoCase() {
   art.innerHTML = imageAsset(CHEST_ART, 'Бесплатный кейс');
   document.getElementById('previewPrice').textContent = 'БЕСПЛАТНО · ПО ПРОМОКОДУ';
   document.getElementById('caseQuantity').style.display = 'none';
-  document.getElementById('previewDrops').parentElement.style.display = 'none';
+  document.querySelector('.case-preview-drops-title').style.display = 'none';
+  document.getElementById('previewDrops').style.display = 'none';
   const inputWrap = document.getElementById('promoCaseEntry');
   inputWrap.style.display = 'none';
   document.getElementById('promoCaseCodeInput').value = '';

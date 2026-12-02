@@ -2154,10 +2154,11 @@ body{background:linear-gradient(145deg,#38558f 0%,#514b91 52%,#77518c 100%) fixe
 .theme-icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 /* Dark theme — a separate charcoal/indigo palette; the current gradient remains the light theme. */
 body.theme-dark{
-  --bg:#080c14;--surface:#111827;--surface-2:#192438;--surface-3:#24334d;
-  --text:#edf2fa;--text-dim:#9aa9bd;--accent:#8c82ff;--accent-2:#6e63df;
-  --gold:#e8c477;--danger:#ff7180;--success:#55d6a2;--border:rgba(150,170,205,.18);
-  background:radial-gradient(ellipse at 12% -8%,rgba(72,88,150,.2),transparent 38%),linear-gradient(180deg,#0b111d,#070b12 72%) fixed!important;
+  --bg:#050607;--surface:#0b0d10;--surface-2:#11151a;--surface-3:#191f26;
+  --text:#f4f6f8;--text-dim:#9ba4ae;--accent:#a9cfff;--accent-2:#78aee8;
+  --gold:#f2cb72;--danger:#ff7888;--success:#63e0a7;--border:rgba(205,219,235,.14);
+  --shadow:0 12px 36px rgba(0,0,0,.58);
+  background:radial-gradient(ellipse at 50% -18%,rgba(122,151,181,.085),transparent 42%),linear-gradient(180deg,#07090b 0%,#050607 62%,#030405 100%) fixed!important;
   color:var(--text)!important
 }
 body.theme-dark .header{background:linear-gradient(180deg,rgba(8,12,20,.98),rgba(8,12,20,.84))!important;border-bottom:1px solid var(--border)!important}
@@ -2439,7 +2440,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     </label>
   </div>
   <div class="theme-setting">
-    <div class="theme-setting-copy"><b>Тема оформления</b><span>Выбери светлый или тёмный вид приложения</span></div>
+    <div class="theme-setting-copy"><b>Тема оформления</b><span>Переключай светлую и глубокую графитовую тему</span></div>
     <button id="themeToggleBtn" class="theme-icon-btn" type="button" onclick="toggleAppTheme()" aria-label="Включить тёмную тему" aria-pressed="false"><span id="themeToggleIcon" aria-hidden="true">🌙</span></button>
   </div>
   <div class="promo-panel profile-reward-panel" id="dailyNameRewardPanel">
@@ -6717,6 +6718,106 @@ body:has(#page-crash.active) #page-crash.active {
 </style>
 
 </body>
+
+<style id="shiro-deep-graphite-liquid-glass">
+/* Deep graphite liquid-glass theme: neutral blacks, layered surfaces, readable edges. */
+body.theme-dark .header{
+  background:linear-gradient(180deg,rgba(5,6,7,.98),rgba(5,6,7,.88))!important;
+  border-bottom:1px solid rgba(220,232,245,.075)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(115%)!important;
+  backdrop-filter:blur(22px) saturate(115%)!important;
+}
+body.theme-dark .nav{
+  background:rgba(8,10,12,.94)!important;
+  border-top:1px solid rgba(220,232,245,.12)!important;
+  box-shadow:0 -12px 34px rgba(0,0,0,.32)!important;
+}
+body.theme-dark .logo .logo-icon{
+  background:linear-gradient(145deg,#29333e,#101317)!important;
+  border:1px solid rgba(225,237,250,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 5px 18px rgba(0,0,0,.45)!important;
+}
+body.theme-dark .logo span,body.theme-dark .nav-item.active{color:var(--accent)!important}
+body.theme-dark .online-badge,body.theme-dark .balance{
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018))!important;
+  border-color:rgba(220,232,245,.12)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+body.theme-dark .case-card,body.theme-dark .inv-item,body.theme-dark .upgrade-box,
+body.theme-dark .ref-box,body.theme-dark .promo-panel,body.theme-dark .picker-item,
+body.theme-dark .upgrade-slot,body.theme-dark .profile-hero,body.theme-dark .vibration-setting,
+body.theme-dark .theme-setting,body.theme-dark .mines-box,body.theme-dark .game-panel{
+  background:linear-gradient(145deg,rgba(24,28,33,.94),rgba(10,12,15,.97))!important;
+  border-color:rgba(215,228,240,.13)!important;
+  color:var(--text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 12px 28px rgba(0,0,0,.28)!important;
+}
+body.theme-dark .case-card:active,body.theme-dark .picker-item.selected{
+  border-color:rgba(169,207,255,.55)!important;
+  background:linear-gradient(145deg,#202a34,#11161b)!important;
+}
+body.theme-dark .case-preview-overlay{
+  background:linear-gradient(155deg,#0b0d10,#050607 70%)!important;
+}
+body.theme-dark #casePreview .case-preview-top,body.theme-dark .case-back,
+body.theme-dark .preview-drop,body.theme-dark .feed-row,
+body.theme-dark .crash-canvas-wrap,body.theme-dark .crash-input{
+  background:linear-gradient(145deg,#14181d,#0b0d10)!important;
+  border-color:rgba(215,228,240,.14)!important;
+  color:var(--text)!important;
+}
+body.theme-dark input,body.theme-dark select,body.theme-dark textarea{
+  background:rgba(9,11,13,.9)!important;color:var(--text)!important;
+  border-color:rgba(215,228,240,.16)!important;
+}
+body.theme-dark input::placeholder,body.theme-dark textarea::placeholder{color:#747e89!important;opacity:1}
+body.theme-dark button:focus-visible,body.theme-dark a:focus-visible{
+  outline-color:var(--accent)!important;
+}
+body.theme-dark .btn-withdraw,body.theme-dark .btn-big{
+  background:linear-gradient(145deg,#d9e8f7,#8eaccb)!important;
+  color:#0a0d10!important;border:1px solid rgba(255,255,255,.28)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.32)!important;
+}
+body.theme-dark .btn-sell,body.theme-dark .theme-icon-btn{
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;
+  border-color:rgba(220,232,245,.16)!important;color:var(--text)!important;
+}
+body.theme-dark .theme-setting{
+  border-radius:17px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(125%)!important;
+  backdrop-filter:blur(18px) saturate(125%)!important;
+}
+body.theme-dark .theme-icon-btn{
+  border-radius:14px!important;
+  background:linear-gradient(145deg,#242a31,#0d1013)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.32)!important;
+}
+body.theme-dark .modal-card,body.theme-dark .age-card,body.theme-dark .crash-personal-history-sheet{
+  background:linear-gradient(150deg,#191e24,#090b0d)!important;
+  border-color:rgba(220,232,245,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 70px rgba(0,0,0,.65)!important;
+}
+body.theme-dark .toast{
+  background:rgba(20,24,29,.97)!important;border-color:rgba(169,207,255,.35)!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.48)!important;
+}
+body.theme-dark .loader{background:rgba(3,4,5,.88)!important}
+body.theme-dark .spinner{border-color:rgba(220,232,245,.13)!important;border-top-color:var(--accent)!important}
+body.theme-dark .case-card .price,body.theme-dark .chance{color:var(--accent)!important}
+body.theme-dark .upgrade-arrow{color:var(--accent)!important}
+body.theme-dark .crash-personal-history-backdrop{background:rgba(0,0,0,.76)!important}
+body.theme-dark .crash-personal-history-item{background:rgba(255,255,255,.035)!important;border-color:rgba(220,232,245,.1)!important}
+body.theme-dark .crash-personal-history-sheet>header{border-bottom-color:rgba(220,232,245,.1)!important}
+body.theme-dark .crash-personal-history-sheet>header button{background:rgba(255,255,255,.08)!important}
+body.theme-dark .theme-choice{background:#0b0d10!important;border-color:var(--border)!important}
+body.theme-dark .theme-choice button.active{background:#242b33!important;color:#fff!important}
+@media(prefers-reduced-transparency:reduce){
+  body.theme-dark .header,body.theme-dark .nav,body.theme-dark .theme-setting,
+  body.theme-dark .theme-icon-btn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+</style>
 </html>
 
 <style id="shiro-crash-cashout-spacing">

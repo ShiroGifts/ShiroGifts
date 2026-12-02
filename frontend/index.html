@@ -7341,3 +7341,18 @@ body:has(#page-crash.active) #page-crash.active{
   #page-crash .crash-milestones{row-gap:6px!important}
 }
 </style>
+
+
+<style id="crash-gift-flight-hide-and-toast-position">
+/* Hide the live gift-upgrade banner inside the Crash flight stage. */
+#page-crash #crashGiftFlight,
+#crashGiftFlight.crash-gift-flight{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+/* Lift bottom toast notifications so they are not obscured by Telegram's lower UI. */
+.toast{
+  bottom:calc(130px + env(safe-area-inset-bottom))!important;
+}
+</style>

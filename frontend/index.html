@@ -2652,15 +2652,29 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 </div>
 
 <div class="page" id="page-mines">
-  <div class="mines-panel">
-    <div class="mines-heading"><div class="mines-heading-icon">✦</div><div><div class="mines-heading-title">Найди безопасные клетки</div><div class="mines-heading-copy">Открывай поле 5×5 и забирай выигрыш, пока не попалась мина</div></div></div>
-    <div class="mines-controls">
-      <div class="mines-field"><label for="minesBetInput">Ставка</label><div class="mines-stepper mines-bet-stepper"><button type="button" class="mines-step-btn" aria-label="Уменьшить ставку" onclick="adjustMinesBet(-1)">−</button><div class="mines-value-wrap"><input id="minesBetInput" class="mines-input" type="number" value="1" min="1" step="1" inputmode="decimal"><span id="minesCurrencyLabel">Stars</span></div><button type="button" class="mines-step-btn" aria-label="Увеличить ставку" onclick="adjustMinesBet(1)">+</button></div></div>
-      <div class="mines-field"><label for="minesCountSelect">Количество мин</label><div class="mines-stepper"><button type="button" class="mines-step-btn" aria-label="Уменьшить количество мин" onclick="adjustMinesCount(-1)">−</button><div class="mines-count-value" id="minesCountValue" aria-live="polite">5</div><button type="button" class="mines-step-btn" aria-label="Увеличить количество мин" onclick="adjustMinesCount(1)">+</button></div><select id="minesCountSelect" class="mines-input" aria-hidden="true" tabindex="-1" style="display:none"><option value="3">3 мины</option><option value="4">4 мины</option><option value="5" selected>5 мин</option><option value="6">6 мин</option><option value="7">7 мин</option><option value="8">8 мин</option><option value="9">9 мин</option><option value="10">10 мин</option></select></div>
-    </div>
-    <button class="btn-big mines-start" id="minesActionBtn" type="button" onclick="minesGame?.status==='active'?cashoutMines():startMinesGame()">Начать игру</button>
-    <div class="mines-stats"><div><small>Мин</small><b id="minesMineCount">—</b></div><div><small>Открыто</small><b id="minesSafeCount">0</b></div><div><small>Множитель</small><b id="minesMultiplier">x1.00</b></div><div><small>К выводу</small><b id="minesPayout">0 Stars</b></div></div>
+  <div class="mines-panel mines-game-shell">
     <div class="mines-board" id="minesBoard" aria-label="Игровое поле 5 на 5"></div>
+    <div class="mines-stats"><div><small>Мин</small><b id="minesMineCount">—</b></div><div><small>Открыто</small><b id="minesSafeCount">0</b></div><div><small>Множитель</small><b id="minesMultiplier">x1.00</b></div><div><small>К выводу</small><b id="minesPayout">0 Stars</b></div></div>
+    <div class="mines-currency-actions" role="group" aria-label="Валюта ставки">
+      <button type="button" class="mines-currency-choice" id="minesStarsChoice" onclick="setMinesCurrency('STARS')"><span class="mines-choice-icon">✦</span><span>Ставка</span><b>Stars</b></button>
+      <button type="button" class="mines-currency-choice" id="minesTonChoice" onclick="setMinesCurrency('TON')"><span class="mines-choice-icon">◆</span><span>Ставка</span><b>TON</b></button>
+    </div>
+    <section class="mines-config-card">
+      <div class="mines-config-row">
+        <div class="mines-config-label"><span>✹</span><b>Сумма ставки</b></div>
+        <div class="mines-stepper mines-bet-stepper"><button type="button" class="mines-step-btn" aria-label="Уменьшить ставку" onclick="adjustMinesBet(-1)">−</button><div class="mines-value-wrap"><input id="minesBetInput" class="mines-input" type="number" value="1" min="1" step="1" inputmode="decimal"><span id="minesCurrencyLabel">Stars</span></div><button type="button" class="mines-step-btn" aria-label="Увеличить ставку" onclick="adjustMinesBet(1)">+</button></div>
+      </div>
+      <div class="mines-config-divider"></div>
+      <div class="mines-config-row">
+        <div class="mines-config-label"><span>✹</span><b>Количество мин</b></div>
+        <div class="mines-stepper"><button type="button" class="mines-step-btn" aria-label="Уменьшить количество мин" onclick="adjustMinesCount(-1)">−</button><div class="mines-count-value" id="minesCountValue" aria-live="polite">5</div><button type="button" class="mines-step-btn" aria-label="Увеличить количество мин" onclick="adjustMinesCount(1)">+</button></div>
+      </div>
+      <div class="mines-count-presets" role="group" aria-label="Быстрый выбор количества мин">
+        <button type="button" data-count="3" onclick="selectMinesCount(3)">3</button><button type="button" data-count="5" class="active" onclick="selectMinesCount(5)">5</button><button type="button" data-count="7" onclick="selectMinesCount(7)">7</button><button type="button" data-count="10" onclick="selectMinesCount(10)">10</button>
+      </div>
+      <select id="minesCountSelect" class="mines-input" aria-hidden="true" tabindex="-1" style="display:none"><option value="3">3 мины</option><option value="4">4 мины</option><option value="5" selected>5 мин</option><option value="6">6 мин</option><option value="7">7 мин</option><option value="8">8 мин</option><option value="9">9 мин</option><option value="10">10 мин</option></select>
+    </section>
+    <button class="btn-big mines-start" id="minesActionBtn" type="button" onclick="minesGame?.status==='active'?cashoutMines():startMinesGame()">Начать игру</button>
     <div class="mines-status" id="minesStatus" aria-live="polite">Выбери ставку и количество мин, чтобы начать.</div>
     <div class="mines-fairness" id="minesFairness">Мины генерируются сервером до начала игры и не меняют положение после нажатий.</div>
   </div>
@@ -4833,6 +4847,13 @@ async function doUpgrade() {
 
 /* ===== MINES ===== */
 let minesGame=null,minesBusy=false;
+function setMinesCurrency(mode){
+  if(minesGame?.status==='active'||minesBusy)return;
+  if(mode!=='TON'&&mode!=='STARS')return;
+  if(currencyMode!==mode)toggleCurrency();
+  renderMinesCurrency();
+  haptic('light');
+}
 function adjustMinesBet(direction) {
   const input=document.getElementById('minesBetInput');
   if(!input||input.disabled)return;
@@ -4861,6 +4882,10 @@ function selectMinesCount(count) {
   haptic('light');
 }
 function renderMinesCurrency(){
+  const starsButton=document.getElementById('minesStarsChoice'),tonButton=document.getElementById('minesTonChoice');
+  if(starsButton){starsButton.classList.toggle('active',currencyMode!=='TON');starsButton.disabled=!!(minesGame?.status==='active'||minesBusy);}
+  if(tonButton){tonButton.classList.toggle('active',currencyMode==='TON');tonButton.disabled=!!(minesGame?.status==='active'||minesBusy);}
+
   const input=document.getElementById('minesBetInput'),label=document.getElementById('minesCurrencyLabel');
   if(input){input.step=currencyMode==='TON'?'0.01':'1';input.min=currencyMode==='TON'?'0.01':'1';if(!input.dataset.currencyReady){input.value=currencyMode==='TON'?'0.01':'1';input.dataset.currencyReady='1';}}
   if(label)label.textContent=currencyMode==='TON'?'TON':'Stars';
@@ -4899,6 +4924,10 @@ function renderMinesUI(){
   if(countInput)countInput.disabled=active||minesBusy;
   const countDisplay=document.getElementById('minesCountValue');if(countDisplay)countDisplay.textContent=String(Number(countInput?.value)||5);
   document.querySelectorAll('#page-mines .mines-step-btn').forEach(button=>button.disabled=active||minesBusy);
+  document.querySelectorAll('#page-mines .mines-count-presets [data-count]').forEach(button=>{
+    button.disabled=active||minesBusy;
+    button.classList.toggle('active',Number(button.dataset.count)===(Number(countInput?.value)||5));
+  });
   document.querySelectorAll('#minesCountPicker [data-mines-count]').forEach(button=>{
     button.disabled=active||minesBusy;
     button.classList.toggle('active',Number(button.dataset.minesCount)===(Number(countInput?.value)||5));
@@ -7392,4 +7421,36 @@ body:has(#page-crash.active) #page-crash.active{
 #page-mines .mines-stepper:has(.mines-value-wrap){grid-template-columns:34px minmax(0,1fr) 34px}
 #page-mines .mines-stepper:has(.mines-count-value){grid-template-columns:34px minmax(0,1fr) 34px}
 @media(max-width:360px){#page-mines .mines-controls{gap:7px}#page-mines .mines-stepper{grid-template-columns:30px minmax(0,1fr) 30px;gap:3px;padding:3px}#page-mines .mines-step-btn{width:30px}}
+</style>
+
+<style id="mines-reference-style">
+#page-mines{padding:10px 12px calc(105px + env(safe-area-inset-bottom))!important}
+#page-mines .mines-game-shell{display:flex;flex-direction:column;gap:12px;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#page-mines .mines-board{order:0;gap:7px;padding:9px;border-radius:24px;border:1px solid rgba(95,157,255,.25);background:linear-gradient(145deg,rgba(8,20,48,.94),rgba(4,11,29,.97));box-shadow:inset 0 1px 0 rgba(150,190,255,.12),0 0 24px rgba(20,105,255,.08)}
+#page-mines .mines-cell{border-radius:16px;background:linear-gradient(145deg,rgba(24,39,76,.88),rgba(10,21,48,.96));border-color:rgba(132,166,224,.13);box-shadow:inset 0 1px 0 rgba(191,211,255,.06),0 5px 12px rgba(0,0,0,.2);transition:transform .2s,border-color .25s,background .25s,box-shadow .25s}
+#page-mines .mines-cell:active:not(:disabled){transform:scale(.94)}
+#page-mines .mines-stats{order:1;margin:0;gap:6px}
+#page-mines .mines-stats>div{border-radius:12px;background:rgba(15,24,44,.7);border-color:rgba(130,160,210,.13)}
+#page-mines .mines-currency-actions{order:2;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#page-mines .mines-currency-choice{height:82px;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr 1fr;align-items:center;padding:12px 16px;border:1px solid rgba(150,170,205,.16);border-radius:22px;background:linear-gradient(145deg,#111216,#08090d);color:#f3f5fb;font:800 16px 'Manrope',sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 18px rgba(0,0,0,.22);transition:transform .18s,border-color .2s,box-shadow .2s}
+#page-mines .mines-currency-choice span:not(.mines-choice-icon){grid-column:1;grid-row:1/3;text-align:center;font-size:17px}
+#page-mines .mines-currency-choice b{grid-column:2;grid-row:1/3;font-size:12px;color:#aab8d2}
+#page-mines .mines-currency-choice .mines-choice-icon{display:none}
+#page-mines .mines-currency-choice.active{border-color:rgba(51,157,255,.9);background:linear-gradient(145deg,#168ee9,#0875d8);box-shadow:0 0 22px rgba(0,135,255,.25),inset 0 1px 0 rgba(255,255,255,.25);color:#fff}
+#page-mines .mines-currency-choice.active b{color:#eaf6ff}
+#page-mines .mines-currency-choice:disabled{opacity:.55}
+#page-mines .mines-config-card{order:3;padding:16px 14px;border:1px solid rgba(145,165,200,.15);border-radius:22px;background:linear-gradient(145deg,rgba(20,20,23,.98),rgba(8,9,12,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 12px 24px rgba(0,0,0,.2)}
+#page-mines .mines-config-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+#page-mines .mines-config-label{display:flex;align-items:center;gap:9px;color:#aeb6c5;font-size:13px;font-weight:800}
+#page-mines .mines-config-label span{font-size:17px;color:#8794ac}
+#page-mines .mines-stepper{height:46px;min-width:132px;grid-template-columns:34px minmax(0,1fr) 34px}
+#page-mines .mines-config-divider{height:1px;margin:14px 0;background:rgba(180,195,220,.1)}
+#page-mines .mines-count-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;padding:5px;border:1px solid rgba(160,180,210,.1);border-radius:15px;background:rgba(0,0,0,.2)}
+#page-mines .mines-count-presets button{height:42px;border:1px solid transparent;border-radius:11px;background:transparent;color:#9da8bc;font:900 14px 'Manrope',sans-serif;transition:background .2s,box-shadow .2s,transform .15s}
+#page-mines .mines-count-presets button.active{background:linear-gradient(145deg,#1999f4,#0877df);color:white;box-shadow:0 0 16px rgba(0,133,255,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+#page-mines .mines-count-presets button:disabled{opacity:.4}
+#page-mines .mines-start{order:4;min-height:54px!important;border-radius:17px!important;background:linear-gradient(145deg,#168ee9,#0875d8)!important;box-shadow:0 8px 22px rgba(0,125,255,.2)!important;font-size:15px!important;font-weight:900!important}
+#page-mines .mines-status{order:5}
+#page-mines .mines-fairness{order:6}
+@media(max-width:370px){#page-mines .mines-currency-choice{height:72px;padding:10px 8px}#page-mines .mines-config-label{font-size:11px}#page-mines .mines-stepper{min-width:116px}}
 </style>

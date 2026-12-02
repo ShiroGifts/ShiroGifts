@@ -2669,7 +2669,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 
 <div class="upgrade-picker-backdrop" id="upgradePickerBackdrop" onclick="closeUpgradePicker()">
   <div class="upgrade-picker-sheet" onclick="event.stopPropagation()">
-    <div class="upgrade-picker-head"><button type="button" onclick="closeUpgradePicker()">Закрыть</button><b id="upgradePickerTitle">Выберите предмет</b></div>
+    <div class="upgrade-picker-head"><button type="button" onclick="closeUpgradePicker()">✕</button><b id="upgradePickerTitle">Выберите предмет</b></div>
     <div class="upgrade-chance-control" id="upgradeChanceControl" style="display:none">
       <div class="upgrade-chance-presets" role="group" aria-label="Желаемый шанс апгрейда">
         <button type="button" data-chance="10" onclick="event.stopPropagation();setUpgradeDesiredChance(10)">10%</button>
@@ -4464,6 +4464,7 @@ function openUpgradePicker(which) {
   list.scrollTop = 0;
 
   document.body.classList.add('upgrade-picker-open');
+  try { if (typeof tg?.disableVerticalSwipes === 'function') tg.disableVerticalSwipes(); } catch (e) {}
   back.classList.add('show');
 
   // Measure only after the fixed overlay is visible.
@@ -4479,6 +4480,7 @@ function openUpgradePicker(which) {
 function closeUpgradePicker() {
   document.getElementById('upgradePickerBackdrop')?.classList.remove('show');
   document.body.classList.remove('upgrade-picker-open');
+  try { if (typeof tg?.enableVerticalSwipes === 'function') tg.enableVerticalSwipes(); } catch (e) {}
 }
 if (tg?.onEvent) tg.onEvent('viewportChanged', syncUpgradePickerViewport);
 window.addEventListener('resize', syncUpgradePickerViewport);
@@ -6807,7 +6809,8 @@ body:has(#page-crash.active) #page-crash.active {
 </style>
 
 
-/* Upgrade gift picker header: close action first, title second. */
-#upgradePickerBackdrop .upgrade-picker-head{justify-content:space-between!important}
-#upgradePickerBackdrop .upgrade-picker-head button{width:auto!important;min-width:76px!important;flex:0 0 auto!important;padding:0 13px!important;font-size:13px!important;font-weight:800!important;white-space:nowrap!important}
-#upgradePickerBackdrop .upgrade-picker-head b{text-align:right!important}
+/* Keep the upgrade picker fixed in place; only its gift grid may scroll. */
+#upgradePickerBackdrop{touch-action:none!important;overscroll-behavior:none!important}
+#upgradePickerBackdrop .upgrade-picker-sheet{touch-action:none!important;overscroll-behavior:none!important}
+#upgradePickerBackdrop .picker-list{touch-action:pan-y!important;overscroll-behavior-y:contain!important}
+#upgradePickerBackdrop .upgrade-picker-head{touch-action:none!important}

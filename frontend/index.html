@@ -2655,9 +2655,13 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
   <div class="mines-panel mines-game-shell">
     <div class="mines-board" id="minesBoard" aria-label="Игровое поле 5 на 5"></div>
     <div class="mines-stats"><div><small>Мин</small><b id="minesMineCount">—</b></div><div><small>Открыто</small><b id="minesSafeCount">0</b></div><div><small>Множитель</small><b id="minesMultiplier">x1.00</b></div><div><small>К выводу</small><b id="minesPayout">0 Stars</b></div></div>
-    <div class="mines-currency-actions" role="group" aria-label="Валюта ставки">
-      <button type="button" class="mines-currency-choice" id="minesStarsChoice" onclick="setMinesCurrency('STARS')"><span class="mines-choice-icon">✦</span><span>Ставка</span><b>Stars</b></button>
+    <div class="mines-currency-actions" role="group" aria-label="Тип ставки">
       <button type="button" class="mines-currency-choice" id="minesTonChoice" onclick="setMinesCurrency('TON')"><span class="mines-choice-icon">◆</span><span>Ставка</span><b>TON</b></button>
+      <button type="button" class="mines-currency-choice" id="minesGiftChoice" onclick="openMinesGiftPicker()"><span class="mines-choice-icon">🎁</span><span>Ставка</span><b>Подарком</b></button>
+    </div>
+    <div class="mines-gift-picker" id="minesGiftPicker" hidden>
+      <div class="mines-ton-bet-head"><b>Выберите подарок из инвентаря</b><button type="button" onclick="closeMinesGiftPicker()" aria-label="Закрыть">✕</button></div>
+      <div class="mines-gift-picker-list" id="minesGiftPickerList"></div>
     </div>
     <section class="mines-ton-bet-menu" id="minesTonBetMenu" hidden role="dialog" aria-modal="false" aria-label="Настройка ставки в TON">
       <div class="mines-ton-bet-head"><b>Сумма ставки</b><button type="button" onclick="finishMinesBetEdit()" aria-label="Закрыть">✕</button></div>
@@ -4856,15 +4860,45 @@ async function doUpgrade() {
 }
 
 /* ===== MINES ===== */
-let minesGame=null,minesBusy=false,minesTonBetOpen=false;
+let minesGame=null,minesBusy=false,minesTonBetOpen=false,minesSelectedGiftUid=null;
 function setMinesCurrency(mode){
-  if(minesGame?.status==='active'||minesBusy)return;
-  if(mode!=='TON'&&mode!=='STARS')return;
-  if(currencyMode!==mode)toggleCurrency();
-  // Сумма не занимает место на игровом экране: редактор открывается только по нажатию TON.
-  minesTonBetOpen=mode==='TON';
+  if(minesGame?.status==='active'||minesBusy||mode!=='TON')return;
+  if(currencyMode!=='TON')toggleCurrency();
+  minesTonBetOpen=true;
+  closeMinesGiftPicker();
   renderMinesCurrency();
   haptic('light');
+}
+function openMinesGiftPicker(){
+  if(minesGame?.status==='active'||minesBusy)return;
+  const picker=document.getElementById('minesGiftPicker');
+  const list=document.getElementById('minesGiftPickerList');
+  if(!picker||!list)return;
+  const owned=inventory.filter(item=>item.status==='owned');
+  list.innerHTML=owned.length?owned.map(item=>{
+    const gift=GIFTS[item.gift];
+    if(!gift)return '';
+    const selected=item.uid===minesSelectedGiftUid?' selected':'';
+    return '<button type="button" class="mines-gift-option'+selected+'" onclick="selectMinesGift(\''+String(item.uid).replace(/'/g,'&#39;')+'\')"><span class="gift-img">'+gift.img+'</span><span><b>'+gift.name+'</b><small>'+money(gift.price)+'</small></span></button>';
+  }).join(''):'<div class="mines-gift-empty">В инвентаре пока нет доступных подарков</div>';
+  picker.hidden=false;
+  minesTonBetOpen=false;
+  renderMinesCurrency();
+  haptic('light');
+}
+function selectMinesGift(uid){
+  const item=inventory.find(entry=>entry.uid===uid&&entry.status==='owned');
+  if(!item)return;
+  minesSelectedGiftUid=uid;
+  const button=document.getElementById('minesGiftChoice');
+  const gift=GIFTS[item.gift];
+  if(button&&gift)button.querySelector('b').textContent=gift.name;
+  closeMinesGiftPicker();
+  haptic('success');
+}
+function closeMinesGiftPicker(){
+  const picker=document.getElementById('minesGiftPicker');
+  if(picker)picker.hidden=true;
 }
 function finishMinesBetEdit(){
   const input=document.getElementById('minesBetInput');
@@ -4911,9 +4945,9 @@ function selectMinesCount(count) {
   haptic('light');
 }
 function renderMinesCurrency(){
-  const starsButton=document.getElementById('minesStarsChoice'),tonButton=document.getElementById('minesTonChoice');
-  if(starsButton){starsButton.classList.toggle('active',currencyMode!=='TON');starsButton.disabled=!!(minesGame?.status==='active'||minesBusy);}
+  const tonButton=document.getElementById('minesTonChoice'),giftButton=document.getElementById('minesGiftChoice');
   if(tonButton){tonButton.classList.toggle('active',currencyMode==='TON');tonButton.disabled=!!(minesGame?.status==='active'||minesBusy);}
+  if(giftButton)giftButton.disabled=!!(minesGame?.status==='active'||minesBusy);
   const input=document.getElementById('minesBetInput'),label=document.getElementById('minesCurrencyLabel');
   if(input){
     input.step=currencyMode==='TON'?'0.01':'1';input.min=currencyMode==='TON'?'0.01':'1';input.max=currencyMode==='TON'?'100':'10000';
@@ -7516,4 +7550,18 @@ body:has(#page-crash.active) #page-crash.active{
 #page-mines .mines-status{order:5}
 #page-mines .mines-fairness{order:6}
 @media(max-width:370px){#page-mines .mines-currency-choice{height:72px;padding:10px 8px}#page-mines .mines-config-label{font-size:11px}#page-mines .mines-stepper{min-width:116px}}
+</style>
+<style id="mines-ton-gift-choice-layout">
+#page-mines .mines-currency-actions{grid-template-columns:1fr 1fr!important;direction:ltr!important}
+#page-mines #minesTonChoice{order:1!important}
+#page-mines #minesGiftChoice{order:2!important}
+#page-mines .mines-gift-picker{grid-column:1/-1;margin-top:10px;padding:13px;border:1px solid rgba(145,165,200,.16);border-radius:18px;background:linear-gradient(145deg,rgba(20,22,29,.98),rgba(7,9,14,.98));box-shadow:0 12px 30px rgba(0,0,0,.3);animation:minesBetMenuIn .22s ease-out}
+#page-mines .mines-gift-picker[hidden]{display:none!important}
+#page-mines .mines-gift-picker-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:230px;overflow:auto}
+#page-mines .mines-gift-option{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 5px;border:1px solid rgba(145,180,230,.14);border-radius:12px;background:rgba(255,255,255,.045);color:#fff}
+#page-mines .mines-gift-option.selected{border-color:#269cff;background:rgba(25,130,235,.2);box-shadow:0 0 15px rgba(25,130,235,.2)}
+#page-mines .mines-gift-option .gift-img{font-size:26px}
+#page-mines .mines-gift-option b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+#page-mines .mines-gift-option small{color:#9db6d9;font-size:10px}
+#page-mines .mines-gift-empty{grid-column:1/-1;padding:20px 8px;text-align:center;color:#9aa8bf;font-size:12px}
 </style>

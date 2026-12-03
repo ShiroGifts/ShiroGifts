@@ -4667,7 +4667,7 @@ function renderUpgradeWheelSecret(chance,available){
     : '';
   marker.style.display='none';
   if(!available||probability<=0)return;
-  const secretWidth=36;
+  const secretWidth=41.4;
   const angleDeg=180,angleRad=angleDeg*Math.PI/180;
   const radius=wheel.clientWidth/2-18;
   // Белая дуга имеет толщину 10px; круг на 20% крупнее её толщины.
@@ -4763,7 +4763,7 @@ async function doUpgrade() {
       const demoChance = boostEnabled
         ? (Number.isFinite(configured) ? Math.max(0,Math.min(100,configured))/100 : 0.30)
         : actualChance;
-      const demoSuccess=Math.random()<demoChance,x2AppearanceChance=Math.min(1,0.05/actualChance),x2SectorShare=actualChance>0.10?Math.min(1,0.10/actualChance):0,x2Available=actualChance>0.10&&Math.random()<x2AppearanceChance,doubleReward=demoSuccess&&x2Available&&Math.random()<x2SectorShare;
+      const demoSuccess=Math.random()<demoChance,x2AppearanceChance=Math.min(1,0.05/actualChance),x2SectorShare=actualChance>0.10?Math.min(1,0.115/actualChance):0,x2Available=actualChance>0.10&&Math.random()<x2AppearanceChance,doubleReward=demoSuccess&&x2Available&&Math.random()<x2SectorShare;
       result = { chance:actualChance,success:demoSuccess,doubleReward,x2Available,x2Chance:actualChance*x2AppearanceChance*x2SectorShare,demo:true };
     } else {
       result = await apiRequest('/api/upgrade', {

@@ -4782,7 +4782,7 @@ async function doUpgrade() {
     const x2Available=!!result.x2Available,doubleReward=!!result.doubleReward;
     renderUpgradeWheelSecret(chance,x2Available);
     // Restore the yellow success sector to the real calculated probability.
-    const blueWidth=Math.max(0,Math.min(360,chance*360)),secretWidth=Math.min(36,blueWidth);
+    const blueWidth=Math.max(0,Math.min(360,chance*360)),secretWidth=Math.min(41.4,blueWidth); // золотой сектор шире на 15%
     const successStart=180-blueWidth/2,successEnd=180+blueWidth/2;
     let sectorCenter,sectorSize;
     if(success&&x2Available&&doubleReward){sectorCenter=180;sectorSize=secretWidth;}

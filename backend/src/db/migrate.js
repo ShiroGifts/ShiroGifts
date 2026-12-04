@@ -36,6 +36,12 @@ async function migrate() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS inventory_user_status_idx ON inventory(telegram_id, status);
+    -- Frequently aggregated by account/game endpoints; INCLUDE keeps balance scans compact.
+    CREATE INDEX IF NOT EXISTS wallet_ledger_telegram_balance_idx ON wallet_ledger(telegram_id) INCLUDE (amount_stars);
+    -- Supports the authenticated online counter without scanning the full users table.
+    CREATE INDEX IF NOT EXISTS users_last_seen_idx ON users(last_seen_at);
+    -- The free subscriber case checks the latest claim for one user and case.
+    CREATE INDEX IF NOT EXISTS case_openings_user_case_idx ON case_openings(telegram_id, case_id, created_at DESC);
     ALTER TABLE inventory ADD COLUMN IF NOT EXISTS source_type TEXT NOT NULL DEFAULT 'legacy';
     ALTER TABLE inventory ADD COLUMN IF NOT EXISTS source_ref TEXT;
 

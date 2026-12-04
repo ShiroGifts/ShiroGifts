@@ -2502,22 +2502,11 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <div class="section-title profile-inventory-title">История апгрейдов</div>
     <div class="profile-history-list" id="profileUpgradeHistory"><div class="empty-state">Открой вкладку, чтобы загрузить историю.</div></div>
   </section>
-  <div class="ref-box" style="margin-top:15px">
-    <div class="ref-title">🤝 Рефералы: <span id="refCount">0</span>/5</div>
-    <div class="ref-text" id="refText"></div>
-    <button class="btn btn-withdraw" style="width:100%" onclick="copyRefLink()">Копировать ссылку</button>
-  </div>
       <details class="owner-tools" style="margin-top:22px"><summary>Инструменты владельца</summary>
      <div class="promo-panel" style="margin-top:14px">
        <div class="promo-heading">Сейчас в приложении</div>
        <div class="promo-description"><b id="adminOnlineCount">—</b> уникальных активных аккаунтов за последние 2 минуты. Обновление автоматически.</div>
      </div>
-    <div class="promo-heading" style="margin-top:18px">Выдать 5/5 рефералов игроку</div>
-    <div class="promo-description">Откроет игроку вывод NFT без приглашения друзей. Учитывается отдельно от реальных приглашений.</div>
-    <label class="promo-label" for="adminReferralTelegramId">Telegram ID игрока</label>
-    <input class="promo-input" id="adminReferralTelegramId" inputmode="numeric" placeholder="Например, 123456789">
-    <button class="btn-big" type="button" onclick="grantReferralCredit()">Выдать 5/5 рефералов</button>
-    <div class="promo-status" id="adminReferralResult" aria-live="polite"></div>
     <div class="promo-heading" style="margin-top:18px">Суперрежим — промоакция</div>
      <div class="promo-description">При включении суперрежима вес подарков стоимостью от 1 000 Stars в кейсах увеличивается в 2 раза. В апгрейдере шанс успеха для цели от 1 000 Stars увеличивается в 2 раза (максимум 90%). Результаты случайны, выигрыш не гарантируется.</div>
      <label class="promo-label"><input id="superModeToggle" type="checkbox" onchange="saveSuperModeSetting(this.checked)"> Включить суперрежим</label>
@@ -3433,8 +3422,6 @@ async function loadAccount() {
     }
     balance = Number(data.balance) || 0;
     ageConfirmed = !!data.ageConfirmed;
-    referralsCount = Number(data.referralsCount) || 0;
-    renderRef();
     renderProfile();
     document.getElementById('ageGate').classList.toggle('show', !ageConfirmed);
     const serverInventory = (data.inventory || []).map(item => ({
@@ -4499,23 +4486,47 @@ function askSellAll() {
   };
 }
 
-function askWithdraw(uid) {
+async function askWithdraw(uid) {
   const item = inventory.find(i => i.uid === uid && i.status === 'owned');
   if (!item) return;
   const g = GIFTS[item.gift];
   const isNFT = (g?.rarity || item.rarity || '').toUpperCase().includes('NFT');
-  if (isNFT && referralsCount < REF_NEED) {
-    document.getElementById('modalImg').innerHTML = g?.img || '🎁';
-    document.getElementById('modalTitle').textContent = 'Нужно больше приглашений';
-    document.getElementById('modalText').textContent = `Для заявки на вывод NFT нужно ${REF_NEED} реальных приглашённых пользователей. Сейчас: ${referralsCount}/${REF_NEED}. Приглашённый засчитывается после первого открытия Mini App по вашей ссылке.`;
-    document.getElementById('modal').classList.add('show');
-    modalAction = () => { closeModal(); copyRefLink(); };
-    return;
+  if (isNFT) {
+    try {
+      const link = await apiRequest('/api/inventory/withdrawal-link');
+      if (!link.configured || !link.ready) {
+        document.getElementById('modalImg').innerHTML = g?.img || '🎁';
+        document.getElementById('modalTitle').textContent = 'Вывод NFT временно недоступен';
+        document.getElementById('modalText').textContent = 'Аккаунт для вывода NFT ещё не подключён. Попробуйте позже.';
+        document.getElementById('modal').classList.add('show');
+        modalAction = () => closeModal();
+        return;
+      }
+      if (!link.linked) {
+        const username = '@' + String(link.username || 'withdrawEasy').replace(/^@/, '');
+        document.getElementById('modalImg').innerHTML = g?.img || '🎁';
+        document.getElementById('modalTitle').textContent = 'Подтвердите Telegram-аккаунт';
+        document.getElementById('modalText').textContent = `Напишите любое сообщение аккаунту ${username}, чтобы разрешить получение NFT. Затем вернитесь сюда и нажмите «Вывести» ещё раз.`;
+        document.getElementById('modalConfirm').textContent = 'Написать ' + username;
+        document.getElementById('modal').classList.add('show');
+        modalAction = () => {
+          closeModal();
+          const url = 'https://t.me/' + String(link.username || 'withdrawEasy').replace(/^@/, '');
+          if (tg?.openTelegramLink) tg.openTelegramLink(url);
+          else window.open(url, '_blank', 'noopener');
+        };
+        return;
+      }
+    } catch (error) {
+      toast('Не удалось проверить подключение аккаунта. Попробуйте ещё раз.', true);
+      return;
+    }
   }
   document.getElementById('modalImg').innerHTML = g?.img || '🎁';
   document.getElementById('modalTitle').textContent = isNFT ? 'Заявка на вывод NFT' : 'Заявка на вывод подарка';
+  document.getElementById('modalConfirm').textContent = 'Подтвердить';
   document.getElementById('modalText').textContent = isNFT
-    ? `Заявка будет добавлена в очередь владельца. После ручной проверки и отправки предмет будет отмечен как выведенный. Срок обработки — до ${NFT_WAIT_DAYS} дней.`
+    ? 'Заявка будет передана на вывод с аккаунта @withdrawEasy после проверки наличия и возможности передачи NFT.'
     : `Бот попробует отправить подарок прямо в ваш Telegram с подписью «Выиграно в @shirogiftsbot». Если у бота не хватит Stars или Telegram вернёт ошибку, заявка попадёт владельцу на ручную обработку.`;
   document.getElementById('modal').classList.add('show');
   modalAction = async () => {
@@ -4528,13 +4539,18 @@ function askWithdraw(uid) {
       else toast('Заявка на вывод NFT отправлена владельцу.');
     } catch(error) {
       await loadAccount();
-      toast(error.message === 'referrals_required' ? 'Для вывода NFT нужно 5 приглашённых пользователей.' : error.message, true);
+      const messages = {
+        withdrawal_account_message_required: 'Сначала напишите @withdrawEasy и вернитесь в приложение.',
+        withdrawal_account_not_ready: 'Аккаунт для вывода NFT пока не подключён.'
+      };
+      toast(messages[error.message] || error.message, true);
     } finally { hideLoader(); }
   };
 }
 
 function closeModal() {
   document.getElementById('modal').classList.remove('show');
+  document.getElementById('modalConfirm').textContent = 'Подтвердить';
   modalAction = null;
 }
 document.getElementById('modalConfirm').addEventListener('click', () => {
@@ -6019,27 +6035,6 @@ async function resolveWithdrawal(id, action) {
   } catch(error) { toast(error.message, true); }
 }
 
-async function grantReferralCredit() {
-  const telegramId = document.getElementById('adminReferralTelegramId').value.trim();
-  const result = document.getElementById('adminReferralResult');
-  try {
-    const data = await apiRequest('/api/admin/referrals/grant', {
-      method: 'POST', body: JSON.stringify({ telegramId })
-    });
-    result.textContent = 'Игрок ' + data.telegramId + ': выдано ' + data.referralsCount + '/' + data.required + ' рефералов. Вывод NFT открыт.';
-    haptic('success');
-    toast('Игроку выдано 5/5 рефералов');
-  } catch (error) {
-    const messages = {
-      invalid_telegram_id: 'Проверь Telegram ID игрока.',
-      admin_only: 'Нет прав администратора.',
-      referral_grant_failed: 'Не удалось выдать рефералы.'
-    };
-    result.textContent = messages[error.message] || 'Не удалось выдать 5/5 рефералов.';
-    toast(result.textContent, true);
-  }
-}
-
 async function grantStars() {
   const telegramId = document.getElementById('adminStarsTelegramId').value.trim();
   const amount = Number(document.getElementById('adminStarsAmount').value);
@@ -6247,29 +6242,6 @@ async function createPromo() {
     document.getElementById('promoAdminResult').textContent = messages[error.message] || 'Не удалось создать промокод.';
     toast(messages[error.message] || error.message, true);
   }
-}
-
-/* ===== РЕФЕРАЛЫ / ВЫВОД NFT ===== */
-const BOT_USERNAME = 'ShiroGiftsBot';
-const REF_NEED = 5;
-const NFT_WAIT_DAYS = 7;
-let referralsCount = 0; // приходит с сервера (в демо можно выставить в консоли)
-
-function refLink() {
-  const id = tg?.initDataUnsafe?.user?.id || 'demo';
-  return `https://t.me/${BOT_USERNAME}/ShiroNft?startapp=ref_${id}`;
-}
-function renderRef() {
-  document.getElementById('refCount').textContent = Math.min(referralsCount, REF_NEED);
-  document.getElementById('refText').textContent =
-    `Пригласи ${REF_NEED} друзей по своей ссылке — и сможешь запросить вывод NFT из инвентаря. ` +
-    `Подарок отправим с аккаунта владельца через ${NFT_WAIT_DAYS} дней после запроса. Доплат не требуется.`;
-}
-function copyRefLink() {
-  const link = refLink();
-  const done = () => { haptic('success'); toast('Ссылка скопирована'); };
-  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(link).then(done).catch(() => toast(link));
-  else toast(link);
 }
 
 /* ===== INIT ===== */

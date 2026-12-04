@@ -19,7 +19,12 @@ async function migrate() {
     INSERT INTO app_settings(key, value)
       VALUES ('gift_admin_notifications_enabled', 'true')
       ON CONFLICT (key) DO NOTHING;
-    CREATE TABLE IF NOT EXISTS withdrawal_account_auth (
+    CREATE TABLE IF NOT EXISTS user_preferences (
+      telegram_id BIGINT PRIMARY KEY REFERENCES users(telegram_id) ON DELETE CASCADE,
+      currency_mode TEXT NOT NULL DEFAULT 'STARS' CHECK (currency_mode IN ('STARS','TON')),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+        CREATE TABLE IF NOT EXISTS withdrawal_account_auth (
       singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
       encrypted_credentials TEXT NOT NULL,
       encrypted_session TEXT,

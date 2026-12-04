@@ -6082,7 +6082,7 @@ async function sendWithdrawAccountCode() {
     haptic('success');
   } catch (error) {
     const messages = {
-      withdrawal_encryption_key_missing:'Сервер ещё не подготовлен. Напиши владельцу ShiroGifts.',
+      withdrawal_encryption_key_missing:'Сервер ещё не подготовлен. Попробуй позже.',
       invalid_telegram_api_credentials:'Проверь API ID и API Hash из my.telegram.org.',
       invalid_phone_number:'Укажи номер в международном формате, например +370…',
       telegram_code_request_failed:'Telegram не отправил код. Проверь номер и попробуй ещё раз.'

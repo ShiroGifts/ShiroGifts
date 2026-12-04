@@ -369,44 +369,51 @@ function playUpgradeSpinSound(durationMs, pointer) {
     if (!Ctx) return;
     if (!audioContext || audioContext.state === 'closed') audioContext = new Ctx();
     const ctx = audioContext;
+    // Resume even from iOS "interrupted" state. The gesture unlock happens
+    // before the network request; this second resume recovers the same context.
     const resumed = ctx.resume();
     if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+
     let previousAngle = null;
     let accumulated = 0;
-    const step = 30; // one classic roulette click per 30 degrees of actual pointer travel
-    const tick = (volume) => {
+    const step = 18; // finer angular steps make the sound follow the pointer more closely
+    const tick = (speed) => {
+      if (ctx.state !== 'running') return;
       const at = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const strength = Math.max(0.055, Math.min(0.12, 0.055 + speed * 0.018));
+      // A classic, dry roulette ratchet: short bright click with a small wooden body.
+      const click = ctx.createOscillator();
+      const clickGain = ctx.createGain();
+      click.type = 'triangle';
+      click.frequency.setValueAtTime(920, at);
+      click.frequency.exponentialRampToValueAtTime(610, at + 0.016);
+      clickGain.gain.setValueAtTime(0.0001, at);
+      clickGain.gain.exponentialRampToValueAtTime(strength, at + 0.001);
+      clickGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.032);
+      click.connect(clickGain); clickGain.connect(ctx.destination);
+      click.start(at); click.stop(at + 0.034);
+
       const body = ctx.createOscillator();
       const bodyGain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(1180, at);
-      osc.frequency.exponentialRampToValueAtTime(760, at + 0.018);
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(volume, at + 0.0015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.024);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(at); osc.stop(at + 0.026);
       body.type = 'sine';
-      body.frequency.setValueAtTime(205, at);
-      body.frequency.exponentialRampToValueAtTime(135, at + 0.022);
+      body.frequency.setValueAtTime(175, at);
+      body.frequency.exponentialRampToValueAtTime(118, at + 0.024);
       bodyGain.gain.setValueAtTime(0.0001, at);
-      bodyGain.gain.exponentialRampToValueAtTime(volume * 0.48, at + 0.002);
-      bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.027);
+      bodyGain.gain.exponentialRampToValueAtTime(strength * 0.38, at + 0.002);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.03);
       body.connect(bodyGain); bodyGain.connect(ctx.destination);
-      body.start(at); body.stop(at + 0.029);
+      body.start(at); body.stop(at + 0.032);
     };
+
     const frame = () => {
       if (!pointer.isConnected || !soundEnabled) { stopUpgradeSpinSound(); return; }
       const transform = getComputedStyle(pointer).transform;
       let angle = 0;
       if (transform && transform !== 'none') {
-        const values = transform.match(/matrix(3d)?\(([^)]+)\)/);
-        if (values) {
-          const parts = values[2].split(',').map(Number);
-          // In both matrix() and matrix3d(), the first two values encode the Z rotation.
-          angle = Math.atan2(parts[1], parts[0]) * 180 / Math.PI;
+        const match = transform.match(/^matrix(3d)?\\(([^)]+)\\)$/);
+        if (match) {
+          const values = match[2].split(',').map(Number);
+          angle = Math.atan2(values[1], values[0]) * 180 / Math.PI;
         }
       }
       if (previousAngle !== null) {
@@ -417,9 +424,7 @@ function playUpgradeSpinSound(durationMs, pointer) {
           accumulated += delta;
           while (accumulated >= step) {
             accumulated -= step;
-            // Slightly fuller click while moving quickly, softer as the wheel settles.
-            const volume = Math.max(0.012, Math.min(0.038, 0.012 + delta * 0.0007));
-            tick(volume);
+            tick(delta);
           }
         }
       }
@@ -427,7 +432,7 @@ function playUpgradeSpinSound(durationMs, pointer) {
       upgradeSpinAudioFrame = requestAnimationFrame(frame);
     };
     upgradeSpinAudioFrame = requestAnimationFrame(frame);
-    window.setTimeout(stopUpgradeSpinSound, Math.max(500, Number(durationMs) + 180));
+    window.setTimeout(stopUpgradeSpinSound, Math.max(500, Number(durationMs) + 250));
   } catch (error) {
     console.warn('[ShiroGifts] Upgrade spin audio unavailable:', error);
   }

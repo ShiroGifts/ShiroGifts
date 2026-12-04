@@ -3811,6 +3811,27 @@ html,body{color-scheme:dark!important}
 }
 
 
+/* Exact Upgrade Lab wordmark typography and purple glow for the cases hero. */
+#page-cases .cases-hero-title{
+  display:block!important;
+  width:100%!important;
+  margin:16px 0 20px!important;
+  padding:0 10px!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
+  font-family:'Montserrat',sans-serif!important;
+  font-size:17px!important;
+  font-weight:900!important;
+  letter-spacing:4px!important;
+  line-height:1.2!important;
+  text-transform:none!important;
+  color:#bdb2ff!important;
+  -webkit-text-fill-color:#bdb2ff!important;
+  text-shadow:0 0 5px rgba(189,178,255,.95),0 0 11px rgba(160,139,255,.82),0 0 22px rgba(139,123,255,.62),0 0 36px rgba(111,91,231,.38)!important;
+}
+@media(max-width:380px){
+  #page-cases .cases-hero-title{font-size:16px!important;letter-spacing:2.2px!important}
+}
 /* Cases hero headline — match the Upgrade Lab purple Montserrat wordmark. */
 #page-cases .cases-hero-title{
   font-family:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;

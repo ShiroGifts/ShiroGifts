@@ -148,8 +148,10 @@ async function migrate() {
       multiplier NUMERIC(12,6) NOT NULL DEFAULT 1,
       payout_stars BIGINT NOT NULL DEFAULT 0,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      ended_at TIMESTAMPTZ
+      ended_at TIMESTAMPTZ,
+      source_inventory_id BIGINT REFERENCES inventory(id)
     );
+    ALTER TABLE mines_games ADD COLUMN IF NOT EXISTS source_inventory_id BIGINT REFERENCES inventory(id);
     CREATE UNIQUE INDEX IF NOT EXISTS mines_games_one_active_per_user ON mines_games(telegram_id) WHERE status='active';
     CREATE INDEX IF NOT EXISTS mines_games_user_created_idx ON mines_games(telegram_id, created_at DESC);
 

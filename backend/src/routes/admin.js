@@ -149,13 +149,13 @@ router.post('/admin/referrals/grant', async (req, res) => {
 });
 
 
-// Disclosed promotion flag only: it never changes paid-game odds or results.
+// Supermode is a disclosed promotion that adjusts server-side odds for gifts valued at 1,000+ Stars.
 router.get('/admin/settings/supermode', async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ ok: false, error: 'admin_only' });
   try {
     const result = await pool.query("SELECT value FROM app_settings WHERE key = 'supermode_promo_enabled'");
     res.set('Cache-Control', 'no-store');
-    res.json({ ok: true, enabled: !!result.rowCount && result.rows[0].value === 'true' });
+    res.json({ ok: true, enabled: !!result.rowCount && result.rows[0].value === 'true', thresholdStars: 1000, multiplier: 2 });
   } catch (error) {
     console.error('[SUPERMODE READ ERROR]', error.code || error.message);
     res.status(500).json({ ok: false, error: 'settings_read_failed' });
@@ -170,7 +170,7 @@ router.post('/admin/settings/supermode', async (req, res) => {
       [String(req.body.enabled)]
     );
     res.set('Cache-Control', 'no-store');
-    res.json({ ok: true, enabled: req.body.enabled, affectsGameOdds: false });
+    res.json({ ok: true, enabled: req.body.enabled, affectsGameOdds: true, thresholdStars: 1000, multiplier: 2 });
   } catch (error) {
     console.error('[SUPERMODE WRITE ERROR]', error.code || error.message);
     res.status(500).json({ ok: false, error: 'settings_save_failed' });

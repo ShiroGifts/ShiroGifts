@@ -19,10 +19,14 @@ router.get('/me', async (req, res) => {
       [id]
     );
     const profile = await client.query('SELECT age_confirmed_at FROM users WHERE telegram_id = $1', [id]);
+    const preferences = await client.query('SELECT currency_mode FROM user_preferences WHERE telegram_id = $1', [id]);
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.set('Pragma', 'no-cache');
     res.json({
       ok: true,
       user: { id, firstName: req.telegramUser.first_name || '', username: req.telegramUser.username || null },
       ageConfirmed: !!profile.rows[0]?.age_confirmed_at,
+      currencyMode: preferences.rows[0]?.currency_mode || null,
       balance: Number(wallet.rows[0].balance),
       inventory: items.rows
     });
@@ -30,6 +34,28 @@ router.get('/me', async (req, res) => {
     console.error('[ACCOUNT ERROR]', error.code || error.message);
     res.status(500).json({ ok: false, error: 'account_load_failed' });
   } finally { client.release(); }
+});
+
+
+router.post('/preferences/currency', async (req, res) => {
+  const currencyMode = String(req.body?.currencyMode || '').toUpperCase();
+  if (!['STARS', 'TON'].includes(currencyMode)) {
+    return res.status(400).json({ ok: false, error: 'invalid_currency_mode' });
+  }
+  try {
+    await pool.query(
+      `INSERT INTO user_preferences (telegram_id, currency_mode, updated_at)
+       VALUES ($1, $2, NOW())
+       ON CONFLICT (telegram_id) DO UPDATE
+       SET currency_mode = EXCLUDED.currency_mode, updated_at = NOW()`,
+      [String(req.telegramUser.id), currencyMode]
+    );
+    res.set('Cache-Control', 'no-store');
+    return res.json({ ok: true, currencyMode });
+  } catch (error) {
+    console.error('[CURRENCY PREFERENCE ERROR]', error.code || error.message);
+    return res.status(500).json({ ok: false, error: 'currency_preference_save_failed' });
+  }
 });
 
 

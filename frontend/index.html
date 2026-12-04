@@ -2675,7 +2675,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
       <div class="mines-ton-bet-head"><b>Сумма ставки</b><button type="button" onclick="finishMinesBetEdit()" aria-label="Закрыть">✕</button></div>
       <div class="mines-stepper mines-bet-stepper">
         <button type="button" class="mines-step-btn" aria-label="Уменьшить ставку на 0,01 TON" onclick="adjustMinesBet(-1)">−</button>
-        <div class="mines-value-wrap"><input id="minesBetInput" class="mines-input" type="number" value="0.01" min="0.01" max="100" step="0.01" inputmode="decimal" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();finishMinesBetEdit()}"><span id="minesCurrencyLabel">TON</span></div>
+        <div class="mines-value-wrap"><input id="minesBetInput" class="mines-input" type="number" value="0.00" min="0.01" max="100" step="0.01" inputmode="decimal" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();finishMinesBetEdit()}"><span id="minesCurrencyLabel">TON</span></div>
         <button type="button" class="mines-step-btn" aria-label="Увеличить ставку на 0,01 TON" onclick="adjustMinesBet(1)">+</button>
       </div>
       <div class="mines-ton-quick-row" aria-label="Быстро изменить ставку">

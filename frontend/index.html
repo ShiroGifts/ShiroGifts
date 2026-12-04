@@ -2780,9 +2780,29 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 
 <script>
 const tg = window.Telegram?.WebApp;
+
+// Ask Telegram to use its native fullscreen mode when the client supports it.
+// Keep expand() as a fallback for older Telegram clients.
+function requestShiroFullscreen() {
+  if (!tg || tg.isFullscreen || typeof tg.requestFullscreen !== 'function') return;
+  try {
+    if (typeof tg.isVersionAtLeast !== 'function' || tg.isVersionAtLeast('8.0')) {
+      tg.requestFullscreen();
+    }
+  } catch (e) {
+    // Telegram may reject fullscreen in clients or launch contexts that do not support it.
+  }
+}
+
 if (tg) {
   tg.ready();
   tg.expand();
+  requestShiroFullscreen();
+
+  // Some Telegram clients only accept the fullscreen request after a user gesture.
+  // Retry once on the first interaction; the fullscreenChanged event updates the layout.
+  window.addEventListener('pointerdown', requestShiroFullscreen, { once: true, passive: true });
+
   // Prevent a downward swipe from collapsing the Telegram Mini App.
   try {
     if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();

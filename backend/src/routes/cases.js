@@ -221,8 +221,6 @@ router.post('/cases/open', async (req, res) => {
       [telegramId]
     );
     await client.query('COMMIT');
-    if (drop.type === 'gift') {
-    }
     res.json({ ok: true, balance: Number(newWallet.rows[0].balance), reward, superMode, superModeThreshold: 1000, superModeMultiplier: 2 });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});

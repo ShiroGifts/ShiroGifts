@@ -122,7 +122,7 @@ router.post('/cases/free/open', async (req, res) => {
     const wallet = await client.query('SELECT COALESCE(SUM(amount_stars), 0)::bigint AS balance FROM wallet_ledger WHERE telegram_id = $1', [telegramId]);
     await client.query('COMMIT');
     if (drop.type === 'gift') {
-      notifyAdminGift({ telegramId, username: req.telegramUser.username, firstName: req.telegramUser.first_name, itemName: GIFT_DATA[drop.key]?.name || drop.key, itemValue: GIFT_DATA[drop.key]?.value, source: 'Бесплатный кейс подписчика', inventoryId }).catch(() => {});
+      notifyAdminGift({ telegramId, username: req.telegramUser.username, firstName: req.telegramUser.first_name, itemName: GIFT_DATA[drop.key]?.name || drop.key, source: 'Бесплатный кейс подписчика', inventoryId }).catch(() => {});
     }
     res.json({ ok: true, balance: Number(wallet.rows[0].balance), reward });
   } catch (error) {

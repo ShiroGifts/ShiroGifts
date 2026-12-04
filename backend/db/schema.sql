@@ -58,3 +58,18 @@ CREATE TABLE IF NOT EXISTS withdrawal_requests (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+
+CREATE TABLE IF NOT EXISTS withdrawal_account_auth (
+  singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
+  encrypted_credentials TEXT NOT NULL,
+  encrypted_session TEXT,
+  username TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS withdrawal_account_links (
+  telegram_id BIGINT PRIMARY KEY REFERENCES users(telegram_id),
+  first_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

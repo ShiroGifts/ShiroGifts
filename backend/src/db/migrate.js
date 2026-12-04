@@ -26,7 +26,7 @@ async function migrate() {
       username TEXT,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
-        CREATE TABLE IF NOT EXISTS withdrawal_account_links (
+    CREATE TABLE IF NOT EXISTS withdrawal_account_links (
       telegram_id BIGINT PRIMARY KEY REFERENCES users(telegram_id),
       first_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       last_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

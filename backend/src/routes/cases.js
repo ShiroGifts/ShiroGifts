@@ -122,7 +122,7 @@ router.post('/cases/free/open', async (req, res) => {
     const wallet = await client.query('SELECT COALESCE(SUM(amount_stars), 0)::bigint AS balance FROM wallet_ledger WHERE telegram_id = $1', [telegramId]);
     await client.query('COMMIT');
     if (drop.type === 'gift') {
-      notifyAdminGift({ telegramId, username: req.telegramUser.username, firstName: req.telegramUser.first_name, itemName: GIFT_DATA[drop.key]?.name || drop.key, source: 'Бесплатный кейс подписчика', inventoryId }).catch(() => {});
+      notifyAdminGift({ telegramId, username: req.telegramUser.username, firstName: req.telegramUser.first_name, itemName: GIFT_DATA[drop.key]?.name || drop.key, itemValue: GIFT_DATA[drop.key]?.value, source: 'Бесплатный кейс подписчика', inventoryId }).catch(() => {});
     }
     res.json({ ok: true, balance: Number(wallet.rows[0].balance), reward });
   } catch (error) {
@@ -266,7 +266,7 @@ router.post('/cases/open-multiple', async (req,res)=>{
       await client.query("INSERT INTO case_openings (request_id,telegram_id,case_id,case_price,reward_type,reward_key,reward_stars,inventory_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",[requestId,telegramId,selectedCase.id,selectedCase.price,drop.type,drop.type==='gift'?drop.key:null,drop.type==='stars'?drop.amount:null,inventoryId]);rewards.push(reward);
     }
     const updated=await client.query('SELECT COALESCE(SUM(amount_stars),0)::bigint AS balance FROM wallet_ledger WHERE telegram_id=$1',[telegramId]);await client.query('COMMIT');
-    for(const gift of notify)notifyAdminGift({telegramId,username:req.telegramUser.username,firstName:req.telegramUser.first_name,itemName:GIFT_DATA[gift.key]?.name||gift.key,source:'Выигрыш в кейсе «'+selectedCase.name+'»',inventoryId:gift.inventoryId}).catch(()=>{});
+    for(const gift of notify)notifyAdminGift({telegramId,username:req.telegramUser.username,firstName:req.telegramUser.first_name,itemName:GIFT_DATA[gift.key]?.name||gift.key,itemValue:GIFT_DATA[gift.key]?.value,source:'Выигрыш в кейсе «'+selectedCase.name+'»',inventoryId:gift.inventoryId}).catch(()=>{});
     res.json({ok:true,balance:Number(updated.rows[0].balance),rewards,superMode,superModeThreshold:1000,superModeMultiplier:2});
   }catch(error){await client.query('ROLLBACK').catch(()=>{});console.error('[MULTI CASE OPEN ERROR]',error.code||error.message);res.status(500).json({ok:false,error:'case_open_failed'});}
   finally{client.release();}

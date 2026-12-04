@@ -40,8 +40,6 @@ async function migrate() {
     CREATE INDEX IF NOT EXISTS wallet_ledger_telegram_balance_idx ON wallet_ledger(telegram_id) INCLUDE (amount_stars);
     -- Supports the authenticated online counter without scanning the full users table.
     CREATE INDEX IF NOT EXISTS users_last_seen_idx ON users(last_seen_at);
-    -- The free subscriber case checks the latest claim for one user and case.
-    CREATE INDEX IF NOT EXISTS case_openings_user_case_idx ON case_openings(telegram_id, case_id, created_at DESC);
     ALTER TABLE inventory ADD COLUMN IF NOT EXISTS source_type TEXT NOT NULL DEFAULT 'legacy';
     ALTER TABLE inventory ADD COLUMN IF NOT EXISTS source_ref TEXT;
 
@@ -106,6 +104,8 @@ async function migrate() {
       )
     );
     CREATE INDEX IF NOT EXISTS case_openings_user_idx ON case_openings(telegram_id, created_at DESC);
+    -- The free subscriber case checks the latest claim for one user and case.
+    CREATE INDEX IF NOT EXISTS case_openings_user_case_idx ON case_openings(telegram_id, case_id, created_at DESC);
 
     ALTER TABLE case_openings DROP CONSTRAINT IF EXISTS case_openings_reward_type_check;
     ALTER TABLE case_openings DROP CONSTRAINT IF EXISTS case_openings_check;

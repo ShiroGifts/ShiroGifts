@@ -2285,7 +2285,6 @@ function updateUpgradeButton() {
 }
 
 function showUpgradeFailure() {
-  playUpgradeSound('fail');
   const img=document.getElementById('modalImg'),title=document.getElementById('modalTitle'),copy=document.getElementById('modalText');
   const actions=document.querySelector('#modal .modal-actions');
   img.textContent='💔'; img.style.fontSize='76px';
@@ -2295,7 +2294,6 @@ function showUpgradeFailure() {
   document.getElementById('modal').classList.add('show');
 }
 function showUpgradeOutcome(gift, inventoryIds, doubled, demo) {
-  playUpgradeSound('win');
   const img=document.getElementById('modalImg'),title=document.getElementById('modalTitle'),copy=document.getElementById('modalText');
   const actions=document.querySelector('#modal .modal-actions');
   img.innerHTML=gift.img || '🎁'; img.style.fontSize='92px';
@@ -2406,6 +2404,8 @@ async function doUpgrade() {
     // It is returned to the top only when the next spin is initiated.
     pointer.style.transition = 'none';
     stopUpgradeSpinSound();
+    // Play the outcome exactly when the pointer settles, not after the inventory API refresh.
+    playUpgradeSound(success ? 'win' : 'fail');
     if (wheelCenter) { wheelCenter.replaceChildren(); wheelCenter.classList.remove('has-gift'); }
 
     pointer.classList.toggle('fail', !success);

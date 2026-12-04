@@ -2061,6 +2061,7 @@ function selectFrom(uid) {
   upgradeFromUid = uid;
   closeUpgradePicker();
   haptic();
+  playUpgradeSound('select');
   const fromItem = inventory.find(i => i.uid === uid);
   if (!upgradeToKey || GIFTS[upgradeToKey].price <= GIFTS[fromItem.gift].price || calcChance(fromItem.gift, upgradeToKey) < MIN_UPGRADE_CHANCE) upgradeToKey = null;
   renderUpgrade();
@@ -2081,6 +2082,7 @@ function selectTo(key) {
   upgradeDesiredChance = calcChance(fromItem?.gift || '', key) * 100;
   closeUpgradePicker();
   haptic();
+  playUpgradeSound('select');
   renderUpgrade();
 }
 
@@ -2155,6 +2157,7 @@ function updateUpgradeButton() {
 }
 
 function showUpgradeFailure() {
+  playUpgradeSound('fail');
   const img=document.getElementById('modalImg'),title=document.getElementById('modalTitle'),copy=document.getElementById('modalText');
   const actions=document.querySelector('#modal .modal-actions');
   img.textContent='💔'; img.style.fontSize='76px';
@@ -2164,6 +2167,7 @@ function showUpgradeFailure() {
   document.getElementById('modal').classList.add('show');
 }
 function showUpgradeOutcome(gift, inventoryIds, doubled, demo) {
+  playUpgradeSound('win');
   const img=document.getElementById('modalImg'),title=document.getElementById('modalTitle'),copy=document.getElementById('modalText');
   const actions=document.querySelector('#modal .modal-actions');
   img.innerHTML=gift.img || '🎁'; img.style.fontSize='92px';
@@ -2189,6 +2193,16 @@ let pendingUpgradeRequestId = null;
 let upgradeButtonPlaceholder = null;
 async function doUpgrade() {
   if (upgradeBusy || !upgradeFromUid || !upgradeToKey) return;
+  // Resume Web Audio synchronously from the tap so iOS Safari permits later playback.
+  if (soundEnabled) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        audioContext = audioContext || new Ctx();
+        if (audioContext.state === 'suspended') audioContext.resume();
+      }
+    } catch (_) {}
+  }
   const fromItem = inventory.find(i => i.uid === upgradeFromUid);
   if (!fromItem || fromItem.status !== 'owned') { haptic('error'); return toast('Предмет недоступен', true); }
   const fromGift = GIFTS[fromItem.gift];
@@ -2250,6 +2264,7 @@ async function doUpgrade() {
     const jitter=(Math.random()-0.5)*sectorSize*0.45;
     // The success sector stays fixed at the bottom; the pointer rotates to the matching result angle.
     const finalRotation=360*spin.turns+(sectorCenter+jitter);
+    playUpgradeSound('start');
     pointer.style.transition = 'none';
     pointer.style.transform = 'rotate(0deg)';
     void pointer.offsetWidth;

@@ -2781,27 +2781,10 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 <script>
 const tg = window.Telegram?.WebApp;
 
-// Ask Telegram to use its native fullscreen mode when the client supports it.
-// Keep expand() as a fallback for older Telegram clients.
-function requestShiroFullscreen() {
-  if (!tg || tg.isFullscreen || typeof tg.requestFullscreen !== 'function') return;
-  try {
-    if (typeof tg.isVersionAtLeast !== 'function' || tg.isVersionAtLeast('8.0')) {
-      tg.requestFullscreen();
-    }
-  } catch (e) {
-    // Telegram may reject fullscreen in clients or launch contexts that do not support it.
-  }
-}
-
+// Keep Telegram Desktop's native compact Mini App window.
+// Do not call expand() or requestFullscreen(): both force the app to fill the client.
 if (tg) {
   tg.ready();
-  tg.expand();
-  requestShiroFullscreen();
-
-  // Some Telegram clients only accept the fullscreen request after a user gesture.
-  // Retry once on the first interaction; the fullscreenChanged event updates the layout.
-  window.addEventListener('pointerdown', requestShiroFullscreen, { once: true, passive: true });
 
   // Prevent a downward swipe from collapsing the Telegram Mini App.
   try {
@@ -7774,33 +7757,3 @@ html:not(.shiro-tg-fullscreen) #casePreview .case-preview-top{
 }
 </style>
 
-
-<style id="shiro-desktop-portrait-layout">
-/* На широких экранах Mini App сохраняет портретную ширину, а не растягивается на 16:9. */
-@media (min-width: 701px) {
-  html, body {
-    min-height: 100%;
-    background: #080d18 !important;
-  }
-  body {
-    width: 100% !important;
-    max-width: 480px !important;
-    min-height: 100vh !important;
-    margin: 0 auto !important;
-    overflow-x: hidden !important;
-    box-shadow: 0 0 48px rgba(0,0,0,.42);
-  }
-  .header, .nav {
-    width: 100% !important;
-    max-width: 480px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-  }
-  .page {
-    width: 100% !important;
-    max-width: 480px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-  }
-}
-</style>

@@ -96,7 +96,9 @@ function openInventoryFromAvatar() {
 let appTheme = 'dark';
 function setAppTheme(theme) {
   appTheme = 'dark';
-  document.body.classList.toggle('theme-dark', appTheme === 'dark');
+  document.documentElement.classList.add('theme-dark');
+  document.documentElement.style.colorScheme = 'dark';
+  document.body.classList.add('theme-dark');
   try { localStorage.setItem('shiro_theme', appTheme); } catch(e) {}
   const toggle = document.getElementById('themeToggleBtn');
   const icon = document.getElementById('themeToggleIcon');
@@ -2217,6 +2219,8 @@ async function doUpgrade() {
   // or fixing it to the viewport makes it jump to the bottom on mobile WebViews.
   document.body.classList.add('upgrade-spinning');
   updateUpgradeButton();
+  // Play the opening cue directly inside the tap gesture so iOS Telegram WebView unlocks audio.
+  playUpgradeSound('start');
   if (!pendingUpgradeRequestId) pendingUpgradeRequestId = crypto.randomUUID();
   const inventoryIdsBeforeSpin = new Set(inventory.map(item => String(item.uid)));
   try {
@@ -2264,7 +2268,6 @@ async function doUpgrade() {
     const jitter=(Math.random()-0.5)*sectorSize*0.45;
     // The success sector stays fixed at the bottom; the pointer rotates to the matching result angle.
     const finalRotation=360*spin.turns+(sectorCenter+jitter);
-    playUpgradeSound('start');
     pointer.style.transition = 'none';
     pointer.style.transform = 'rotate(0deg)';
     void pointer.offsetWidth;

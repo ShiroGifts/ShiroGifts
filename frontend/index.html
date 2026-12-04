@@ -4527,8 +4527,7 @@ function askWithdraw(uid) {
   if (!item) return;
   const g = GIFTS[item.gift];
   const isNFT = (g?.rarity || item.rarity || '').toUpperCase().includes('NFT');
-  if (isNFT && referralsCount < REF_NEED) {
-    document.getElementById('modalImg').innerHTML = g?.img || '🎁';
+  document.getElementById('modalImg').innerHTML = g?.img || '🎁';
     document.getElementById('modalTitle').textContent = 'Нужно больше приглашений';
     document.getElementById('modalText').textContent = `Для заявки на вывод NFT нужно ${REF_NEED} реальных приглашённых пользователей. Сейчас: ${referralsCount}/${REF_NEED}. Приглашённый засчитывается после первого открытия Mini App по вашей ссылке.`;
     document.getElementById('modal').classList.add('show');
@@ -4551,7 +4550,7 @@ function askWithdraw(uid) {
       else toast('Заявка на вывод NFT отправлена владельцу.');
     } catch(error) {
       await loadAccount();
-      toast(error.message === 'referrals_required' ? 'Для вывода NFT нужно 5 приглашённых пользователей.' : error.message, true);
+      toast(error.message, true);
     } finally { hideLoader(); }
   };
 }

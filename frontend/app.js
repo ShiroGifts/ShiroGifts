@@ -262,67 +262,95 @@ function playUiSound(kind) {
 }
 
 
-// Upgrade Lab sound palette: soft glass selection, a rising synth pulse, and distinct outcomes.
+// Upgrade Lab audio: resume the Web Audio context before scheduling any sound.
+// Mobile Safari/Telegram WebView can silently drop nodes scheduled while the context is suspended.
 function playUpgradeSound(kind) {
   if (!soundEnabled) return;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     audioContext = audioContext || new Ctx();
-    if (audioContext.state === 'suspended') audioContext.resume();
     const ctx = audioContext;
-    const now = ctx.currentTime;
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(0.72, now);
-    master.connect(ctx.destination);
-
-    const tone = (frequency, endFrequency, startAt, duration, volume, type = 'sine') => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(Math.max(1, frequency), startAt);
-      if (endFrequency && endFrequency !== frequency) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), startAt + duration);
+    const schedule = () => {
+      if (!soundEnabled || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.72, now);
+      master.connect(ctx.destination);
+      const tone = (frequency, endFrequency, startAt, duration, volume, type = 'sine') => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(Math.max(1, frequency), startAt);
+        if (endFrequency && endFrequency !== frequency) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), startAt + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.exponentialRampToValueAtTime(volume, startAt + Math.min(0.025, duration * 0.18));
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(startAt);
+        osc.stop(startAt + duration + 0.02);
+      };
+      if (kind === 'select') {
+        tone(690, 430, now, 0.12, 0.026, 'sine');
+        tone(1480, 920, now + 0.004, 0.075, 0.009, 'triangle');
+      } else if (kind === 'start') {
+        tone(118, 196, now, 2.45, 0.027, 'sine');
+        tone(294, 587, now + 0.025, 2.15, 0.012, 'triangle');
+        tone(880, 1320, now + 0.08, 1.25, 0.0045, 'sine');
+        [0.18, 0.56, 1.02, 1.55, 2.12].forEach((offset, index) => {
+          tone(520 + index * 72, 760 + index * 84, now + offset, 0.16, 0.0065, 'sine');
+        });
+      } else if (kind === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+          tone(frequency, frequency * 1.012, now + index * 0.105, 0.34, index === 3 ? 0.026 : 0.021, 'sine');
+        });
+        tone(1568, 1318, now + 0.28, 0.48, 0.006, 'triangle');
+      } else if (kind === 'fail') {
+        tone(310, 226, now, 0.24, 0.022, 'sine');
+        tone(196, 146, now + 0.13, 0.34, 0.019, 'sine');
+        tone(98, 82, now + 0.18, 0.38, 0.012, 'triangle');
       }
-      gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.exponentialRampToValueAtTime(volume, startAt + Math.min(0.025, duration * 0.18));
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
-      osc.connect(gain);
-      gain.connect(master);
-      osc.start(startAt);
-      osc.stop(startAt + duration + 0.015);
+      const total = kind === 'start' ? 2.8 : kind === 'win' ? 0.9 : kind === 'fail' ? 0.62 : 0.18;
+      master.gain.setValueAtTime(0.72, now);
+      master.gain.setValueAtTime(0.72, now + Math.max(0.02, total - 0.08));
+      master.gain.exponentialRampToValueAtTime(0.0001, now + total);
+      window.setTimeout(() => { try { master.disconnect(); } catch (_) {} }, Math.ceil((total + 0.25) * 1000));
     };
-
-    if (kind === 'select') {
-      tone(690, 430, now, 0.12, 0.026, 'sine');
-      tone(1480, 920, now + 0.004, 0.075, 0.009, 'triangle');
-    } else if (kind === 'start') {
-      // A restrained, rising glassy synth sweep — never a harsh casino-style alarm.
-      tone(118, 196, now, 2.45, 0.027, 'sine');
-      tone(294, 587, now + 0.025, 2.15, 0.012, 'triangle');
-      tone(880, 1320, now + 0.08, 1.25, 0.0045, 'sine');
-      [0.18, 0.56, 1.02, 1.55, 2.12].forEach((offset, index) => {
-        tone(520 + index * 72, 760 + index * 84, now + offset, 0.16, 0.0065, 'sine');
-      });
-    } else if (kind === 'win') {
-      [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
-        const at = now + index * 0.105;
-        tone(frequency, frequency * 1.012, at, 0.34, index === 3 ? 0.026 : 0.021, 'sine');
-      });
-      tone(1568, 1318, now + 0.28, 0.48, 0.006, 'triangle');
-    } else if (kind === 'fail') {
-      tone(310, 226, now, 0.24, 0.022, 'sine');
-      tone(196, 146, now + 0.13, 0.34, 0.019, 'sine');
-      tone(98, 82, now + 0.18, 0.38, 0.012, 'triangle');
-    }
-    const total = kind === 'start' ? 2.8 : kind === 'win' ? 0.9 : kind === 'fail' ? 0.62 : 0.18;
-    master.gain.setValueAtTime(0.72, now);
-    master.gain.setValueAtTime(0.72, now + Math.max(0.02, total - 0.08));
-    master.gain.exponentialRampToValueAtTime(0.0001, now + total);
-    setTimeout(() => { try { master.disconnect(); } catch (_) {} }, Math.ceil((total + 0.2) * 1000));
+    if (ctx.state === 'running') schedule();
+    else ctx.resume().then(schedule).catch(() => {});
   } catch (_) {}
 }
 
+// Unlock audio on the first real interaction. This is required by iOS Safari
+// and Telegram's embedded browser before any later game sound can be heard.
+function unlockUpgradeAudioFromGesture() {
+  if (!soundEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioContext = audioContext || new Ctx();
+    if (audioContext.state === 'suspended') {
+      const ctx = audioContext;
+      ctx.resume().then(() => {
+        if (ctx.state !== 'running') return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.00001, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.008);
+        window.setTimeout(() => { try { gain.disconnect(); } catch (_) {} }, 40);
+      }).catch(() => {});
+    }
+  } catch (_) {}
+}
+['pointerdown', 'touchend', 'keydown'].forEach(eventName => {
+  document.addEventListener(eventName, unlockUpgradeAudioFromGesture, { capture: true, passive: true });
+});
 
 const S=b=>`<svg class="ic" viewBox="0 0 64 64" fill="none" stroke="#0a0c12" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${b}</svg>`;
 const chest=(a,b)=>`<svg class="ic case-chest-art" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">

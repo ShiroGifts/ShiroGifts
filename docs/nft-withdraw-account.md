@@ -1,28 +1,19 @@
 # NFT withdrawal account setup
 
-The NFT withdrawal flow verifies that the same Telegram user who opened the Mini App has sent a private message to the configured owner account. The listener only records the sender's Telegram ID and timestamps; it does not store message text.
+The owner connects `@withdrawEasy` from the ShiroGifts owner tools. Telegram login codes and the optional two-step verification password are entered only in the authenticated Mini App setup panel; they are not sent to ChatGPT or written to application logs.
 
-## Required Railway variables
+## One-time preparation
 
-Set these on the ShiroGifts production service:
+1. Open https://my.telegram.org and sign in with the phone number belonging to `@withdrawEasy`.
+2. Open **API development tools** and create an application if you have not already.
+3. In the ShiroGifts owner tools, enter the resulting API ID and API Hash, the account phone number in international format, and press **Отправить код Telegram**.
+4. Enter the code received from Telegram. If the account uses two-step verification, enter its password in the optional field.
+5. The server verifies that the logged-in username is exactly `@withdrawEasy`. The API credentials and MTProto session are encrypted with AES-256-GCM before being stored in PostgreSQL. Only the encrypted values are persisted; the code and password are not stored.
 
-- `TG_ACCOUNT_API_ID` — API ID from https://my.telegram.org
-- `TG_ACCOUNT_API_HASH` — API Hash from https://my.telegram.org
-- `TG_ACCOUNT_SESSION` — session string generated locally by the helper below
-- `WITHDRAW_ACCOUNT_USERNAME` — `withdrawEasy` (without the @)
+The Railway service needs one 32-byte base64 encryption key in `WITHDRAW_SESSION_ENCRYPTION_KEY`. It must remain unchanged after setup; changing it makes the saved encrypted session unreadable. The app will not enable NFT withdrawals until the account has been connected successfully.
 
-Do not commit the session string or send it in chat. Anyone with the session string can control the Telegram account.
+## Player flow
 
-## Generate the session locally
+A player taps Withdraw on an NFT, opens `@withdrawEasy`, sends any private message, returns to ShiroGifts, and taps Withdraw again. The server matches the incoming Telegram sender ID with the Mini App user's Telegram ID before creating the existing NFT withdrawal request.
 
-1. Install dependencies from the repository root with `npm install`.
-2. Put `TG_ACCOUNT_API_ID`, `TG_ACCOUNT_API_HASH`, and `WITHDRAW_ACCOUNT_USERNAME=withdrawEasy` in your local `.env`.
-3. Run `npm run create:withdraw-session`.
-4. Sign in to the Telegram account and confirm that the helper prints `@withdrawEasy`.
-5. Copy the printed session string directly into Railway's `TG_ACCOUNT_SESSION` variable. Never add it to `.env.example`, Git, an issue, or a chat message.
-
-After all four variables are present, deploy this branch. The server verifies the logged-in username at startup. NFT withdrawals stay unavailable if the account is not configured or the session does not authenticate as the expected username; ordinary gift withdrawals are unaffected.
-
-## User flow
-
-The player taps Withdraw on an NFT, opens `@withdrawEasy`, sends any private message, returns to ShiroGifts, and taps Withdraw again. The server matches the incoming Telegram sender ID with the Mini App user's Telegram ID before creating the existing NFT withdrawal request.
+Ordinary gift withdrawals continue through their existing path and do not depend on this account.

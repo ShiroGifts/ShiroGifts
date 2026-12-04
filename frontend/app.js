@@ -373,7 +373,6 @@ function playUpgradeSpinSound(durationMs, pointer) {
     if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
     let previousAngle = null;
     let accumulated = 0;
-    let lastTickAt = 0;
     const step = 30; // one classic roulette click per 30 degrees of actual pointer travel
     const tick = (volume) => {
       const at = ctx.currentTime;
@@ -415,14 +414,11 @@ function playUpgradeSpinSound(durationMs, pointer) {
         else if (delta > 180) delta -= 360;
         if (delta > 0) {
           accumulated += delta;
-          const now = performance.now();
           while (accumulated >= step) {
             accumulated -= step;
-            const elapsed = now - lastTickAt;
             // Slightly fuller click while moving quickly, softer as the wheel settles.
             const volume = Math.max(0.012, Math.min(0.038, 0.012 + delta * 0.0007));
             tick(volume);
-            lastTickAt = now;
           }
         }
       }

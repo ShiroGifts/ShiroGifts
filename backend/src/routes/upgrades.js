@@ -102,8 +102,6 @@ router.post('/upgrade', async (req, res) => {
       [requestId, telegramId, inventoryId, targetKey, chance, success, createdInventoryId, doubleReward, secondCreatedInventoryId, x2Available, x2Chance]
     );
     await client.query('COMMIT');
-    if (success) {
-    }
     res.json({ ok: true, success, chance, inventoryId: createdInventoryId, doubleReward, secondInventoryId: secondCreatedInventoryId, x2Available, x2Chance, superMode, superModeApplied, superModeThreshold: 1000, superModeMultiplier: 2 });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});

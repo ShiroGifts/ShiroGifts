@@ -23,11 +23,11 @@ router.get('/admin/telegram-account/status', async (req, res) => {
 router.post('/admin/telegram-account/start', async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ ok: false, error: 'admin_only' });
   try {
-    const result = await beginAccountLogin(String(req.telegramUser.id), req.body?.phoneNumber);
+    const result = await beginAccountLogin(String(req.telegramUser.id), req.body);
     res.set('Cache-Control', 'no-store');
     res.json({ ok: true, ...result });
   } catch (error) {
-    const known = ['withdrawal_account_setup_not_configured', 'invalid_phone_number'];
+    const known = ['withdrawal_encryption_key_missing', 'invalid_telegram_api_credentials', 'invalid_phone_number'];
     const code = known.includes(error.message) ? error.message : 'telegram_code_request_failed';
     console.error('[ADMIN TELEGRAM LOGIN START ERROR]', code);
     res.status(400).json({ ok: false, error: code });

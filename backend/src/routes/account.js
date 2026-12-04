@@ -19,15 +19,21 @@ router.get('/me', async (req, res) => {
       [id]
     );
     const profile = await client.query('SELECT age_confirmed_at FROM users WHERE telegram_id = $1', [id]);
-    const referrals = await client.query(
-      `SELECT (SELECT COUNT(*)::int FROM referrals WHERE referrer_telegram_id = $1) +
-              COALESCE((SELECT bonus_count FROM referral_bonus_credits WHERE telegram_id = $1), 0) AS count`, [id]
-    );
+    let referralsCount = 0;
+    try {
+      const referrals = await client.query(
+        `SELECT (SELECT COUNT(*)::int FROM referrals WHERE referrer_telegram_id = $1) +
+                COALESCE((SELECT bonus_count FROM referral_bonus_credits WHERE telegram_id = $1), 0) AS count`, [id]
+      );
+      referralsCount = Number(referrals.rows[0]?.count) || 0;
+    } catch (error) {
+      console.error('[ACCOUNT REFERRALS ERROR]', error.code || error.message);
+    }
     res.json({
       ok: true,
       user: { id, firstName: req.telegramUser.first_name || '', username: req.telegramUser.username || null },
       ageConfirmed: !!profile.rows[0]?.age_confirmed_at,
-      referralsCount: Number(referrals.rows[0].count) || 0,
+      referralsCount,
       balance: Number(wallet.rows[0].balance),
       inventory: items.rows
     });
@@ -145,7 +151,7 @@ router.post('/age/confirm', async (req, res) => {
   }
   try {
     await pool.query(
-      'UPDATE users SET age_confirmed_at = COALESCE(age_confirmed_at, NOW()) WHERE telegram_id = $1',
+      'INSERT INTO users (telegram_id, age_confirmed_at) VALUES ($1, NOW()) ON CONFLICT (telegram_id) DO UPDATE SET age_confirmed_at = COALESCE(users.age_confirmed_at, NOW())',
       [String(req.telegramUser.id)]
     );
     res.json({ ok: true, ageConfirmed: true });

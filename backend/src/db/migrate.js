@@ -27,11 +27,6 @@ async function migrate() {
     CREATE INDEX IF NOT EXISTS withdrawal_account_links_last_message_idx
       ON withdrawal_account_links(last_message_at);
 
-    CREATE TABLE IF NOT EXISTS referral_bonus_credits (
-      telegram_id BIGINT PRIMARY KEY REFERENCES users(telegram_id),
-      bonus_count INTEGER NOT NULL DEFAULT 0 CHECK (bonus_count BETWEEN 0 AND 5),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
     CREATE TABLE IF NOT EXISTS inventory (
       id BIGSERIAL PRIMARY KEY,
       telegram_id BIGINT NOT NULL REFERENCES users(telegram_id),

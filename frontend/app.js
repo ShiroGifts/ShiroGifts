@@ -410,7 +410,7 @@ function playUpgradeSpinSound(durationMs, pointer) {
       const transform = getComputedStyle(pointer).transform;
       let angle = 0;
       if (transform && transform !== 'none') {
-        const match = transform.match(/^matrix(3d)?\\(([^)]+)\\)$/);
+        const match = transform.match(/^matrix(3d)?\(([^)]+)\)$/);
         if (match) {
           const values = match[2].split(',').map(Number);
           angle = Math.atan2(values[1], values[0]) * 180 / Math.PI;

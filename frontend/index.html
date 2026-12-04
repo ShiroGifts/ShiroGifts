@@ -3978,7 +3978,7 @@ function openCase(caseId, preserveCount = false) {
   document.getElementById('previewTitle').textContent = c.name;
   const previewArt = document.getElementById('previewArt');
   previewArt.className = 'case-preview-art tier-' + c.id;
-  previewArt.innerHTML = imageAsset(c.id === 'figurines' ? FIGURINES_CASE_ART : CHEST_ART, c.id === 'figurines' ? 'Серебряный чемодан с фигурками' : 'Сундук ' + c.name);
+  previewArt.innerHTML = imageAsset(c.id === 'figurines' ? FIGURINES_CASE_ART : c.id === 'silver' ? SILVER_CASE_ART + '?v=2' : CHEST_ART, c.id === 'figurines' ? 'Серебряный чемодан с фигурками' : c.id === 'silver' ? 'Серебряный чемодан с часами и фигуркой' : 'Сундук ' + c.name);
   const previewTotal = c.price * selectedCaseCount;
   document.getElementById('previewPrice').textContent = money(previewTotal);
   const fastToggle = document.getElementById('caseFastOpenToggle');
@@ -7034,6 +7034,14 @@ body:has(#page-crash.active) #page-crash.active {
 @media(prefers-reduced-motion:reduce){#page-mines .mines-ton-bet-menu{animation:none}}
 </style>
 
+
+<style id="silver-case-art-original-colors">
+/* The uploaded silver suitcase artwork already has its intended colors. */
+.case-card.tier-silver .gift-img img,
+.case-preview-art.tier-silver img{filter:none!important;}
+.case-card.tier-silver .gift-img img{width:100%!important;height:100%!important;object-fit:contain!important;}
+.case-preview-art.tier-silver img{width: min(260px, 78vw)!important;height:190px!important;object-fit:contain!important;}
+</style>
 </body>
 
 <style id="shiro-crash-cashout-spacing">

@@ -59,7 +59,10 @@ router.post('/upgrade', async (req, res) => {
       await client.query('ROLLBACK');
       return res.status(400).json({ ok: false, error: 'invalid_upgrade_pair' });
     }
-    const chance = Math.min(0.9, (fromValue / target.value) * 0.9);
+    const superMode = (await client.query("SELECT value FROM app_settings WHERE key = 'supermode_promo_enabled'")).rows[0]?.value === 'true';
+    const baseChance = Math.min(0.9, (fromValue / target.value) * 0.9);
+    const superModeApplied = superMode && Number(target.value) >= 1000;
+    const chance = Math.min(0.9, baseChance * (superModeApplied ? 2 : 1));
     const MIN_UPGRADE_CHANCE = 0.005; // 0.5% minimum
     if (chance < MIN_UPGRADE_CHANCE) {
       await client.query('ROLLBACK');
@@ -103,7 +106,7 @@ router.post('/upgrade', async (req, res) => {
     if (success) {
       notifyAdminGift({ telegramId, username: req.telegramUser.username, firstName: req.telegramUser.first_name, itemName: target.name + (doubleReward ? ' ×2' : ''), source: 'Успешный апгрейд', inventoryId: createdInventoryId }).catch(() => {});
     }
-    res.json({ ok: true, success, chance, inventoryId: createdInventoryId, doubleReward, secondInventoryId: secondCreatedInventoryId, x2Available, x2Chance });
+    res.json({ ok: true, success, chance, inventoryId: createdInventoryId, doubleReward, secondInventoryId: secondCreatedInventoryId, x2Available, x2Chance, superMode, superModeApplied, superModeThreshold: 1000, superModeMultiplier: 2 });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('[UPGRADE ERROR]', error.code || error.message);

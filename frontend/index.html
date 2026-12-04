@@ -3900,7 +3900,7 @@ function renderCases() {
     return `
       <div class="case-card tier-${c.id}" onclick="openCase('${c.id}')">
         ${tag}
-        <div class="gift-img">${imageAsset(c.id === 'figurines' ? FIGURINES_CASE_ART : c.id === 'silver' ? SILVER_CASE_ART : CHEST_ART, c.id === 'figurines' ? 'Серебряный чемодан с фигурками' : c.id === 'silver' ? 'Серебряный чемодан с часами и фигуркой' : 'Сундук ' + c.name)}</div>
+        <div class="gift-img">${imageAsset(c.id === 'figurines' ? FIGURINES_CASE_ART : c.id === 'silver' ? SILVER_CASE_ART + '?v=2' : CHEST_ART, c.id === 'figurines' ? 'Серебряный чемодан с фигурками' : c.id === 'silver' ? 'Серебряный чемодан с часами и фигуркой' : 'Сундук ' + c.name)}</div>
         <div class="name">${c.name}</div>
         <div class="price">${money(c.price)}</div>
         ${nftHint}

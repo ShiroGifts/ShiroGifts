@@ -5021,14 +5021,17 @@ async function loadMinesState(){
 async function startMinesGame(){
   if(!ageConfirmed)return toast('Сначала подтвердите возраст 18+.',true);
   if(minesBusy||minesGame?.status==='active')return;
+  const selectedGift=inventory.find(item=>String(item.uid)===String(minesSelectedGiftUid)&&item.status==='owned');
+  const giftMode=!!selectedGift;
   const entered=Number(String(document.getElementById('minesBetInput')?.value||'').replace(',','.'));
-  const betStars=currencyMode==='TON'?Math.round(entered*STARS_PER_TON):Math.round(entered);
+  const betStars=giftMode?0:(currencyMode==='TON'?Math.round(entered*STARS_PER_TON):Math.round(entered));
   const mineCount=Number(document.getElementById('minesCountSelect')?.value||5);
-  if(!Number.isFinite(entered)||entered<=0||!Number.isSafeInteger(betStars)||betStars<1||betStars>10000||(currencyMode==='TON'&&Math.abs(entered-betStars/STARS_PER_TON)>0.000001))return toast('Ставка должна быть от 1 Star (0,01 TON) до 10000 Stars.',true);
+  if(!giftMode&&(!Number.isFinite(entered)||entered<=0||!Number.isSafeInteger(betStars)||betStars<1||betStars>10000||(currencyMode==='TON'&&Math.abs(entered-betStars/STARS_PER_TON)>0.000001)))return toast('Ставка должна быть от 1 Star (0,01 TON) до 10000 Stars.',true);
+  if(!giftMode&&minesSelectedGiftUid)return toast('Выбери подарок заново из инвентаря.',true);
   minesTonBetOpen=false;
   minesBusy=true;renderMinesUI();
   try{
-    const data=await apiRequest('/api/mines/start',{method:'POST',body:JSON.stringify({betStars,mineCount})});
+    const data=await apiRequest('/api/mines/start',{method:'POST',body:JSON.stringify({betStars,mineCount,...(giftMode?{inventoryId:selectedGift.uid}:{})})});
     minesGame=data.game;await loadAccount();renderMinesUI();haptic('light');toast('Игра началась! Мины уже зафиксированы.');
   }catch(error){
     const messages={insufficient_balance:'Недостаточно средств на балансе.',mines_game_active:'У тебя уже есть незавершённая игра.',invalid_mines_bet:'Некорректная сумма ставки.',invalid_mine_count:'Выбери от 3 до 10 мин.'};
@@ -7565,3 +7568,4 @@ body:has(#page-crash.active) #page-crash.active{
 #page-mines .mines-gift-option small{color:#9db6d9;font-size:10px}
 #page-mines .mines-gift-empty{grid-column:1/-1;padding:20px 8px;text-align:center;color:#9aa8bf;font-size:12px}
 </style>
+<style id="mines-choice-compact-20">#page-mines .mines-currency-choice{transform:scale(.8);transform-origin:center;min-width:0}#page-mines .mines-currency-actions{gap:10px}</style>

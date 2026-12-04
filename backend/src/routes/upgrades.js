@@ -3,7 +3,6 @@ const { randomInt } = require('node:crypto');
 const { pool } = require('../db/pool');
 const { requireTelegramUser, requireAgeConfirmed } = require('../telegram/auth');
 const { GIFT_DATA } = require('../game/cases');
-const { notifyAdminGift } = require('../telegram/notifications');
 
 const router = express.Router();
 router.use(requireTelegramUser, requireAgeConfirmed);
@@ -104,7 +103,6 @@ router.post('/upgrade', async (req, res) => {
     );
     await client.query('COMMIT');
     if (success) {
-      notifyAdminGift({ telegramId, username: req.telegramUser.username, firstName: req.telegramUser.first_name, itemName: target.name + (doubleReward ? ' ×2' : ''), source: 'Успешный апгрейд', inventoryId: createdInventoryId }).catch(() => {});
     }
     res.json({ ok: true, success, chance, inventoryId: createdInventoryId, doubleReward, secondInventoryId: secondCreatedInventoryId, x2Available, x2Chance, superMode, superModeApplied, superModeThreshold: 1000, superModeMultiplier: 2 });
   } catch (error) {

@@ -268,69 +268,64 @@ function playUpgradeSound(kind) {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
-    audioContext = audioContext || new Ctx();
+    if (!audioContext || audioContext.state === 'closed') audioContext = new Ctx();
     const ctx = audioContext;
-    const schedule = () => {
-      if (!soundEnabled || ctx.state !== 'running') return;
-      const now = ctx.currentTime;
-      const master = ctx.createGain();
-      master.gain.setValueAtTime(0.9, now);
-      master.connect(ctx.destination);
-      const tone = (frequency, endFrequency, startAt, duration, volume, type = 'sine') => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(Math.max(1, frequency), startAt);
-        if (endFrequency && endFrequency !== frequency) {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), startAt + duration);
-        }
-        gain.gain.setValueAtTime(0.0001, startAt);
-        gain.gain.exponentialRampToValueAtTime(volume, startAt + Math.min(0.02, duration * 0.16));
-        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
-        osc.connect(gain);
-        gain.connect(master);
-        osc.start(startAt);
-        osc.stop(startAt + duration + 0.02);
-      };
-      if (kind === 'select') {
-        // Bright, audible glass click when either gift slot is chosen.
-        tone(720, 470, now, 0.14, 0.055, 'sine');
-        tone(1580, 980, now + 0.006, 0.09, 0.022, 'triangle');
-      } else if (kind === 'start') {
-        // Smooth rising liquid-electronic launch cue.
-        tone(118, 196, now, 2.45, 0.052, 'sine');
-        tone(294, 587, now + 0.025, 2.15, 0.026, 'triangle');
-        tone(880, 1320, now + 0.08, 1.25, 0.012, 'sine');
-        [0.18, 0.56, 1.02, 1.55, 2.12].forEach((offset, index) => {
-          tone(520 + index * 72, 760 + index * 84, now + offset, 0.16, 0.015, 'sine');
-        });
-      } else if (kind === 'win') {
-        // Clear ascending success chime.
-        [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
-          tone(frequency, frequency * 1.012, now + index * 0.105, 0.34, index === 3 ? 0.052 : 0.042, 'sine');
-        });
-        tone(1568, 1318, now + 0.28, 0.48, 0.014, 'triangle');
-      } else if (kind === 'fail') {
-        // Distinct muted descending failure cue.
-        tone(310, 226, now, 0.24, 0.045, 'sine');
-        tone(196, 146, now + 0.13, 0.34, 0.04, 'sine');
-        tone(98, 82, now + 0.18, 0.38, 0.025, 'triangle');
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.82, now);
+    master.connect(ctx.destination);
+
+    const tone = (frequency, endFrequency, offset, duration, volume, type = 'sine') => {
+      const startAt = now + offset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(1, frequency), startAt);
+      if (endFrequency && endFrequency !== frequency) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), startAt + duration);
       }
-      const total = kind === 'start' ? 2.8 : kind === 'win' ? 0.9 : kind === 'fail' ? 0.62 : 0.18;
-      master.gain.setValueAtTime(0.9, now);
-      master.gain.setValueAtTime(0.9, now + Math.max(0.02, total - 0.08));
-      master.gain.exponentialRampToValueAtTime(0.0001, now + total);
-      window.setTimeout(() => { try { master.disconnect(); } catch (_) {} }, Math.ceil((total + 0.25) * 1000));
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(volume, startAt + Math.min(0.025, duration * 0.18));
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(startAt);
+      osc.stop(startAt + duration + 0.025);
     };
-    if (ctx.state === 'running') {
-      schedule();
-    } else {
-      // Resume from the click-unlocked context, then schedule only after it is actually running.
-      ctx.resume().then(() => {
-        if (ctx.state === 'running') schedule();
-      }).catch(() => {});
+
+    // Schedule immediately during the user's tap. If iOS has suspended the
+    // context, the nodes remain queued and become audible as soon as resume succeeds.
+    if (kind === 'select') {
+      tone(740, 520, 0, 0.16, 0.16, 'sine');
+      tone(1480, 1040, 0.012, 0.12, 0.075, 'triangle');
+    } else if (kind === 'start') {
+      tone(130, 210, 0, 2.35, 0.13, 'sine');
+      tone(294, 587, 0.025, 2.1, 0.085, 'triangle');
+      tone(880, 1320, 0.08, 1.2, 0.045, 'sine');
+      [0.18, 0.56, 1.02, 1.55, 2.05].forEach((offset, index) => {
+        tone(520 + index * 72, 760 + index * 84, offset, 0.18, 0.06, 'sine');
+      });
+    } else if (kind === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+        tone(frequency, frequency * 1.012, index * 0.11, 0.36, 0.13, 'sine');
+      });
+      tone(1568, 1318, 0.3, 0.5, 0.055, 'triangle');
+    } else if (kind === 'fail') {
+      tone(310, 226, 0, 0.26, 0.13, 'sine');
+      tone(196, 146, 0.14, 0.36, 0.11, 'sine');
+      tone(98, 82, 0.19, 0.4, 0.07, 'triangle');
     }
-  } catch (_) {}
+
+    const total = kind === 'start' ? 2.65 : kind === 'win' ? 0.95 : kind === 'fail' ? 0.7 : 0.22;
+    master.gain.setValueAtTime(0.82, now + Math.max(0.03, total - 0.09));
+    master.gain.exponentialRampToValueAtTime(0.0001, now + total);
+    const resumed = ctx.resume();
+    if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+    window.setTimeout(() => { try { master.disconnect(); } catch (_) {} }, Math.ceil((total + 0.35) * 1000));
+  } catch (error) {
+    // Audio is non-critical: never interrupt the upgrade flow if a device blocks it.
+    console.warn('[ShiroGifts] Upgrade audio unavailable:', error);
+  }
 }
 
 // Unlock/recover Web Audio on every genuine user gesture. Some iOS WebViews report
@@ -340,23 +335,10 @@ function unlockUpgradeAudioFromGesture() {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
-    audioContext = audioContext || new Ctx();
+    if (!audioContext || audioContext.state === 'closed') audioContext = new Ctx();
     const ctx = audioContext;
     const resumed = ctx.resume();
-    if (resumed && typeof resumed.then === 'function') {
-      resumed.then(() => {
-        if (ctx.state !== 'running') return;
-        // A near-silent priming tone warms up the output route on mobile WebViews.
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.00001, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.012);
-        window.setTimeout(() => { try { gain.disconnect(); } catch (_) {} }, 50);
-      }).catch(() => {});
-    }
+    if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
   } catch (_) {}
 }
 

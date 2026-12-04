@@ -307,17 +307,37 @@ function playUpgradeSound(kind) {
         tone(520 + index * 72, 760 + index * 84, offset, 0.18, 0.06, 'sine');
       });
     } else if (kind === 'win') {
-      [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
-        tone(frequency, frequency * 1.012, index * 0.11, 0.36, 0.13, 'sine');
+      // Original firework-like win: a rising celebratory chime plus three soft
+      // sparkling bursts. No external recording or platform-specific audio file.
+      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((frequency, index) => {
+        tone(frequency, frequency * 1.018, index * 0.085, 0.42, 0.105, 'sine');
       });
-      tone(1568, 1318, 0.3, 0.5, 0.055, 'triangle');
+      tone(1568, 2093, 0.34, 0.62, 0.065, 'triangle');
+      const burst = (offset, peak) => {
+        const length = Math.max(1, Math.floor(ctx.sampleRate * 0.22));
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.2);
+        const source = ctx.createBufferSource();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        source.buffer = buffer;
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(1800, now + offset);
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(peak, now + offset + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.22);
+        source.connect(filter); filter.connect(gain); gain.connect(master);
+        source.start(now + offset); source.stop(now + offset + 0.23);
+      };
+      burst(0.12, 0.075); burst(0.38, 0.06); burst(0.68, 0.045);
     } else if (kind === 'fail') {
       tone(310, 226, 0, 0.26, 0.13, 'sine');
       tone(196, 146, 0.14, 0.36, 0.11, 'sine');
       tone(98, 82, 0.19, 0.4, 0.07, 'triangle');
     }
 
-    const total = kind === 'start' ? 2.65 : kind === 'win' ? 0.95 : kind === 'fail' ? 0.7 : 0.22;
+    const total = kind === 'start' ? 2.65 : kind === 'win' ? 1.25 : kind === 'fail' ? 0.7 : 0.22;
     master.gain.setValueAtTime(baseVolume, now + Math.max(0.03, total - 0.09));
     master.gain.exponentialRampToValueAtTime(0.0001, now + total);
     const resumed = ctx.resume();
@@ -333,49 +353,84 @@ function playUpgradeSound(kind) {
 // Its duration follows the wheel's actual transition duration, including fast mode.
 // Classic, restrained roulette ticks. The cadence accelerates with the wheel and
 // ends just before the wheel stops; no sustained synth pad or electronic sweep.
-function playUpgradeSpinSound(durationMs) {
-  if (!soundEnabled) return;
+// Mechanical roulette sound follows the pointer's real rendered rotation.
+// Each click is emitted only when the pointer crosses the same angular step,
+// so the cadence naturally slows with the CSS easing curve.
+let upgradeSpinAudioFrame = 0;
+function stopUpgradeSpinSound() {
+  if (upgradeSpinAudioFrame) cancelAnimationFrame(upgradeSpinAudioFrame);
+  upgradeSpinAudioFrame = 0;
+}
+function playUpgradeSpinSound(durationMs, pointer) {
+  stopUpgradeSpinSound();
+  if (!soundEnabled || !pointer) return;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     if (!audioContext || audioContext.state === 'closed') audioContext = new Ctx();
     const ctx = audioContext;
-    const now = ctx.currentTime;
-    const duration = Math.max(0.5, Number(durationMs) / 1000 || 8.5);
-    const count = duration < 3 ? 17 : 34;
-    const noiseBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.045), ctx.sampleRate);
-    const samples = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length);
-
-    for (let i = 0; i < count; i++) {
-      const p = i / Math.max(1, count - 1);
-      const offset = duration * (0.025 + 0.91 * (1 - Math.pow(1 - p, 2)));
-      const at = now + offset;
-      const source = ctx.createBufferSource();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-      source.buffer = noiseBuffer;
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1450 + p * 420, at);
-      filter.Q.setValueAtTime(0.8, at);
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(0.032 + p * 0.012, at + 0.003);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.032);
-      source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
-      source.start(at); source.stop(at + 0.04);
-
-      const body = ctx.createOscillator();
-      const bodyGain = ctx.createGain();
-      body.type = 'sine';
-      body.frequency.setValueAtTime(185 + p * 35, at);
-      bodyGain.gain.setValueAtTime(0.0001, at);
-      bodyGain.gain.exponentialRampToValueAtTime(0.018, at + 0.002);
-      bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.026);
-      body.connect(bodyGain); bodyGain.connect(ctx.destination);
-      body.start(at); body.stop(at + 0.03);
-    }
     const resumed = ctx.resume();
     if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+    let previousAngle = null;
+    let accumulated = 0;
+    let lastTickAt = 0;
+    const step = 30; // one classic roulette click per 30 degrees of actual pointer travel
+    const tick = (volume) => {
+      const at = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const body = ctx.createOscillator();
+      const bodyGain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1180, at);
+      osc.frequency.exponentialRampToValueAtTime(760, at + 0.018);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(volume, at + 0.0015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.024);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(at); osc.stop(at + 0.026);
+      body.type = 'sine';
+      body.frequency.setValueAtTime(205, at);
+      body.frequency.exponentialRampToValueAtTime(135, at + 0.022);
+      bodyGain.gain.setValueAtTime(0.0001, at);
+      bodyGain.gain.exponentialRampToValueAtTime(volume * 0.48, at + 0.002);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.027);
+      body.connect(bodyGain); bodyGain.connect(ctx.destination);
+      body.start(at); body.stop(at + 0.029);
+    };
+    const frame = () => {
+      if (!pointer.isConnected || !soundEnabled) { stopUpgradeSpinSound(); return; }
+      const transform = getComputedStyle(pointer).transform;
+      let angle = 0;
+      if (transform && transform !== 'none') {
+        const values = transform.match(/matrix\\(([^)]+)\\)/);
+        if (values) {
+          const parts = values[1].split(',').map(Number);
+          angle = Math.atan2(parts[1], parts[0]) * 180 / Math.PI;
+        }
+      }
+      if (previousAngle !== null) {
+        let delta = angle - previousAngle;
+        if (delta < -180) delta += 360;
+        else if (delta > 180) delta -= 360;
+        if (delta > 0) {
+          accumulated += delta;
+          const now = performance.now();
+          while (accumulated >= step) {
+            accumulated -= step;
+            const elapsed = now - lastTickAt;
+            // Slightly fuller click while moving quickly, softer as the wheel settles.
+            const volume = Math.max(0.012, Math.min(0.038, 0.012 + delta * 0.0007));
+            tick(volume);
+            lastTickAt = now;
+          }
+        }
+      }
+      previousAngle = angle;
+      upgradeSpinAudioFrame = requestAnimationFrame(frame);
+    };
+    upgradeSpinAudioFrame = requestAnimationFrame(frame);
+    window.setTimeout(stopUpgradeSpinSound, Math.max(500, Number(durationMs) + 180));
   } catch (error) {
     console.warn('[ShiroGifts] Upgrade spin audio unavailable:', error);
   }
@@ -2325,7 +2380,7 @@ async function doUpgrade() {
     const wheel = document.getElementById('wheel');
     const chanceEl = document.getElementById('chanceVal');
     const spin = {ms:upgradeLightningEnabled ? 2125 : 8500,turns:12,ease:'cubic-bezier(.08,.72,.12,1)'}; // Молния ускоряет то же азартное вращение ровно в 4 раза.
-    playUpgradeSpinSound(spin.ms);
+
     const x2Available=!!result.x2Available,doubleReward=!!result.doubleReward;
     renderUpgradeWheelSecret(chance,x2Available);
     // Restore the yellow success sector to the real calculated probability.
@@ -2349,10 +2404,12 @@ async function doUpgrade() {
     void pointer.offsetWidth;
     pointer.style.transition = `transform ${spin.ms}ms ${spin.ease}`;
     pointer.style.transform = `rotate(${finalRotation}deg)`;
+    playUpgradeSpinSound(spin.ms, pointer);
     await new Promise(resolve => setTimeout(resolve, spin.ms + 100));
     // Keep the pointer on the exact result angle after the animation.
     // It is returned to the top only when the next spin is initiated.
     pointer.style.transition = 'none';
+    stopUpgradeSpinSound();
     if (wheelCenter) { wheelCenter.replaceChildren(); wheelCenter.classList.remove('has-gift'); }
 
     pointer.classList.toggle('fail', !success);

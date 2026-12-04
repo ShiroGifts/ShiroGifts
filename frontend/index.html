@@ -1657,7 +1657,7 @@ body, body * {
 .nav{
   position:fixed!important;left:50%!important;right:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;
   transform:translateX(-50%)!important;width:calc(100% - 24px)!important;max-width:560px!important;
-  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;
   padding:7px!important;border:1px solid rgba(255,255,255,.17)!important;border-radius:25px!important;
   background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 48%,rgba(15,22,38,.48))!important;
   box-shadow:0 10px 35px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.14)!important;
@@ -2427,29 +2427,6 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 </div>
 
 <div class="page active" id="page-cases">
-  <div class="hero-panel">
-    <div class="hero-kicker">ShiroGifts · Telegram gifts</div>
-    <div class="hero-title">Твой следующий<br>редкий подарок?</div>
-    <div class="hero-copy">Открывай кейсы, лови редкие Telegram-подарки и собирай коллекцию. Возможно, именно тебе выпадет тот самый легендарный дроп.</div>
-    <div class="hero-actions">
-      <button class="hero-cta" onclick="document.getElementById('casesGrid').scrollIntoView({behavior:'smooth',block:'start'})">Найти свой подарок&nbsp; ↘</button>
-    </div>
-    <div class="hero-case-scene" aria-label="Plush Pepe вылетает из открывающегося кейса">
-      <span class="hero-scene-glow"></span>
-      <span class="hero-scene-spark hero-scene-spark-a">✦</span>
-      <span class="hero-scene-spark hero-scene-spark-b">✧</span>
-      <div class="hero-case-chest">
-        <span class="hero-chest-light"></span>
-        <span class="hero-chest-lid"></span>
-        <span class="hero-chest-body"><i></i><i></i><i></i></span>
-        <span class="hero-chest-lock">✦</span>
-      </div>
-      <span class="hero-plush-pepe">
-        <img src="https://cdn.jsdelivr.net/gh/ssamy2/TG_Photos@main/webp/by_name/plush_pepe.webp" alt="Plush Pepe" loading="eager" decoding="async">
-      </span>
-      <span class="hero-gift-caption">PLUSH PEPE · JACKPOT</span>
-    </div>
-  </div>
   <div class="section-title">Выбери свой кейс</div>
   <div class="cases-grid" id="casesGrid"></div>
 </div>
@@ -2699,6 +2676,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
   <div class="nav-item" data-page="mines" onclick="switchPage('mines')"><span class="icon mines-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.9 5.2 18 2.8l2.1 1.8-2.5 2.8a9.3 9.3 0 1 1-1.7-2.2ZM18.5 2l1.2-1.2 2.1 1.8-1.2 1.3L18.5 2Z"/></svg></span>Мины</div>
   <div class="nav-item" data-page="promo" onclick="switchPage('promo')"><span class="icon" data-ic="promo"></span>Промокод</div>
   <div class="nav-item" data-page="upgrade" onclick="switchPage('upgrade')"><span class="icon" data-ic="up"></span>Апгрейд</div>
+  <div id="age-disclaimer" class="age-disclaimer">Пользуясь этим приложением, вы подтверждаете, что вам более 18 лет.</div>
 </div>
 
 <div class="upgrade-picker-backdrop" id="upgradePickerBackdrop" onclick="closeUpgradePicker()">
@@ -3797,7 +3775,7 @@ async function loadDailyNameRewardStatus() {
       text.textContent = 'Добавь @ShiroGiftsBot в отображаемое имя Telegram (именно имя, не @username), затем нажми «Проверить ник».';
       button.disabled = false;
       button.textContent = 'Проверить ник';
-      status.textContent = 'Важно: бот должен быть именно в отображаемом имени Telegram, а не только в @username. После изменения имени нажми «Проверить ник».';
+      status.textContent = '';
     } else if (!data.canClaim) {
       text.textContent = 'Упоминание бота найдено! Следующая награда доступна через 24 часа после прошлого получения.';
       button.disabled = true;
@@ -4477,7 +4455,7 @@ function askWithdraw(uid) {
 
   document.getElementById('modalTitle').textContent = isNFT ? 'Подтвердите заявку на вывод NFT' : 'Заявка на вывод подарка';
   document.getElementById('modalText').textContent = isNFT
-    ? 'Убедитесь, что вы уже отправили любое сообщение аккаунту @WithdrawEasy. После подтверждения заявка на вывод NFT будет передана владельцу.'
+    ? 'NFT будет выдано.'
     : 'Бот попробует отправить подарок прямо в ваш Telegram с подписью «Выиграно в @shirogiftsbot». Если у бота не хватит Stars или Telegram вернёт ошибку, заявка попадёт владельцу на ручную обработку.';
   document.getElementById('modalConfirm').textContent = isNFT ? 'Я написал — отправить заявку' : 'Подтвердить';
   document.getElementById('modal').classList.add('show');
@@ -4488,7 +4466,7 @@ function askWithdraw(uid) {
       await loadAccount(); haptic('success');
       if (result.delivered) toast('Подарок отправлен вам в Telegram!');
       else if (result.adminRequired) toast('Не удалось отправить автоматически. Заявка передана владельцу.');
-      else toast('Заявка на вывод NFT отправлена владельцу.');
+      else toast('NFT будет выдано.');
     } catch(error) {
       await loadAccount();
       toast(error.message, true);
@@ -6229,7 +6207,7 @@ function renderRef() {
   count.textContent = Math.min(referralsCount, REF_NEED);
   description.textContent =
     `Пригласи ${REF_NEED} друзей по своей ссылке — и сможешь запросить вывод NFT из инвентаря. ` +
-    `Подарок отправим с аккаунта владельца через ${NFT_WAIT_DAYS} дней после запроса. Доплат не требуется.`;
+    `NFT будет выдано.`;
 }
 function copyRefLink() {
   const link = refLink();
@@ -7101,8 +7079,6 @@ body:has(#page-crash.active) #page-crash.active {
 .case-card.tier-silver .gift-img img{width:100%!important;height:100%!important;object-fit:contain!important;}
 .case-preview-art.tier-silver img{width: min(260px, 78vw)!important;height:190px!important;object-fit:contain!important;}
 </style>
-<div id="age-disclaimer" class="age-disclaimer">Пользуясь этим приложением, вы подтверждаете, что вам более 18 лет.</div>
-
 </body>
 
 <style id="shiro-crash-cashout-spacing">
@@ -7744,7 +7720,7 @@ html:not(.shiro-tg-fullscreen) #casePreview .case-preview-top{
 
 
 <style id="shiro-age-disclaimer-dark-theme">
-.age-disclaimer{position:fixed;z-index:149;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 24px);max-width:460px;text-align:center;padding:4px 8px;color:rgba(220,230,245,.42);font-size:9px;line-height:1.35;font-weight:500;pointer-events:none}
+.age-disclaimer{flex:0 0 100%;width:100%;text-align:center;padding:2px 6px 1px;color:rgba(220,230,245,.18);font-size:8px;line-height:1.25;font-weight:500;pointer-events:none;order:2}
 body:not(.theme-dark){--bg:#080c14;--surface:#111827;--surface-2:#192438;--surface-3:#24334d;--text:#edf2fa;--text-dim:#9aa9bd;--accent:#8c82ff;--accent-2:#6e63df;--gold:#e8c477;--danger:#ff7180;--success:#55d6a2;--border:rgba(150,170,205,.18);background:radial-gradient(ellipse at 12% -8%,rgba(72,88,150,.2),transparent 38%),linear-gradient(180deg,#0b111d,#070b12 72%) fixed!important;color:var(--text)!important}
 </style>
 

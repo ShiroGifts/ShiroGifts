@@ -3325,6 +3325,7 @@ function money(n) {
 function toggleCurrency() {
   currencyMode = currencyMode === 'TON' ? 'STARS' : 'TON';
   try { localStorage.setItem('shiro_currency', currencyMode); } catch (_) {}
+  void saveCurrencyPreference(currencyMode);
   const crashInput = document.getElementById('crashBet');
   if (crashInput && crashInput.value) {
     const oldValue = Number(String(crashInput.value).replace(',', '.'));
@@ -3342,6 +3343,17 @@ function toggleCurrency() {
   if (selectedCaseId) openCase(selectedCaseId);
   updateCurrencyCopy();
 }
+async function saveCurrencyPreference(mode) {
+  try {
+    await apiRequest('/api/preferences/currency', {
+      method: 'POST',
+      body: JSON.stringify({ currencyMode: mode })
+    });
+  } catch (error) {
+    console.warn('[CURRENCY PREFERENCE] Server save failed:', error.message);
+  }
+}
+
 function updateCurrencyCopy() {
   const button = document.getElementById('currencyToggle');
   if (button) button.textContent = currencyMode === 'TON' ? '⭐' : 'TON';
@@ -3385,6 +3397,7 @@ async function apiRequest(path, options = {}) {
   if (!initData) throw new Error('Откройте приложение через Telegram, чтобы войти в аккаунт.');
   const response = await fetch(path, {
     ...options,
+    cache: 'no-store',
     headers: {
       'content-type': 'application/json',
       'x-telegram-init-data': initData,
@@ -3424,6 +3437,19 @@ function renderProfile() {
 async function loadAccount() {
   try {
     const data = await apiRequest('/api/me');
+    if (data.currencyMode === 'TON' || data.currencyMode === 'STARS') {
+      currencyMode = data.currencyMode;
+      try { localStorage.setItem('shiro_currency', currencyMode); } catch (_) {}
+    } else {
+      try {
+        const localCurrency = localStorage.getItem('shiro_currency');
+        if (localCurrency === 'TON' || localCurrency === 'STARS') {
+          currencyMode = localCurrency;
+          void saveCurrencyPreference(currencyMode);
+        }
+      } catch (_) {}
+    }
+    updateCurrencyCopy();
     if (data.ageConfirmed) {
       try {
         const catalogData = await apiRequest('/api/upgrade/catalog');

@@ -227,17 +227,6 @@ router.post('/inventory/withdraw', async (req, res) => {
     if (!item.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ ok:false,error:'inventory_item_not_found' }); }
     const gift = item.rows[0];
     const isNft = String(gift.rarity).toUpperCase().includes('NFT') || gift.item_key === 'random_nft';
-    if (isNft) {
-      const refs = await client.query(
-        `SELECT (SELECT COUNT(*)::int FROM referrals WHERE referrer_telegram_id=$1) +
-                COALESCE((SELECT bonus_count FROM referral_bonus_credits WHERE telegram_id=$1),0) AS count`,
-        [telegramId]
-      );
-      if (Number(refs.rows[0].count)<5) {
-        await client.query('ROLLBACK');
-        return res.status(403).json({ok:false,error:'referrals_required',referralsCount:Number(refs.rows[0].count),referralsRequired:5});
-      }
-    }
     const recent = await client.query(
       `SELECT COUNT(*)::int AS count FROM withdrawal_requests
        WHERE telegram_id=$1 AND created_at>NOW()-INTERVAL '24 hours' AND status IN ('pending','processing','approved','sent')`,

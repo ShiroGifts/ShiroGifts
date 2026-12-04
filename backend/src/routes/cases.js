@@ -222,7 +222,6 @@ router.post('/cases/open', async (req, res) => {
     );
     await client.query('COMMIT');
     if (drop.type === 'gift') {
-      notifyAdminGift({ telegramId, username: req.telegramUser.username, firstName: req.telegramUser.first_name, itemName: GIFT_DATA[drop.key]?.name || drop.key, itemValue: GIFT_DATA[drop.key]?.value, source: 'Выигрыш в кейсе «' + selectedCase.name + '»', inventoryId }).catch(() => {});
     }
     res.json({ ok: true, balance: Number(newWallet.rows[0].balance), reward, superMode, superModeThreshold: 1000, superModeMultiplier: 2 });
   } catch (error) {

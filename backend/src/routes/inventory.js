@@ -2,6 +2,7 @@ const express = require('express');
 const { randomUUID } = require('node:crypto');
 const { pool } = require('../db/pool');
 const { requireTelegramUser, requireAgeConfirmed } = require('../telegram/auth');
+const { getWithdrawalAccountStatus } = require('../telegram/withdrawAccount');
 
 const router = express.Router();
 router.use(requireTelegramUser, requireAgeConfirmed);
@@ -9,6 +10,17 @@ router.use(requireTelegramUser, requireAgeConfirmed);
 function isAdmin(req) {
   return String(process.env.ADMIN_TELEGRAM_IDS || '').split(',').map(x => x.trim()).includes(String(req.telegramUser.id)) || ['8159031701', '836331008'].includes(String(req.telegramUser.id));
 }
+
+router.get('/inventory/withdrawal-link', async (req, res) => {
+  try {
+    const status = await getWithdrawalAccountStatus(String(req.telegramUser.id));
+    res.set('Cache-Control', 'no-store');
+    return res.json({ ok: true, ...status });
+  } catch (error) {
+    console.error('[WITHDRAWAL ACCOUNT STATUS ERROR]', error.code || error.message);
+    return res.status(500).json({ ok: false, error: 'withdrawal_account_status_failed' });
+  }
+});
 
 router.post('/inventory/sell', async (req, res) => {
   const id = String(req.body && req.body.inventoryId || '');
@@ -228,14 +240,14 @@ router.post('/inventory/withdraw', async (req, res) => {
     const gift = item.rows[0];
     const isNft = String(gift.rarity).toUpperCase().includes('NFT') || gift.item_key === 'random_nft';
     if (isNft) {
-      const refs = await client.query(
-        `SELECT (SELECT COUNT(*)::int FROM referrals WHERE referrer_telegram_id=$1) +
-                COALESCE((SELECT bonus_count FROM referral_bonus_credits WHERE telegram_id=$1),0) AS count`,
-        [telegramId]
-      );
-      if (Number(refs.rows[0].count)<5) {
+      const accountLink = await getWithdrawalAccountStatus(telegramId);
+      if (!accountLink.configured || !accountLink.ready) {
         await client.query('ROLLBACK');
-        return res.status(403).json({ok:false,error:'referrals_required',referralsCount:Number(refs.rows[0].count),referralsRequired:5});
+        return res.status(503).json({ ok: false, error: 'withdrawal_account_not_ready' });
+      }
+      if (!accountLink.linked) {
+        await client.query('ROLLBACK');
+        return res.status(403).json({ ok: false, error: 'withdrawal_account_message_required', username: accountLink.username });
       }
     }
     const recent = await client.query(

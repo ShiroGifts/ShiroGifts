@@ -33,7 +33,9 @@ function publicGame(row, reveal = false) {
     status: row.status,
     multiplier: Number(row.multiplier),
     payoutStars: Number(row.payout_stars) || 0,
-    seedHash: row.seed_hash
+    seedHash: row.seed_hash,
+    betType: row.source_inventory_id ? 'gift' : 'TON',
+    sourceInventoryId: row.source_inventory_id ? String(row.source_inventory_id) : null
   };
   if (reveal && row.status !== 'active') {
     game.minePositions = (row.mine_positions || []).map(Number);
@@ -67,9 +69,11 @@ router.get('/mines/state', async (req, res) => {
 });
 
 router.post('/mines/start', async (req, res) => {
-  const betStars = Number(req.body && req.body.betStars);
+  const sourceInventoryId = String(req.body && req.body.inventoryId || '');
+  const giftBet = /^\\d+$/.test(sourceInventoryId);
+  let betStars = Number(req.body && req.body.betStars);
   const mineCount = Number(req.body && req.body.mineCount);
-  if (!Number.isSafeInteger(betStars) || betStars < 1 || betStars > 10000) {
+  if (!giftBet && (!Number.isSafeInteger(betStars) || betStars < 1 || betStars > 10000)) {
     return res.status(400).json({ ok: false, error: 'invalid_mines_bet' });
   }
   if (!Number.isInteger(mineCount) || mineCount < 3 || mineCount > 10) {
@@ -93,7 +97,15 @@ router.post('/mines/start', async (req, res) => {
       await client.query('ROLLBACK');
       return res.status(409).json({ ok: false, error: 'mines_game_active' });
     }
-    const balance = await client.query(
+    let giftRow = null;
+    if (giftBet) {
+      const gift = await client.query("SELECT id,value_stars FROM inventory WHERE id=$1 AND telegram_id=$2 AND status='owned' FOR UPDATE", [sourceInventoryId, telegramId]);
+      if (!gift.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ ok:false, error:'mines_gift_not_found' }); }
+      giftRow = gift.rows[0];
+      betStars = Number(giftRow.value_stars);
+      if (!Number.isSafeInteger(betStars) || betStars < 1 || betStars > 10000) { await client.query('ROLLBACK'); return res.status(400).json({ok:false,error:'invalid_mines_gift_value'}); }
+    }
+    const balance = giftBet ? { rows:[{balance:betStars}] } : await client.query(
       'SELECT COALESCE(SUM(amount_stars),0)::bigint AS balance FROM wallet_ledger WHERE telegram_id=$1',
       [telegramId]
     );
@@ -103,16 +115,17 @@ router.post('/mines/start', async (req, res) => {
     }
     await client.query(
       'INSERT INTO mines_games(id,telegram_id,bet_stars,mine_count,mine_positions,picked_positions,server_seed,seed_hash,status,multiplier) VALUES($1,$2,$3,$4,$5,$6,$7,$8,\'active\',1)',
-      [id, telegramId, betStars, mineCount, minePositions, [], serverSeed, seedHash]
+      [id, telegramId, betStars, mineCount, minePositions, [], serverSeed, seedHash, giftBet ? sourceInventoryId : null]
     );
-    await client.query(
-      "INSERT INTO wallet_ledger(telegram_id,amount_stars,entry_type,reference_id) VALUES($1,$2,'mines_bet',$3)",
-      [telegramId, -betStars, 'mines:' + id + ':bet']
-    );
+    if (giftBet) {
+      await client.query("UPDATE inventory SET status='sold' WHERE id=$1 AND telegram_id=$2 AND status='owned'", [sourceInventoryId, telegramId]);
+    } else {
+      await client.query("INSERT INTO wallet_ledger(telegram_id,amount_stars,entry_type,reference_id) VALUES($1,$2,'mines_bet',$3)", [telegramId, -betStars, 'mines:' + id + ':bet']);
+    }
     await client.query('COMMIT');
     const game = {
       id, betStars, mineCount, pickedCells: [], status: 'active',
-      multiplier: 1, payoutStars: 0, seedHash
+      multiplier: 1, payoutStars: 0, seedHash, betType: giftBet ? 'gift' : 'TON', sourceInventoryId: giftBet ? sourceInventoryId : null
     };
     res.json({ ok: true, game });
   } catch (error) {

@@ -40,7 +40,7 @@ async function updateNftPrices() {
       const valueStars = Math.round(lowestTon * 100);
       if (!Number.isSafeInteger(valueStars) || valueStars < 1) return null;
       GIFT_DATA[key].value = valueStars;
-      await pool.query("UPDATE inventory SET value_stars=$1 WHERE item_key=$2 AND status NOT IN ('sold','withdrawn')", [valueStars, key]);
+      await pool.query("UPDATE inventory SET value_stars=$1 WHERE item_key=$2 AND status NOT IN ('sold','withdrawn') AND value_stars IS DISTINCT FROM $1", [valueStars, key]);
       return { key, lowestTon, valueStars };
     }));
     for (const result of results) {

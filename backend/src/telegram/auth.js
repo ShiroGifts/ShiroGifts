@@ -13,7 +13,9 @@ async function requireTelegramUser(req, res, next) {
        ON CONFLICT (telegram_id) DO UPDATE SET
          username = EXCLUDED.username,
          first_name = EXCLUDED.first_name,
-         last_seen_at = NOW()`,
+         last_seen_at = NOW()
+       WHERE users.last_seen_at IS NULL
+          OR users.last_seen_at < NOW() - INTERVAL '15 seconds'`,
       [String(u.id), u.username || null, u.first_name || '']
     );
     const startParam = validated.startParam || '';

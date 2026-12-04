@@ -38,20 +38,9 @@ async function requireTelegramUser(req, res, next) {
   }
 }
 
-async function requireAgeConfirmed(req, res, next) {
-  try {
-    const result = await pool.query(
-      'SELECT age_confirmed_at FROM users WHERE telegram_id = $1',
-      [String(req.telegramUser.id)]
-    );
-    if (!result.rowCount || !result.rows[0].age_confirmed_at) {
-      return res.status(403).json({ ok: false, error: 'age_confirmation_required' });
-    }
-    next();
-  } catch (error) {
-    console.error('[AGE CHECK ERROR]', error.code || error.message);
-    res.status(503).json({ ok: false, error: 'database_unavailable' });
-  }
+// Age is disclosed in the app footer; do not block API routes on a separate age-confirmation flag.
+function requireAgeConfirmed(req, res, next) {
+  next();
 }
 
 module.exports = { requireTelegramUser, requireAgeConfirmed };

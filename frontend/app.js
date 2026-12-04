@@ -328,6 +328,61 @@ function playUpgradeSound(kind) {
   }
 }
 
+// Premium original spin bed: a soft harmonic rise with increasingly frequent glass-like ticks.
+// Its duration follows the wheel's actual transition duration, including fast mode.
+function playUpgradeSpinSound(durationMs) {
+  if (!soundEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioContext || audioContext.state === 'closed') audioContext = new Ctx();
+    const ctx = audioContext;
+    const now = ctx.currentTime;
+    const duration = Math.max(0.5, Number(durationMs) / 1000 || 8.5);
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.42, now + 0.12);
+    master.gain.setValueAtTime(0.42, now + Math.max(0.13, duration - 0.18));
+    master.gain.linearRampToValueAtTime(0.0001, now + duration);
+    master.connect(ctx.destination);
+
+    const pad = ctx.createOscillator();
+    const padGain = ctx.createGain();
+    pad.type = 'sine';
+    pad.frequency.setValueAtTime(174.61, now);
+    pad.frequency.exponentialRampToValueAtTime(261.63, now + duration);
+    padGain.gain.setValueAtTime(0.0001, now);
+    padGain.gain.linearRampToValueAtTime(0.035, now + 0.28);
+    padGain.gain.setValueAtTime(0.035, now + Math.max(0.3, duration - 0.2));
+    padGain.gain.linearRampToValueAtTime(0.0001, now + duration);
+    pad.connect(padGain); padGain.connect(master);
+    pad.start(now); pad.stop(now + duration + 0.03);
+
+    const count = duration < 3 ? 13 : 30;
+    for (let i = 0; i < count; i++) {
+      const progress = count <= 1 ? 1 : i / (count - 1);
+      const offset = duration * (0.04 + 0.91 * Math.pow(progress, 1.62));
+      const at = now + offset;
+      const frequency = 760 + progress * 520 + (i % 3) * 55;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(frequency, at);
+      osc.frequency.exponentialRampToValueAtTime(frequency * 0.78, at + 0.075);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.075 + progress * 0.025, at + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.095);
+      osc.connect(gain); gain.connect(master);
+      osc.start(at); osc.stop(at + 0.11);
+    }
+    const resumed = ctx.resume();
+    if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+    window.setTimeout(() => { try { master.disconnect(); } catch (_) {} }, Math.ceil((duration + 0.35) * 1000));
+  } catch (error) {
+    console.warn('[ShiroGifts] Upgrade spin audio unavailable:', error);
+  }
+}
+
 // Unlock/recover Web Audio on every genuine user gesture. Some iOS WebViews report
 // "interrupted" rather than "suspended", so resume must not be limited to one state.
 function unlockUpgradeAudioFromGesture() {
@@ -2242,7 +2297,7 @@ async function doUpgrade() {
   document.body.classList.add('upgrade-spinning');
   updateUpgradeButton();
   // Play the opening cue directly inside the tap gesture so iOS Telegram WebView unlocks audio.
-  playUpgradeSound('start');
+  // The tap already unlocks Web Audio; the spin bed starts with the wheel.
   if (!pendingUpgradeRequestId) pendingUpgradeRequestId = crypto.randomUUID();
   const inventoryIdsBeforeSpin = new Set(inventory.map(item => String(item.uid)));
   try {
@@ -2272,6 +2327,7 @@ async function doUpgrade() {
     const wheel = document.getElementById('wheel');
     const chanceEl = document.getElementById('chanceVal');
     const spin = {ms:upgradeLightningEnabled ? 2125 : 8500,turns:12,ease:'cubic-bezier(.08,.72,.12,1)'}; // Молния ускоряет то же азартное вращение ровно в 4 раза.
+    playUpgradeSpinSound(spin.ms);
     const x2Available=!!result.x2Available,doubleReward=!!result.doubleReward;
     renderUpgradeWheelSecret(chance,x2Available);
     // Restore the yellow success sector to the real calculated probability.

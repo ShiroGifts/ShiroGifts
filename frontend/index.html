@@ -733,7 +733,7 @@ body{
 .nav{
   max-width:720px;left:50%;right:auto;transform:translateX(-50%);width:100%;
   background:rgba(8,13,24,.91)!important;backdrop-filter:blur(22px);
-  border-top:1px solid rgba(160,180,220,.16)!important;padding:10px 8px calc(10px + env(safe-area-inset-bottom))!important
+  border-top:1px solid rgba(160,180,220,.16)!important;padding:10px 8px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--shiro-safe-bottom, 0px)))!important
 }
 .nav-item{font-size:10px;font-weight:800;color:#8e9db5}
 .nav-item.active{color:#c5b9ff!important}
@@ -2364,7 +2364,7 @@ html.shiro-tg-fullscreen body {
 /* Keep the bottom bar horizontally centered and slightly lower on phones. */
 @media (max-width: 700px) {
   .nav {
-    transform: translate(-50%, 25%) !important;
+    transform: translateX(-50%) !important;
   }
 }</style>
 
@@ -2740,13 +2740,41 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 <script>
 const tg = window.Telegram?.WebApp;
 
-// Keep Telegram Desktop in its native compact window, but consistently
-// expand the Mini App on phones. Desktop's native window size is controlled
-// by Telegram itself; the web app must not request fullscreen there.
+// Expand Telegram Mini App on iOS/Android; leave desktop sizing to Telegram.
 if (tg) {
   tg.ready();
 
-  // Prevent a downward swipe from collapsing the Telegram Mini App.
+  const isMobileTelegram = ['ios', 'android'].includes(String(tg.platform || '').toLowerCase())
+    || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const requestAppFullscreen = () => {
+    if (!isMobileTelegram) return;
+    try {
+      if (typeof tg.requestFullscreen === 'function' && tg.isFullscreen !== true) {
+        const result = tg.requestFullscreen();
+        if (result && typeof result.catch === 'function') result.catch(() => {
+          try { tg.expand?.(); } catch (_) {}
+        });
+      } else if (typeof tg.expand === 'function') {
+        tg.expand();
+      }
+    } catch (_) {
+      try { tg.expand?.(); } catch (__) {}
+    }
+  };
+
+  // First request on launch, then retry once from a user gesture if Telegram
+  // deferred the fullscreen transition until interaction.
+  requestAppFullscreen();
+  const retryFullscreen = () => {
+    if (tg.isFullscreen !== true) requestAppFullscreen();
+    if (tg.isFullscreen === true) {
+      window.removeEventListener('pointerdown', retryFullscreen, true);
+      window.removeEventListener('touchstart', retryFullscreen, true);
+    }
+  };
+  window.addEventListener('pointerdown', retryFullscreen, true);
+  window.addEventListener('touchstart', retryFullscreen, { capture: true, passive: true });
+
   try {
     if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
   } catch (e) {}
@@ -2767,7 +2795,10 @@ if (tg) {
   const syncInsets = () => {
     const safeTop = Number(tg?.safeAreaInset?.top) || 0;
     const contentTop = Number(tg?.contentSafeAreaInset?.top) || 0;
+    const safeBottom = Number(tg?.safeAreaInset?.bottom) || 0;
+    const contentBottom = Number(tg?.contentSafeAreaInset?.bottom) || 0;
     root.style.setProperty('--shiro-safe-top', Math.max(safeTop, contentTop) + 'px');
+    root.style.setProperty('--shiro-safe-bottom', Math.max(safeBottom, contentBottom) + 'px');
     root.classList.toggle('shiro-tg-fullscreen', tg?.isFullscreen === true);
   };
   syncInsets();

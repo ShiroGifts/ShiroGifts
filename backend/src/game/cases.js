@@ -324,14 +324,20 @@ const FREE_CASE_DROPS = [
 ];
 
 function getCase(id) { return CASES.find(item => item.id === id); }
-function pickDrop(drops) {
-  const total = drops.reduce((sum, item) => sum + item.weight, 0);
+function pickDrop(drops, { superMode = false } = {}) {
+  const weightedDrops = superMode
+    ? drops.map(item => {
+        const giftValue = item.type === 'gift' ? Number(GIFT_DATA[item.key]?.value) || 0 : 0;
+        return { ...item, weight: item.weight * (giftValue >= 1000 ? 2 : 1) };
+      })
+    : drops;
+  const total = weightedDrops.reduce((sum, item) => sum + item.weight, 0);
   let roll = require('node:crypto').randomInt(1, total + 1);
-  for (const item of drops) {
+  for (const item of weightedDrops) {
     roll -= item.weight;
     if (roll <= 0) return item;
   }
-  return drops[drops.length - 1];
+  return weightedDrops[weightedDrops.length - 1];
 }
 
 module.exports = { CASES, GIFT_DATA, FREE_CASE_DROPS, getCase, pickDrop };

@@ -2514,7 +2514,11 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <input class="promo-input" id="adminReferralTelegramId" inputmode="numeric" placeholder="Например, 123456789">
     <button class="btn-big" type="button" onclick="grantReferralCredit()">Выдать 5/5 рефералов</button>
     <div class="promo-status" id="adminReferralResult" aria-live="polite"></div>
-    <div class="promo-heading" style="margin-top:18px">Режим записи (только мой аккаунт)</div>
+    <div class="promo-heading" style="margin-top:18px">Суперрежим — промоакция</div>
+     <div class="promo-description">Переключатель сохраняет статус акции. Он не подкручивает результаты платных игр и не гарантирует выигрыш.</div>
+     <label class="promo-label"><input id="superModeToggle" type="checkbox" onchange="saveSuperModeSetting(this.checked)"> Включить суперрежим</label>
+     <div class="promo-status" id="superModeStatus" aria-live="polite">Загружаю настройку…</div>
+     <div class="promo-heading" style="margin-top:18px">Режим записи (только мой аккаунт)</div>
     <div class="promo-description">Изолированная демонстрация: тестовые выигрыши не списывают Stars и не добавляют предметы в настоящий инвентарь. Подменённый онлайн виден только в твоём окне.</div>
     <label class="promo-label"><input id="demoModeEnabled" type="checkbox" onchange="updateDemoMode()"> Включить режим записи (кейсы + апгрейд)</label>
     <label class="promo-label"><input id="demoBoostEnabled" type="checkbox" checked onchange="updateDemoBoostUI()"> Подкручивать шансы в режиме записи</label>
@@ -3588,6 +3592,38 @@ function disableDemoBoost() {
   updateDemoBoostUI();
   toast('Подкрутка выключена. Режим записи остался включён.', false, 4500);
 }
+
+async function loadSuperModeSetting() {
+  const input = document.getElementById('superModeToggle');
+  const status = document.getElementById('superModeStatus');
+  if (!input || !tg?.initData) return;
+  try {
+    const response = await fetch('/api/admin/settings/supermode', { cache:'no-store', headers:{'x-telegram-init-data':tg.initData} });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'load_failed');
+    input.checked = !!data.enabled;
+    if (status) status.textContent = data.enabled ? 'Акция включена' : 'Акция выключена';
+  } catch (_) { if (status) status.textContent = 'Не удалось загрузить настройку'; }
+}
+async function saveSuperModeSetting(enabled) {
+  const input = document.getElementById('superModeToggle');
+  const status = document.getElementById('superModeStatus');
+  if (!tg?.initData) return;
+  if (status) status.textContent = 'Сохраняю…';
+  try {
+    const response = await fetch('/api/admin/settings/supermode', {
+      method:'POST', headers:{'content-type':'application/json','x-telegram-init-data':tg.initData},
+      body:JSON.stringify({enabled:!!enabled})
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'save_failed');
+    if (status) status.textContent = data.enabled ? 'Акция включена' : 'Акция выключена';
+  } catch (_) {
+    if (input) input.checked = !enabled;
+    if (status) status.textContent = 'Не удалось сохранить. Проверь доступ администратора.';
+  }
+}
+loadSuperModeSetting();
 
 let onlineRefreshInFlight = false;
 async function refreshOnlineCount() {

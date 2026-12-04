@@ -4994,7 +4994,7 @@ function renderMinesCurrency(){
   const input=document.getElementById('minesBetInput'),label=document.getElementById('minesCurrencyLabel');
   if(input){
     input.step=currencyMode==='TON'?'0.01':'1';input.min=currencyMode==='TON'?'0.01':'1';input.max=currencyMode==='TON'?'100':'10000';
-    if(!input.dataset.currencyReady){input.value=currencyMode==='TON'?'0.01':'1';input.dataset.currencyReady='1';}
+    if(!input.dataset.currencyReady){input.value=currencyMode==='TON'?'0.00':'0';input.dataset.currencyReady='1';}
   }
   if(label)label.textContent=currencyMode==='TON'?'TON':'Stars';
   const menu=document.getElementById('minesTonBetMenu');

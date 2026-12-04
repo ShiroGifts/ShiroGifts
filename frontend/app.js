@@ -272,7 +272,8 @@ function playUpgradeSound(kind) {
     const ctx = audioContext;
     const now = ctx.currentTime;
     const master = ctx.createGain();
-    master.gain.setValueAtTime(0.82, now);
+    const baseVolume = kind === 'select' ? 0.24 : 0.82;
+    master.gain.setValueAtTime(baseVolume, now);
     master.connect(ctx.destination);
 
     const tone = (frequency, endFrequency, offset, duration, volume, type = 'sine') => {
@@ -296,8 +297,8 @@ function playUpgradeSound(kind) {
     // Schedule immediately during the user's tap. If iOS has suspended the
     // context, the nodes remain queued and become audible as soon as resume succeeds.
     if (kind === 'select') {
-      tone(740, 520, 0, 0.16, 0.16, 'sine');
-      tone(1480, 1040, 0.012, 0.12, 0.075, 'triangle');
+      tone(620, 480, 0, 0.095, 0.055, 'sine');
+      tone(1240, 980, 0.008, 0.075, 0.018, 'sine');
     } else if (kind === 'start') {
       tone(130, 210, 0, 2.35, 0.13, 'sine');
       tone(294, 587, 0.025, 2.1, 0.085, 'triangle');
@@ -317,7 +318,7 @@ function playUpgradeSound(kind) {
     }
 
     const total = kind === 'start' ? 2.65 : kind === 'win' ? 0.95 : kind === 'fail' ? 0.7 : 0.22;
-    master.gain.setValueAtTime(0.82, now + Math.max(0.03, total - 0.09));
+    master.gain.setValueAtTime(baseVolume, now + Math.max(0.03, total - 0.09));
     master.gain.exponentialRampToValueAtTime(0.0001, now + total);
     const resumed = ctx.resume();
     if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
@@ -330,6 +331,8 @@ function playUpgradeSound(kind) {
 
 // Premium original spin bed: a soft harmonic rise with increasingly frequent glass-like ticks.
 // Its duration follows the wheel's actual transition duration, including fast mode.
+// Classic, restrained roulette ticks. The cadence accelerates with the wheel and
+// ends just before the wheel stops; no sustained synth pad or electronic sweep.
 function playUpgradeSpinSound(durationMs) {
   if (!soundEnabled) return;
   try {
@@ -339,45 +342,40 @@ function playUpgradeSpinSound(durationMs) {
     const ctx = audioContext;
     const now = ctx.currentTime;
     const duration = Math.max(0.5, Number(durationMs) / 1000 || 8.5);
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(0.0001, now);
-    master.gain.linearRampToValueAtTime(0.42, now + 0.12);
-    master.gain.setValueAtTime(0.42, now + Math.max(0.13, duration - 0.18));
-    master.gain.linearRampToValueAtTime(0.0001, now + duration);
-    master.connect(ctx.destination);
+    const count = duration < 3 ? 17 : 34;
+    const noiseBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.045), ctx.sampleRate);
+    const samples = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length);
 
-    const pad = ctx.createOscillator();
-    const padGain = ctx.createGain();
-    pad.type = 'sine';
-    pad.frequency.setValueAtTime(174.61, now);
-    pad.frequency.exponentialRampToValueAtTime(261.63, now + duration);
-    padGain.gain.setValueAtTime(0.0001, now);
-    padGain.gain.linearRampToValueAtTime(0.035, now + 0.28);
-    padGain.gain.setValueAtTime(0.035, now + Math.max(0.3, duration - 0.2));
-    padGain.gain.linearRampToValueAtTime(0.0001, now + duration);
-    pad.connect(padGain); padGain.connect(master);
-    pad.start(now); pad.stop(now + duration + 0.03);
-
-    const count = duration < 3 ? 13 : 30;
     for (let i = 0; i < count; i++) {
-      const progress = count <= 1 ? 1 : i / (count - 1);
-      const offset = duration * (0.04 + 0.91 * Math.pow(progress, 1.62));
+      const p = i / Math.max(1, count - 1);
+      const offset = duration * (0.025 + 0.91 * (1 - Math.pow(1 - p, 2)));
       const at = now + offset;
-      const frequency = 760 + progress * 520 + (i % 3) * 55;
-      const osc = ctx.createOscillator();
+      const source = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(frequency, at);
-      osc.frequency.exponentialRampToValueAtTime(frequency * 0.78, at + 0.075);
+      source.buffer = noiseBuffer;
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1450 + p * 420, at);
+      filter.Q.setValueAtTime(0.8, at);
       gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(0.075 + progress * 0.025, at + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.095);
-      osc.connect(gain); gain.connect(master);
-      osc.start(at); osc.stop(at + 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.032 + p * 0.012, at + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.032);
+      source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      source.start(at); source.stop(at + 0.04);
+
+      const body = ctx.createOscillator();
+      const bodyGain = ctx.createGain();
+      body.type = 'sine';
+      body.frequency.setValueAtTime(185 + p * 35, at);
+      bodyGain.gain.setValueAtTime(0.0001, at);
+      bodyGain.gain.exponentialRampToValueAtTime(0.018, at + 0.002);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.026);
+      body.connect(bodyGain); bodyGain.connect(ctx.destination);
+      body.start(at); body.stop(at + 0.03);
     }
     const resumed = ctx.resume();
     if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
-    window.setTimeout(() => { try { master.disconnect(); } catch (_) {} }, Math.ceil((duration + 0.35) * 1000));
   } catch (error) {
     console.warn('[ShiroGifts] Upgrade spin audio unavailable:', error);
   }

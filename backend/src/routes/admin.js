@@ -148,4 +148,33 @@ router.post('/admin/referrals/grant', async (req, res) => {
   } finally { client.release(); }
 });
 
+
+// Disclosed promotion flag only: it never changes paid-game odds or results.
+router.get('/admin/settings/supermode', async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ ok: false, error: 'admin_only' });
+  try {
+    const result = await pool.query("SELECT value FROM app_settings WHERE key = 'supermode_promo_enabled'");
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, enabled: !!result.rowCount && result.rows[0].value === 'true' });
+  } catch (error) {
+    console.error('[SUPERMODE READ ERROR]', error.code || error.message);
+    res.status(500).json({ ok: false, error: 'settings_read_failed' });
+  }
+});
+router.post('/admin/settings/supermode', async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ ok: false, error: 'admin_only' });
+  if (!req.body || typeof req.body.enabled !== 'boolean') return res.status(400).json({ ok: false, error: 'invalid_setting' });
+  try {
+    await pool.query(
+      "INSERT INTO app_settings(key, value, updated_at) VALUES ('supermode_promo_enabled', $1, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()",
+      [String(req.body.enabled)]
+    );
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, enabled: req.body.enabled, affectsGameOdds: false });
+  } catch (error) {
+    console.error('[SUPERMODE WRITE ERROR]', error.code || error.message);
+    res.status(500).json({ ok: false, error: 'settings_save_failed' });
+  }
+});
+
 module.exports = router;

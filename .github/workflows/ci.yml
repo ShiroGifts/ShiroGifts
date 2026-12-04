@@ -24,4 +24,3 @@ jobs:
         run: |
           node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('frontend/tonconnect-manifest.json', 'utf8'))"
-          node -e "JSON.parse(require('fs').readFileSync('.env.example', 'utf8').replace(/^.*$/gm, '{}'))" 2>/dev/null || true

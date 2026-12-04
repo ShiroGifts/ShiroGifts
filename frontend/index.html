@@ -2955,6 +2955,7 @@ function tgAnimatedNft(name, alt) {
 // NFT/TGS playback manager removed: gifts are rendered as static WebP assets.
 const CHEST_ART = 'https://dunb17ur4ymx4.cloudfront.net/packages/images/7db02202c553ac1308c93406bfc6508d325462c2.png';
 const FIGURINES_CASE_ART = '/figurki-case.webp';
+const SILVER_CASE_ART = '/silver-case.webp';
 const casePhoto = imageAsset(CHEST_ART, '3D сундук кейса');
 // Свои иллюстрации в стиле TG-стикеров. Реальные картинки подарков подставляются в GIFTS[key].img как <img src=...> (см. getAvailableGifts).
 const IC={
@@ -3899,7 +3900,7 @@ function renderCases() {
     return `
       <div class="case-card tier-${c.id}" onclick="openCase('${c.id}')">
         ${tag}
-        <div class="gift-img">${imageAsset(c.id === 'figurines' ? FIGURINES_CASE_ART : CHEST_ART, c.id === 'figurines' ? 'Серебряный чемодан с фигурками' : 'Сундук ' + c.name)}</div>
+        <div class="gift-img">${imageAsset(c.id === 'figurines' ? FIGURINES_CASE_ART : c.id === 'silver' ? SILVER_CASE_ART : CHEST_ART, c.id === 'figurines' ? 'Серебряный чемодан с фигурками' : c.id === 'silver' ? 'Серебряный чемодан с часами и фигуркой' : 'Сундук ' + c.name)}</div>
         <div class="name">${c.name}</div>
         <div class="price">${money(c.price)}</div>
         ${nftHint}

@@ -2519,7 +2519,7 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <button class="btn-big" type="button" onclick="grantReferralCredit()">Выдать 5/5 рефералов</button>
     <div class="promo-status" id="adminReferralResult" aria-live="polite"></div>
     <div class="promo-heading" style="margin-top:18px">Суперрежим — промоакция</div>
-     <div class="promo-description">Переключатель сохраняет статус акции. Он не подкручивает результаты платных игр и не гарантирует выигрыш.</div>
+     <div class="promo-description">При включении суперрежима вес подарков стоимостью от 1 000 Stars в кейсах увеличивается в 2 раза. В апгрейдере шанс успеха для цели от 1 000 Stars увеличивается в 2 раза (максимум 90%). Результаты случайны, выигрыш не гарантируется.</div>
      <label class="promo-label"><input id="superModeToggle" type="checkbox" onchange="saveSuperModeSetting(this.checked)"> Включить суперрежим</label>
      <div class="promo-status" id="superModeStatus" aria-live="polite">Загружаю настройку…</div>
      <div class="promo-heading" style="margin-top:18px">Режим записи (только мой аккаунт)</div>
@@ -3609,7 +3609,7 @@ async function loadSuperModeSetting() {
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || 'load_failed');
     input.checked = !!data.enabled;
-    if (status) status.textContent = data.enabled ? 'Акция включена' : 'Акция выключена';
+    if (status) status.textContent = data.enabled ? 'Суперрежим включён · порог 1 000 Stars · множитель ×2' : 'Суперрежим выключен';
   } catch (_) { if (status) status.textContent = 'Не удалось загрузить настройку'; }
 }
 async function saveSuperModeSetting(enabled) {
@@ -3624,7 +3624,7 @@ async function saveSuperModeSetting(enabled) {
     });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || 'save_failed');
-    if (status) status.textContent = data.enabled ? 'Акция включена' : 'Акция выключена';
+    if (status) status.textContent = data.enabled ? 'Суперрежим включён · порог 1 000 Stars · множитель ×2' : 'Суперрежим выключен';
   } catch (_) {
     if (input) input.checked = !enabled;
     if (status) status.textContent = 'Не удалось сохранить. Проверь доступ администратора.';

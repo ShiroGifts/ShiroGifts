@@ -2768,18 +2768,6 @@ const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
 
-  const mobileTelegram = ['android', 'ios'].includes(String(tg.platform || '').toLowerCase());
-  if (mobileTelegram && typeof tg.expand === 'function') {
-    try {
-      tg.expand();
-      // Some mobile clients report the initial viewport late; expand again
-      // only if Telegram still says the app is not expanded.
-      tg.onEvent?.('viewportChanged', () => {
-        if (tg.isExpanded === false) tg.expand();
-      });
-    } catch (e) {}
-  }
-
   // Prevent a downward swipe from collapsing the Telegram Mini App.
   try {
     if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();

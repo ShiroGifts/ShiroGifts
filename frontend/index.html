@@ -2508,6 +2508,10 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <button class="btn btn-withdraw" style="width:100%" onclick="copyRefLink()">Копировать ссылку</button>
   </div>
       <details class="owner-tools" style="margin-top:22px"><summary>Инструменты владельца</summary>
+     <div class="promo-panel" style="margin-top:14px">
+       <div class="promo-heading">Сейчас в приложении</div>
+       <div class="promo-description"><b id="adminOnlineCount">—</b> уникальных активных аккаунтов за последние 2 минуты. Обновление автоматически.</div>
+     </div>
     <div class="promo-heading" style="margin-top:18px">Выдать 5/5 рефералов игроку</div>
     <div class="promo-description">Откроет игроку вывод NFT без приглашения друзей. Учитывается отдельно от реальных приглашений.</div>
     <label class="promo-label" for="adminReferralTelegramId">Telegram ID игрока</label>
@@ -3547,8 +3551,11 @@ function removeDemoInventoryItem(uid) {
 }
 function setOnline(n) {
   const el = document.getElementById('onlineCount');
+  const adminEl = document.getElementById('adminOnlineCount');
   const shown = demoOnlineOverride === null ? n : demoOnlineOverride;
-  if (el) el.textContent = Number.isFinite(shown) ? fmt(shown) : '—';
+  const value = Number.isFinite(shown) ? fmt(shown) : '—';
+  if (el) el.textContent = value;
+  if (adminEl) adminEl.textContent = fmt(Number.isFinite(n) ? n : 0);
 }
 function applyDemoOnline() {
   if (String(tg?.initDataUnsafe?.user?.id || '') !== '8159031701') return;

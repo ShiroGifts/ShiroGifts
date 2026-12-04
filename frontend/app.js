@@ -402,7 +402,7 @@ function playUpgradeSpinSound(durationMs, pointer) {
       const transform = getComputedStyle(pointer).transform;
       let angle = 0;
       if (transform && transform !== 'none') {
-        const values = transform.match(/matrix(3d)?\\(([^)]+)\\)/);
+        const values = transform.match(/matrix(3d)?\(([^)]+)\)/);
         if (values) {
           const parts = values[2].split(',').map(Number);
           // In both matrix() and matrix3d(), the first two values encode the Z rotation.

@@ -2527,6 +2527,10 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <div class="promo-heading" style="margin-top:22px">Подключить Telegram для вывода NFT</div>
     <div class="promo-description">Подключение @withdrawEasy. Код и пароль двухэтапной проверки вводятся только здесь. Сессия сохраняется на сервере в зашифрованном виде.</div>
     <div class="promo-status" id="withdrawAccountStatus" aria-live="polite">Проверяю подключение…</div>
+    <label class="promo-label" for="withdrawAccountApiId">Telegram API ID</label>
+    <input class="promo-input" id="withdrawAccountApiId" inputmode="numeric" placeholder="API ID с my.telegram.org">
+    <label class="promo-label" for="withdrawAccountApiHash">Telegram API Hash</label>
+    <input class="promo-input" id="withdrawAccountApiHash" type="password" autocomplete="off" placeholder="API Hash с my.telegram.org">
     <label class="promo-label" for="withdrawAccountPhone">Номер телефона аккаунта</label>
     <input class="promo-input" id="withdrawAccountPhone" type="tel" autocomplete="tel" placeholder="+37060000000">
     <button class="btn-big" type="button" id="withdrawAccountSendCode" onclick="sendWithdrawAccountCode()">Отправить код Telegram</button>
@@ -6070,7 +6074,7 @@ async function sendWithdrawAccountCode() {
   result.textContent = 'Запрашиваю код Telegram…';
   try {
     await apiRequest('/api/admin/telegram-account/start', {
-      method:'POST', body:JSON.stringify({ phoneNumber:phone })
+      method:'POST', body:JSON.stringify({ apiId:document.getElementById('withdrawAccountApiId').value.trim(), apiHash:document.getElementById('withdrawAccountApiHash').value.trim(), phoneNumber:phone })
     });
     document.getElementById('withdrawAccountVerifyPanel').hidden = false;
     result.textContent = 'Код отправлен в Telegram. Введи его ниже.';
@@ -6078,7 +6082,8 @@ async function sendWithdrawAccountCode() {
     haptic('success');
   } catch (error) {
     const messages = {
-      withdrawal_account_setup_not_configured:'На сервере ещё не заданы API ID, API Hash и ключ шифрования.',
+      withdrawal_encryption_key_missing:'Сервер ещё не подготовлен. Напиши владельцу ShiroGifts.',
+      invalid_telegram_api_credentials:'Проверь API ID и API Hash из my.telegram.org.',
       invalid_phone_number:'Укажи номер в международном формате, например +370…',
       telegram_code_request_failed:'Telegram не отправил код. Проверь номер и попробуй ещё раз.'
     };

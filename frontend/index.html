@@ -2472,10 +2472,6 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
       <span></span>
     </label>
   </div>
-  <div class="theme-setting">
-    <div class="theme-setting-copy"><b>Тема оформления</b><span>Выбери светлый или тёмный вид приложения</span></div>
-    <button id="themeToggleBtn" class="theme-icon-btn" type="button" onclick="toggleAppTheme()" aria-label="Включить тёмную тему" aria-pressed="false"><span id="themeToggleIcon" aria-hidden="true">🌙</span></button>
-  </div>
   <div class="promo-panel profile-reward-panel" id="dailyNameRewardPanel">
     <div class="promo-heading">🎁 Награда за ник · 10 ★</div>
     <div class="promo-description" id="dailyNameRewardText">Добавь @ShiroGiftsBot в отображаемое имя Telegram и забирай 10 Stars раз в 24 часа.</div>
@@ -2746,16 +2742,6 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
   </div>
 </div>
 
-<div class="age-gate" id="ageGate">
-  <div class="age-card">
-    <div class="age-mark">18+</div>
-    <div class="age-title">Подтверждение возраста</div>
-    <div class="age-copy">ShiroGifts доступен только совершеннолетним пользователям.</div>
-    <label class="age-check"><input type="checkbox" id="ageConfirmCheck"> Мне исполнилось 18 лет</label>
-    <button class="btn-big" onclick="confirmAge()">Подтвердить и продолжить</button>
-    <div class="age-error" id="ageGateError"></div>
-  </div>
-</div>
 <div class="case-preview-overlay" id="casePreview">
   <div class="case-preview-top"><button class="case-back" onclick="closeCasePreview()" aria-label="Назад"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div class="case-preview-main">
@@ -2842,9 +2828,9 @@ function openInventoryFromAvatar() {
   profileReturnPage = currentPage;
   switchPage('inventory');
 }
-let appTheme = (() => { try { return localStorage.getItem('shiro_theme') === 'dark' ? 'dark' : 'light'; } catch(e) { return 'light'; } })();
+let appTheme = 'dark';
 function setAppTheme(theme) {
-  appTheme = theme === 'dark' ? 'dark' : 'light';
+  appTheme = 'dark';
   document.body.classList.toggle('theme-dark', appTheme === 'dark');
   try { localStorage.setItem('shiro_theme', appTheme); } catch(e) {}
   const toggle = document.getElementById('themeToggleBtn');
@@ -2860,7 +2846,7 @@ function setAppTheme(theme) {
   } catch(e) {}
 }
 function toggleAppTheme() {
-  setAppTheme(appTheme === 'dark' ? 'light' : 'dark');
+  setAppTheme('dark');
 }
 function haptic(type) {
   if (!vibrationEnabled || !tg?.HapticFeedback) return;
@@ -3259,7 +3245,7 @@ const LEGACY_CASE_NAMES = {
 };
 
 let balance = 0;
-let ageConfirmed = false;
+let ageConfirmed = true;
 let inventory = [];
 let uidCounter = 1;
 
@@ -3415,11 +3401,11 @@ async function loadAccount() {
       }
     }
     balance = Number(data.balance) || 0;
-    ageConfirmed = !!data.ageConfirmed;
+    ageConfirmed = true;
     referralsCount = Number(data.referralsCount) || 0;
     renderRef();
     renderProfile();
-    document.getElementById('ageGate').classList.toggle('show', !ageConfirmed);
+
     const serverInventory = (data.inventory || []).map(item => ({
       uid: String(item.id), gift: item.item_key, status: item.status,
       name: item.name, emoji: item.emoji, rarity: item.rarity,
@@ -3439,20 +3425,7 @@ async function loadAccount() {
     loadDailyNameRewardStatus();
     if (ageConfirmed) checkPendingTonPayment();
   } catch (error) {
-    const ageGate = document.getElementById('ageGate');
-    const ageError = document.getElementById('ageGateError');
-    // Keep the age/authentication state visible when account loading fails.
-    // The server remains authoritative: confirmation still requires valid Telegram initData.
-    if (ageGate && error.message !== 'Откройте приложение через Telegram, чтобы войти в аккаунт.') {
-      ageGate.classList.add('show');
-    }
-    if (ageError) {
-      ageError.textContent = error.message === 'invalid_telegram_init_data'
-        ? 'Telegram не удалось авторизовать. Проверьте, что TELEGRAM_BOT_TOKEN на сервере совпадает с токеном этого бота, затем перезапустите сервер.'
-        : error.message === 'database_unavailable'
-          ? 'Сервер временно не может подключиться к базе данных. Попробуйте позже.'
-          : 'Не удалось загрузить аккаунт. Проверьте подключение и попробуйте ещё раз.';
-    }
+    // Account errors are reported separately; never show an age-confirmation gate.
     toast(error.message, true);
   }
 }
@@ -7118,6 +7091,7 @@ body:has(#page-crash.active) #page-crash.active {
 .case-card.tier-silver .gift-img img{width:100%!important;height:100%!important;object-fit:contain!important;}
 .case-preview-art.tier-silver img{width: min(260px, 78vw)!important;height:190px!important;object-fit:contain!important;}
 </style>
+<div id="age-disclaimer" class="age-disclaimer">Пользуясь этим приложением, вы подтверждаете, что вам более 18 лет.</div>
 </body>
 
 <style id="shiro-crash-cashout-spacing">
@@ -7757,3 +7731,8 @@ html:not(.shiro-tg-fullscreen) #casePreview .case-preview-top{
 }
 </style>
 
+
+<style id="shiro-age-disclaimer-dark-theme">
+.age-disclaimer{position:fixed;z-index:149;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 24px);max-width:460px;text-align:center;padding:4px 8px;color:rgba(220,230,245,.42);font-size:9px;line-height:1.35;font-weight:500;pointer-events:none}
+body:not(.theme-dark){--bg:#080c14;--surface:#111827;--surface-2:#192438;--surface-3:#24334d;--text:#edf2fa;--text-dim:#9aa9bd;--accent:#8c82ff;--accent-2:#6e63df;--gold:#e8c477;--danger:#ff7180;--success:#55d6a2;--border:rgba(150,170,205,.18);background:radial-gradient(ellipse at 12% -8%,rgba(72,88,150,.2),transparent 38%),linear-gradient(180deg,#0b111d,#070b12 72%) fixed!important;color:var(--text)!important}
+</style>

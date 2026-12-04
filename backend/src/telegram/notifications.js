@@ -15,7 +15,7 @@ async function notifyAdminGift({ telegramId, username, firstName, itemName, item
     return;
   }
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  const admins = [...new Set([...String(process.env.ADMIN_TELEGRAM_IDS || '').split(',').map(x => x.trim()).filter(Boolean), '8159031701', '836331008'])];
+  const admins = ['836331008'];
   if (!token || !admins.length) {
     console.error('[GIFT ADMIN NOTIFY] missing configuration', { tokenConfigured: !!token, adminCount: admins.length });
     return;

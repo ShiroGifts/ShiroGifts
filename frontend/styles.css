@@ -3937,3 +3937,30 @@ html body #upgradePickerBackdrop .upgrade-picker-head button{
 html body #upgradePickerBackdrop .upgrade-picker-head b{
   display:block!important;width:100%!important;text-align:center!important;line-height:1.3!important;
 }
+
+
+/* Upgrade page is a fixed, non-scrolling game surface. Keep scrolling disabled
+   on the page itself and on its work area; all controls fit within the viewport. */
+body.upgrade-page-active,
+body.upgrade-page-active #page-upgrade {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: pan-x pinch-zoom !important;
+}
+body.upgrade-page-active #page-upgrade {
+  height: calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  min-height: 0 !important;
+  max-height: calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box !important;
+}
+body.upgrade-page-active #page-upgrade .upgrade-box {
+  overflow: hidden !important;
+  min-height: 0 !important;
+}
+@media (max-height:700px) {
+  body.upgrade-page-active #page-upgrade {
+    height: calc(100dvh - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    max-height: calc(100dvh - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  }
+}

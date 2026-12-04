@@ -1,6 +1,7 @@
 require('dotenv').config();
 const path = require('node:path');
 const express = require('express');
+const compression = require('compression');
 const healthRoutes = require('./routes/health');
 const accountRoutes = require('./routes/account');
 const caseRoutes = require('./routes/cases');
@@ -19,6 +20,8 @@ const { startDailyNftPriceRefresh } = require('./game/nftPrices');
 const app = express();
 const port = Number(process.env.PORT || 3000);
 app.disable('x-powered-by');
+// Compress text responses (HTML, CSS, JS, JSON, SVG) to reduce Mini App load time.
+app.use(compression({ threshold: 1024 }));
 app.use(express.json({ limit: '32kb' }));
 app.use('/api', healthRoutes);
 // Telegram webhooks must be mounted before routers with global Mini App auth middleware.
@@ -35,8 +38,19 @@ app.use('/api', crashRoutes);
 app.use('/api', minesRoutes);
 app.use('/api', (_req, res) => res.status(404).json({ ok: false, error: 'api_route_not_found' }));
 
-app.use(express.static(path.join(__dirname, '../../frontend')));
-app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '../../frontend/index.html')));
+app.use(express.static(path.join(__dirname, '../../frontend'), {
+  maxAge: '1h',
+  setHeaders(res, filePath) {
+    // The entry HTML must always revalidate so Telegram users receive the latest UI.
+    if (path.basename(filePath) === 'index.html') {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
+app.get('*', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, '../../frontend/index.html'));
+});
 
 async function configureTelegramWebhook() {
   const token = process.env.TELEGRAM_BOT_TOKEN;

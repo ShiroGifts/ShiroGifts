@@ -81,8 +81,6 @@ async function beginAccountLogin(adminId, input) {
   if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error('invalid_phone_number');
   const previous = pendingLogins.get(String(adminId));
   if (previous) await previous.client.disconnect().catch(() => {});
-  const encryptedCredentials = encryptValue(JSON.stringify({ apiId, apiHash }), key);
-  await pool.query('INSERT INTO withdrawal_account_auth (singleton, encrypted_credentials, encrypted_session, username, updated_at) VALUES (TRUE, $1, NULL, NULL, NOW()) ON CONFLICT (singleton) DO UPDATE SET encrypted_credentials = EXCLUDED.encrypted_credentials, encrypted_session = NULL, username = NULL, updated_at = NOW()', [encryptedCredentials]);
   const telegramClient = new TelegramClient(new StringSession(''), apiId, apiHash, { connectionRetries: 5 });
   await telegramClient.connect();
   try {
@@ -109,7 +107,8 @@ async function completeAccountLogin(adminId, phoneCode, password) {
     const actualUsername = String(me.username || '').toLowerCase();
     if (actualUsername !== expectedUsername) throw new Error('withdrawal_account_username_mismatch');
     const encryptedSession = encryptValue(pending.client.session.save(), pending.key);
-    await pool.query('UPDATE withdrawal_account_auth SET encrypted_session = $1, username = $2, updated_at = NOW() WHERE singleton = TRUE', [encryptedSession, actualUsername]);
+    const encryptedCredentials = encryptValue(JSON.stringify({ apiId: pending.apiId, apiHash: pending.apiHash }), pending.key);
+    await pool.query('INSERT INTO withdrawal_account_auth (singleton, encrypted_credentials, encrypted_session, username, updated_at) VALUES (TRUE, $1, $2, $3, NOW()) ON CONFLICT (singleton) DO UPDATE SET encrypted_credentials = EXCLUDED.encrypted_credentials, encrypted_session = EXCLUDED.encrypted_session, username = EXCLUDED.username, updated_at = NOW()', [encryptedCredentials, encryptedSession, actualUsername]);
     if (client) await client.disconnect().catch(() => {});
     await attachIncomingListener(pending.client, me);
     client = pending.client;

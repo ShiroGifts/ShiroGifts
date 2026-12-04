@@ -227,13 +227,14 @@ router.post('/inventory/withdraw', async (req, res) => {
     if (!item.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ ok:false,error:'inventory_item_not_found' }); }
     const gift = item.rows[0];
     const isNft = String(gift.rarity).toUpperCase().includes('NFT') || gift.item_key === 'random_nft';
-    const recent = await client.query(
-      `SELECT COUNT(*)::int AS count FROM withdrawal_requests
-       WHERE telegram_id=$1 AND created_at>NOW()-INTERVAL '24 hours' AND status IN ('pending','processing','approved','sent')`,
-      [telegramId]
-    );
-    if(Number(recent.rows[0].count)>=3){await client.query('ROLLBACK');return res.status(429).json({ok:false,error:'withdrawal_daily_limit'});}
     if (!isNft) {
+      // Keep the existing daily cap for ordinary gifts; NFT withdrawals are unlimited.
+      const recent = await client.query(
+        `SELECT COUNT(*)::int AS count FROM withdrawal_requests
+         WHERE telegram_id=$1 AND created_at>NOW()-INTERVAL '24 hours' AND status IN ('pending','processing','approved','sent')`,
+        [telegramId]
+      );
+      if(Number(recent.rows[0].count)>=3){await client.query('ROLLBACK');return res.status(429).json({ok:false,error:'withdrawal_daily_limit'});}
       // Commit the reservation before calling Telegram. Never hold a DB transaction open
       // across an external API call, and keep a recoverable processing row if the process stops.
       const request = await client.query(

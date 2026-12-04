@@ -2891,6 +2891,71 @@ function haptic(type) {
 let soundEnabled = true;
 try { soundEnabled = localStorage.getItem('shiro_sound') !== 'off'; } catch(e) {}
 let audioContext = null;
+let rouletteSoundFrame = 0;
+let lastRouletteTickAt = 0;
+function playRouletteTick() {
+  if (!soundEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioContext = audioContext || new Ctx();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    const now = audioContext.currentTime;
+    const osc = audioContext.createOscillator(), gain = audioContext.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1750, now);
+    osc.frequency.exponentialRampToValueAtTime(920, now + 0.026);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
+    osc.connect(gain); gain.connect(audioContext.destination);
+    osc.start(now); osc.stop(now + 0.04);
+  } catch(e) {}
+}
+function stopRouletteTicking() {
+  if (rouletteSoundFrame) cancelAnimationFrame(rouletteSoundFrame);
+  rouletteSoundFrame = 0;
+}
+function startRouletteTicking(strips) {
+  stopRouletteTicking();
+  if (!soundEnabled || !strips.length) return;
+  const lastIndexes = new Map();
+  const tickFrame = () => {
+    let crossed = false;
+    strips.forEach(strip => {
+      const wrap = strip.parentElement;
+      if (!wrap) return;
+      const transform = getComputedStyle(strip).transform;
+      let translateX = 0;
+      if (transform && transform !== 'none') {
+        const values = transform.match(/matrix(?:3d)?\(([^)]+)\)/);
+        if (values) {
+          const parts = values[1].split(',').map(Number);
+          translateX = parts.length === 16 ? parts[12] : parts[4];
+        }
+      }
+      const center = wrap.clientWidth / 2 - translateX;
+      const items = strip.children;
+      let nearest = -1, distance = Infinity;
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        const d = Math.abs(item.offsetLeft + item.offsetWidth / 2 - center);
+        if (d < distance) { distance = d; nearest = i; }
+      }
+      if (nearest >= 0 && lastIndexes.get(strip) !== nearest) {
+        if (lastIndexes.has(strip)) crossed = true;
+        lastIndexes.set(strip, nearest);
+      }
+    });
+    const now = performance.now();
+    if (crossed && now - lastRouletteTickAt > 48) {
+      lastRouletteTickAt = now;
+      playRouletteTick();
+    }
+    rouletteSoundFrame = requestAnimationFrame(tickFrame);
+  };
+  rouletteSoundFrame = requestAnimationFrame(tickFrame);
+}
 function syncSoundButton() {
   const button = document.getElementById('soundToggle');
   if (!button) return;
@@ -4157,6 +4222,7 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
   if(againBtn){const repeatCost=Math.max(0,Number(c?.price)||0)*lastOpenedCaseCount;againBtn.textContent='Прокрутить ещё раз · '+money(repeatCost);}
   result.classList.remove('show');multi.classList.remove('is-finished');
   const revealRewards=()=>{
+    stopRouletteTicking();
     document.body.classList.remove('case-roulette-running');
     haptic('success');playUiSound('win');
     const rewardGrid=document.getElementById('multiRewards');
@@ -4195,15 +4261,17 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
     const winnerIndex=15,items=[];for(let i=0;i<23;i++)items.push(c.drops[Math.floor(Math.random()*c.drops.length)]);items[winnerIndex]=winnerKey;
     return '<div class="roulette-strip-wrap"><div class="roulette-strip" data-row="'+rowIndex+'">'+items.map((key,i)=>{const item=dropMeta(key);const rarity=dropRarityInfo(item);return '<div class="roulette-item '+rarity.cls+'" '+(i===winnerIndex?'data-stop="true"':'')+'><span class="gift-img">'+rouletteStaticGiftImage(item)+'</span><span class="roulette-item-name">'+item.name+'</span></div>';}).join('')+'</div><div class="roulette-pointer"></div></div>';
   }).join('');
-  document.getElementById('multiRewards').innerHTML='';overlay.classList.add('show');document.body.classList.add('case-roulette-running');playUiSound('spin');
+  document.getElementById('multiRewards').innerHTML='';overlay.classList.add('show');document.body.classList.add('case-roulette-running');
   let rewardsRevealed=false;
   const finishRoulette=()=>{
     if(rewardsRevealed)return;
+    stopRouletteTicking();
     rewardsRevealed=true;
     revealRewards();
   };
   const strips=Array.from(multi.querySelectorAll('.roulette-strip'));
   const animations=[];
+  startRouletteTicking(strips);
   requestAnimationFrame(()=>{
     strips.forEach(strip=>{
       const wrap=strip.parentElement;
@@ -4231,6 +4299,7 @@ function showCaseOverlay(c, winnerKeys, free = false, demo = false, skipAnimatio
 }
 
 function closeCaseOverlay() {
+  stopRouletteTicking();
   document.body.classList.remove('case-roulette-running');
   document.getElementById('caseOverlay').classList.remove('show');
   document.getElementById('rouletteMulti').classList.remove('is-finished');

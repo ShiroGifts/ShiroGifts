@@ -8,8 +8,7 @@
   },
   "scripts": {
     "start": "node backend/src/server.js",
-    "dev": "node --watch backend/src/server.js",
-    "create:withdraw-session": "node scripts/create-withdraw-session.js"
+    "dev": "node --watch backend/src/server.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

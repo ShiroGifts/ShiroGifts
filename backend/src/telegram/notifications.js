@@ -1,9 +1,7 @@
 const { pool } = require('../db/pool');
 
 // Owner notifications are sent after the related database transaction has committed.
-async function notifyAdminGift({ telegramId, username, firstName, itemName, itemValue, source, inventoryId }) {
-  const value = Number(itemValue);
-  if (!Number.isFinite(value) || value <= 1000) return;
+async function notifyAdminGift({ telegramId, username, firstName, itemName, source, inventoryId }) {
   try {
     const setting = await pool.query("SELECT value FROM app_settings WHERE key = 'gift_admin_notifications_enabled'");
     if (setting.rowCount && setting.rows[0].value === 'false') {
@@ -15,7 +13,7 @@ async function notifyAdminGift({ telegramId, username, firstName, itemName, item
     return;
   }
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  const admins = ['836331008'];
+  const admins = [...new Set([...String(process.env.ADMIN_TELEGRAM_IDS || '').split(',').map(x => x.trim()).filter(Boolean), '8159031701', '836331008'])];
   if (!token || !admins.length) {
     console.error('[GIFT ADMIN NOTIFY] missing configuration', { tokenConfigured: !!token, adminCount: admins.length });
     return;
@@ -24,7 +22,6 @@ async function notifyAdminGift({ telegramId, username, firstName, itemName, item
   const text = [
     '🎁 Новый подарок в ShiroGifts',
     'Предмет: ' + String(itemName || 'Подарок'),
-    'Стоимость: ' + value.toLocaleString('ru-RU') + ' Stars',
     'Игрок: ' + (who || 'без имени'),
     'Telegram ID: ' + String(telegramId),
     'Событие: ' + String(source || 'получение'),

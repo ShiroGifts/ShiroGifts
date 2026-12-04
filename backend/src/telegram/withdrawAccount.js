@@ -1,73 +1,174 @@
-const { TelegramClient } = require('telegram');
+const crypto = require('node:crypto');
+const { TelegramClient, Api } = require('telegram');
 const { StringSession } = require('telegram/sessions');
 const { NewMessage } = require('telegram/events');
 const { pool } = require('../db/pool');
 
 const expectedUsername = String(process.env.WITHDRAW_ACCOUNT_USERNAME || 'withdrawEasy').replace(/^@/, '').toLowerCase();
+const pendingLogins = new Map();
 let client = null;
 let state = { configured: false, ready: false, username: expectedUsername };
 
-function configuration() {
+function getCredentials() {
   const apiId = Number(process.env.TG_ACCOUNT_API_ID);
   const apiHash = String(process.env.TG_ACCOUNT_API_HASH || '').trim();
-  const session = String(process.env.TG_ACCOUNT_SESSION || '').trim();
-  return { apiId, apiHash, session, configured: Number.isSafeInteger(apiId) && apiId > 0 && !!apiHash && !!session };
+  const rawKey = String(process.env.WITHDRAW_SESSION_ENCRYPTION_KEY || '').trim();
+  let key = null;
+  try { key = Buffer.from(rawKey, 'base64'); } catch {}
+  const configured = Number.isSafeInteger(apiId) && apiId > 0 && !!apiHash && !!key && key.length === 32;
+  return { apiId, apiHash, key, configured };
+}
+
+function encryptSession(session, key) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(session, 'utf8'), cipher.final()]);
+  return [iv.toString('base64'), cipher.getAuthTag().toString('base64'), encrypted.toString('base64')].join('.');
+}
+
+function decryptSession(value, key) {
+  const [ivText, tagText, encryptedText] = String(value).split('.');
+  if (!ivText || !tagText || !encryptedText) throw new Error('withdrawal_session_ciphertext_invalid');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivText, 'base64'));
+  decipher.setAuthTag(Buffer.from(tagText, 'base64'));
+  return Buffer.concat([decipher.update(Buffer.from(encryptedText, 'base64')), decipher.final()]).toString('utf8');
+}
+
+async function attachIncomingListener(telegramClient, me) {
+  telegramClient.addEventHandler(async event => {
+    try {
+      const message = event.message;
+      if (!message || message.out || !message.peerId || message.peerId.className !== 'PeerUser') return;
+      const sender = await message.getSender();
+      if (!sender || sender.bot || !sender.id || String(sender.id) === String(me.id)) return;
+      await pool.query(
+        `INSERT INTO withdrawal_account_links (telegram_id, first_message_at, last_message_at)
+         VALUES ($1, NOW(), NOW())
+         ON CONFLICT (telegram_id) DO UPDATE SET last_message_at = NOW()`,
+        [String(sender.id)]
+      );
+    } catch (error) {
+      console.error('[NFT WITHDRAW ACCOUNT MESSAGE ERROR]', error.code || error.message);
+    }
+  }, new NewMessage({ incoming: true }));
 }
 
 async function startWithdrawalAccountListener() {
-  const config = configuration();
-  state = { configured: config.configured, ready: false, username: expectedUsername };
-  if (!config.configured) {
-    console.warn('[NFT WITHDRAW ACCOUNT] Not configured; NFT withdrawals remain safely disabled until MTProto credentials are added');
+  const credentials = getCredentials();
+  state = { configured: credentials.configured, ready: false, username: expectedUsername };
+  if (!credentials.configured) {
+    console.warn('[NFT WITHDRAW ACCOUNT] Login setup unavailable: API credentials or encryption key missing');
     return state;
   }
-
   try {
-    const telegramClient = new TelegramClient(new StringSession(config.session), config.apiId, config.apiHash, {
+    const saved = await pool.query('SELECT encrypted_session, username FROM withdrawal_account_auth WHERE singleton = TRUE');
+    if (!saved.rowCount) return state;
+    const session = decryptSession(saved.rows[0].encrypted_session, credentials.key);
+    const telegramClient = new TelegramClient(new StringSession(session), credentials.apiId, credentials.apiHash, {
       connectionRetries: 5,
       autoReconnect: true
     });
     await telegramClient.connect();
     const me = await telegramClient.getMe();
     const actualUsername = String(me.username || '').toLowerCase();
-    if (!actualUsername || actualUsername !== expectedUsername) {
+    if (actualUsername !== expectedUsername || actualUsername !== String(saved.rows[0].username).toLowerCase()) {
       await telegramClient.disconnect().catch(() => {});
       throw new Error('withdrawal_account_username_mismatch');
     }
-
-    telegramClient.addEventHandler(async event => {
-      try {
-        const message = event.message;
-        if (!message || message.out || !message.peerId || message.peerId.className !== 'PeerUser') return;
-        const sender = await message.getSender();
-        if (!sender || sender.bot || !sender.id || String(sender.id) === String(me.id)) return;
-        await pool.query(
-          `INSERT INTO withdrawal_account_links (telegram_id, first_message_at, last_message_at)
-           VALUES ($1, NOW(), NOW())
-           ON CONFLICT (telegram_id) DO UPDATE SET last_message_at = NOW()`,
-          [String(sender.id)]
-        );
-      } catch (error) {
-        console.error('[NFT WITHDRAW ACCOUNT MESSAGE ERROR]', error.code || error.message);
-      }
-    }, new NewMessage({ incoming: true }));
-
+    await attachIncomingListener(telegramClient, me);
     client = telegramClient;
     state = { configured: true, ready: true, username: actualUsername };
     console.log('[NFT WITHDRAW ACCOUNT] Connected and listening', { username: actualUsername });
-    return state;
   } catch (error) {
     state = { configured: true, ready: false, username: expectedUsername };
-    console.error('[NFT WITHDRAW ACCOUNT START ERROR]', error.message || error);
-    return state;
+    console.error('[NFT WITHDRAW ACCOUNT START ERROR]', error.code || error.message);
+  }
+  return state;
+}
+
+async function beginAccountLogin(adminId, phoneNumber) {
+  const credentials = getCredentials();
+  if (!credentials.configured) throw new Error('withdrawal_account_setup_not_configured');
+  const phone = String(phoneNumber || '').replace(/[\s()-]/g, '');
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error('invalid_phone_number');
+  const previous = pendingLogins.get(String(adminId));
+  if (previous) await previous.client.disconnect().catch(() => {});
+  const telegramClient = new TelegramClient(new StringSession(''), credentials.apiId, credentials.apiHash, { connectionRetries: 5 });
+  await telegramClient.connect();
+  try {
+    const sent = await telegramClient.sendCode({ apiId: credentials.apiId, apiHash: credentials.apiHash }, phone);
+    pendingLogins.set(String(adminId), {
+      client: telegramClient,
+      phone,
+      phoneCodeHash: sent.phoneCodeHash,
+      expiresAt: Date.now() + 5 * 60 * 1000
+    });
+    return { sent: true, expiresInSeconds: 300 };
+  } catch (error) {
+    await telegramClient.disconnect().catch(() => {});
+    throw error;
+  }
+}
+
+async function completeAccountLogin(adminId, phoneCode, password) {
+  const credentials = getCredentials();
+  const key = String(adminId);
+  const pending = pendingLogins.get(key);
+  if (!pending || pending.expiresAt < Date.now()) {
+    if (pending) await pending.client.disconnect().catch(() => {});
+    pendingLogins.delete(key);
+    throw new Error('telegram_login_expired');
+  }
+  const code = String(phoneCode || '').trim().replace(/\s/g, '');
+  if (!/^\d{4,8}$/.test(code)) throw new Error('invalid_telegram_code');
+  try {
+    try {
+      await pending.client.invoke(new Api.auth.SignIn({
+        phoneNumber: pending.phone,
+        phoneCodeHash: pending.phoneCodeHash,
+        phoneCode: code
+      }));
+    } catch (error) {
+      if (error.errorMessage !== 'SESSION_PASSWORD_NEEDED' && error.message !== 'SESSION_PASSWORD_NEEDED') throw error;
+      if (!String(password || '')) throw new Error('telegram_2fa_password_required');
+      await pending.client.signInWithPassword({
+        password: async () => String(password),
+        onError: error => { throw error; }
+      });
+    }
+    const me = await pending.client.getMe();
+    const actualUsername = String(me.username || '').toLowerCase();
+    if (actualUsername !== expectedUsername) throw new Error('withdrawal_account_username_mismatch');
+    const encrypted = encryptSession(pending.client.session.save(), credentials.key);
+    await pool.query(
+      `INSERT INTO withdrawal_account_auth (singleton, encrypted_session, username, updated_at)
+       VALUES (TRUE, $1, $2, NOW())
+       ON CONFLICT (singleton) DO UPDATE SET encrypted_session = EXCLUDED.encrypted_session,
+         username = EXCLUDED.username, updated_at = NOW()`,
+      [encrypted, actualUsername]
+    );
+    if (client) await client.disconnect().catch(() => {});
+    await attachIncomingListener(pending.client, me);
+    client = pending.client;
+    pendingLogins.delete(key);
+    state = { configured: true, ready: true, username: actualUsername };
+    console.log('[NFT WITHDRAW ACCOUNT] Login completed', { username: actualUsername });
+    return { ready: true, username: actualUsername };
+  } catch (error) {
+    if (error.errorMessage === 'PHONE_CODE_INVALID' || error.errorMessage === 'PHONE_CODE_EXPIRED') throw new Error('invalid_telegram_code');
+    if (error.message !== 'telegram_2fa_password_required') {
+      pendingLogins.delete(key);
+      await pending.client.disconnect().catch(() => {});
+    }
+    throw error;
   }
 }
 
 async function getWithdrawalAccountStatus(telegramId) {
-  const config = configuration();
+  const credentials = getCredentials();
   const ready = !!client && state.ready;
-  if (!config.configured || !ready) {
-    return { configured: config.configured, ready: false, linked: false, username: expectedUsername };
+  if (!credentials.configured || !ready) {
+    return { configured: credentials.configured, ready: false, linked: false, username: expectedUsername };
   }
   const result = await pool.query(
     'SELECT 1 FROM withdrawal_account_links WHERE telegram_id = $1',
@@ -76,4 +177,9 @@ async function getWithdrawalAccountStatus(telegramId) {
   return { configured: true, ready: true, linked: result.rowCount > 0, username: expectedUsername };
 }
 
-module.exports = { startWithdrawalAccountListener, getWithdrawalAccountStatus };
+module.exports = {
+  startWithdrawalAccountListener,
+  getWithdrawalAccountStatus,
+  beginAccountLogin,
+  completeAccountLogin
+};

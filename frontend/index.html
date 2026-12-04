@@ -2762,10 +2762,23 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
 <script>
 const tg = window.Telegram?.WebApp;
 
-// Keep Telegram Desktop's native compact Mini App window.
-// Do not call expand() or requestFullscreen(): both force the app to fill the client.
+// Keep Telegram Desktop in its native compact window, but consistently
+// expand the Mini App on phones. Desktop's native window size is controlled
+// by Telegram itself; the web app must not request fullscreen there.
 if (tg) {
   tg.ready();
+
+  const mobileTelegram = ['android', 'ios'].includes(String(tg.platform || '').toLowerCase());
+  if (mobileTelegram && typeof tg.expand === 'function') {
+    try {
+      tg.expand();
+      // Some mobile clients report the initial viewport late; expand again
+      // only if Telegram still says the app is not expanded.
+      tg.onEvent?.('viewportChanged', () => {
+        if (tg.isExpanded === false) tg.expand();
+      });
+    } catch (e) {}
+  }
 
   // Prevent a downward swipe from collapsing the Telegram Mini App.
   try {

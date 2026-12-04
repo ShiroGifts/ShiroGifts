@@ -70,7 +70,7 @@ router.get('/mines/state', async (req, res) => {
 
 router.post('/mines/start', async (req, res) => {
   const sourceInventoryId = String(req.body && req.body.inventoryId || '');
-  const giftBet = /^\\d+$/.test(sourceInventoryId);
+  const giftBet = /^\d+$/.test(sourceInventoryId);
   let betStars = Number(req.body && req.body.betStars);
   const mineCount = Number(req.body && req.body.mineCount);
   if (!giftBet && (!Number.isSafeInteger(betStars) || betStars < 1 || betStars > 10000)) {
@@ -114,7 +114,7 @@ router.post('/mines/start', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'insufficient_balance' });
     }
     await client.query(
-      'INSERT INTO mines_games(id,telegram_id,bet_stars,mine_count,mine_positions,picked_positions,server_seed,seed_hash,status,multiplier) VALUES($1,$2,$3,$4,$5,$6,$7,$8,\'active\',1)',
+      'INSERT INTO mines_games(id,telegram_id,bet_stars,mine_count,mine_positions,picked_positions,server_seed,seed_hash,status,multiplier,source_inventory_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,\'active\',1,$9)',
       [id, telegramId, betStars, mineCount, minePositions, [], serverSeed, seedHash, giftBet ? sourceInventoryId : null]
     );
     if (giftBet) {

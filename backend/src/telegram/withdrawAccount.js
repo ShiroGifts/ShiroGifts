@@ -9,14 +9,27 @@ const pendingLogins = new Map();
 let client = null;
 let state = { configured: false, ready: false, username: expectedUsername };
 
-function getCredentials() {
-  const apiId = Number(process.env.TG_ACCOUNT_API_ID);
-  const apiHash = String(process.env.TG_ACCOUNT_API_HASH || '').trim();
+function getEncryptionKey() {
   const rawKey = String(process.env.WITHDRAW_SESSION_ENCRYPTION_KEY || '').trim();
   let key = null;
   try { key = Buffer.from(rawKey, 'base64'); } catch {}
-  const configured = Number.isSafeInteger(apiId) && apiId > 0 && !!apiHash && !!key && key.length === 32;
-  return { apiId, apiHash, key, configured };
+  if (!key || key.length !== 32) throw new Error('withdrawal_encryption_key_missing');
+  return key;
+}
+
+async function loadStoredCredentials() {
+  const key = getEncryptionKey();
+  const result = await pool.query('SELECT encrypted_credentials, encrypted_session, username FROM withdrawal_account_auth WHERE singleton = TRUE');
+  if (!result.rowCount) return { key, apiId: 0, apiHash: '', session: '', username: null, configured: false };
+  const credentials = JSON.parse(decryptSession(result.rows[0].encrypted_credentials, key));
+  const apiId = Number(credentials.apiId);
+  const apiHash = String(credentials.apiHash || '');
+  return {
+    key, apiId, apiHash,
+    session: result.rows[0].encrypted_session ? decryptSession(result.rows[0].encrypted_session, key) : '',
+    username: result.rows[0].username,
+    configured: Number.isSafeInteger(apiId) && apiId > 0 && !!apiHash
+  };
 }
 
 function encryptSession(session, key) {
@@ -54,17 +67,17 @@ async function attachIncomingListener(telegramClient, me) {
 }
 
 async function startWithdrawalAccountListener() {
-  const credentials = getCredentials();
-  state = { configured: credentials.configured, ready: false, username: expectedUsername };
-  if (!credentials.configured) {
-    console.warn('[NFT WITHDRAW ACCOUNT] Login setup unavailable: API credentials or encryption key missing');
+  let credentials;
+  try { credentials = await loadStoredCredentials(); }
+  catch (error) {
+    state = { configured: false, ready: false, username: expectedUsername };
+    console.warn('[NFT WITHDRAW ACCOUNT] Setup unavailable: encryption key is not configured');
     return state;
   }
+  state = { configured: credentials.configured, ready: false, username: expectedUsername };
+  if (!credentials.configured || !credentials.session) return state;
   try {
-    const saved = await pool.query('SELECT encrypted_session, username FROM withdrawal_account_auth WHERE singleton = TRUE');
-    if (!saved.rowCount) return state;
-    const session = decryptSession(saved.rows[0].encrypted_session, credentials.key);
-    const telegramClient = new TelegramClient(new StringSession(session), credentials.apiId, credentials.apiHash, {
+    const telegramClient = new TelegramClient(new StringSession(credentials.session), credentials.apiId, credentials.apiHash, {
       connectionRetries: 5,
       autoReconnect: true
     });
@@ -86,22 +99,32 @@ async function startWithdrawalAccountListener() {
   return state;
 }
 
-async function beginAccountLogin(adminId, phoneNumber) {
-  const credentials = getCredentials();
-  if (!credentials.configured) throw new Error('withdrawal_account_setup_not_configured');
-  const phone = String(phoneNumber || '').replace(/[\s()-]/g, '');
-  if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error('invalid_phone_number');
+async function beginAccountLogin(adminId, input) {
+  const key = getEncryptionKey();
+  const apiId = Number(input && input.apiId);
+  const apiHash = String(input && input.apiHash || '').trim();
+  const phone = String(input && input.phoneNumber || '').replace(/[\\s()-]/g, '');
+  if (!Number.isSafeInteger(apiId) || apiId < 1 || apiId > 2147483647 || !apiHash || apiHash.length < 20) {
+    throw new Error('invalid_telegram_api_credentials');
+  }
+  if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) throw new Error('invalid_phone_number');
   const previous = pendingLogins.get(String(adminId));
   if (previous) await previous.client.disconnect().catch(() => {});
-  const telegramClient = new TelegramClient(new StringSession(''), credentials.apiId, credentials.apiHash, { connectionRetries: 5 });
+  const encryptedCredentials = encryptSession(JSON.stringify({ apiId, apiHash }), key);
+  await pool.query(
+    `INSERT INTO withdrawal_account_auth (singleton, encrypted_credentials, encrypted_session, username, updated_at)
+     VALUES (TRUE, $1, NULL, NULL, NOW())
+     ON CONFLICT (singleton) DO UPDATE SET encrypted_credentials = EXCLUDED.encrypted_credentials,
+       encrypted_session = NULL, username = NULL, updated_at = NOW()`,
+    [encryptedCredentials]
+  );
+  const telegramClient = new TelegramClient(new StringSession(''), apiId, apiHash, { connectionRetries: 5 });
   await telegramClient.connect();
   try {
-    const sent = await telegramClient.sendCode({ apiId: credentials.apiId, apiHash: credentials.apiHash }, phone);
+    const sent = await telegramClient.sendCode({ apiId, apiHash }, phone);
     pendingLogins.set(String(adminId), {
-      client: telegramClient,
-      phone,
-      phoneCodeHash: sent.phoneCodeHash,
-      expiresAt: Date.now() + 5 * 60 * 1000
+      client: telegramClient, phone, phoneCodeHash: sent.phoneCodeHash,
+      apiId, apiHash, key, expiresAt: Date.now() + 5 * 60 * 1000
     });
     return { sent: true, expiresInSeconds: 300 };
   } catch (error) {
@@ -111,7 +134,6 @@ async function beginAccountLogin(adminId, phoneNumber) {
 }
 
 async function completeAccountLogin(adminId, phoneCode, password) {
-  const credentials = getCredentials();
   const key = String(adminId);
   const pending = pendingLogins.get(key);
   if (!pending || pending.expiresAt < Date.now()) {
@@ -139,12 +161,9 @@ async function completeAccountLogin(adminId, phoneCode, password) {
     const me = await pending.client.getMe();
     const actualUsername = String(me.username || '').toLowerCase();
     if (actualUsername !== expectedUsername) throw new Error('withdrawal_account_username_mismatch');
-    const encrypted = encryptSession(pending.client.session.save(), credentials.key);
+    const encrypted = encryptSession(pending.client.session.save(), pending.key);
     await pool.query(
-      `INSERT INTO withdrawal_account_auth (singleton, encrypted_session, username, updated_at)
-       VALUES (TRUE, $1, $2, NOW())
-       ON CONFLICT (singleton) DO UPDATE SET encrypted_session = EXCLUDED.encrypted_session,
-         username = EXCLUDED.username, updated_at = NOW()`,
+      `UPDATE withdrawal_account_auth SET encrypted_session = $1, username = $2, updated_at = NOW() WHERE singleton = TRUE`,
       [encrypted, actualUsername]
     );
     if (client) await client.disconnect().catch(() => {});
@@ -165,9 +184,10 @@ async function completeAccountLogin(adminId, phoneCode, password) {
 }
 
 async function getWithdrawalAccountStatus(telegramId) {
-  const credentials = getCredentials();
+  let configured = false;
+  try { configured = (await loadStoredCredentials()).configured; } catch {}
   const ready = !!client && state.ready;
-  if (!credentials.configured || !ready) {
+  if (!configured || !ready) {
     return { configured: credentials.configured, ready: false, linked: false, username: expectedUsername };
   }
   const result = await pool.query(

@@ -21,8 +21,9 @@ async function migrate() {
       ON CONFLICT (key) DO NOTHING;
     CREATE TABLE IF NOT EXISTS withdrawal_account_auth (
       singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
-      encrypted_session TEXT NOT NULL,
-      username TEXT NOT NULL,
+      encrypted_credentials TEXT NOT NULL,
+      encrypted_session TEXT,
+      username TEXT,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
         CREATE TABLE IF NOT EXISTS withdrawal_account_links (

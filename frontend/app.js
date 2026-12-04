@@ -124,8 +124,8 @@ function haptic(type) {
   } catch(e) {}
 }
 
+// Upgrade Lab sound is enabled by default on every device; do not inherit stale per-device mute state.
 let soundEnabled = true;
-try { soundEnabled = localStorage.getItem('shiro_sound') !== 'off'; } catch(e) {}
 let audioContext = null;
 let rouletteSoundFrame = 0;
 let lastRouletteTickAt = 0;
@@ -218,7 +218,6 @@ function syncSoundButton() {
 }
 function toggleSound() {
   soundEnabled = !soundEnabled;
-  try { localStorage.setItem('shiro_sound', soundEnabled ? 'on' : 'off'); } catch(e) {}
   syncSoundButton();
   if (soundEnabled) playUiSound('preview');
 }
@@ -275,7 +274,7 @@ function playUpgradeSound(kind) {
       if (!soundEnabled || ctx.state !== 'running') return;
       const now = ctx.currentTime;
       const master = ctx.createGain();
-      master.gain.setValueAtTime(0.72, now);
+      master.gain.setValueAtTime(0.9, now);
       master.connect(ctx.destination);
       const tone = (frequency, endFrequency, startAt, duration, volume, type = 'sine') => {
         const osc = ctx.createOscillator();
@@ -286,7 +285,7 @@ function playUpgradeSound(kind) {
           osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), startAt + duration);
         }
         gain.gain.setValueAtTime(0.0001, startAt);
-        gain.gain.exponentialRampToValueAtTime(volume, startAt + Math.min(0.025, duration * 0.18));
+        gain.gain.exponentialRampToValueAtTime(volume, startAt + Math.min(0.02, duration * 0.16));
         gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
         osc.connect(gain);
         gain.connect(master);
@@ -294,60 +293,73 @@ function playUpgradeSound(kind) {
         osc.stop(startAt + duration + 0.02);
       };
       if (kind === 'select') {
-        tone(690, 430, now, 0.12, 0.026, 'sine');
-        tone(1480, 920, now + 0.004, 0.075, 0.009, 'triangle');
+        // Bright, audible glass click when either gift slot is chosen.
+        tone(720, 470, now, 0.14, 0.055, 'sine');
+        tone(1580, 980, now + 0.006, 0.09, 0.022, 'triangle');
       } else if (kind === 'start') {
-        tone(118, 196, now, 2.45, 0.027, 'sine');
-        tone(294, 587, now + 0.025, 2.15, 0.012, 'triangle');
-        tone(880, 1320, now + 0.08, 1.25, 0.0045, 'sine');
+        // Smooth rising liquid-electronic launch cue.
+        tone(118, 196, now, 2.45, 0.052, 'sine');
+        tone(294, 587, now + 0.025, 2.15, 0.026, 'triangle');
+        tone(880, 1320, now + 0.08, 1.25, 0.012, 'sine');
         [0.18, 0.56, 1.02, 1.55, 2.12].forEach((offset, index) => {
-          tone(520 + index * 72, 760 + index * 84, now + offset, 0.16, 0.0065, 'sine');
+          tone(520 + index * 72, 760 + index * 84, now + offset, 0.16, 0.015, 'sine');
         });
       } else if (kind === 'win') {
+        // Clear ascending success chime.
         [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
-          tone(frequency, frequency * 1.012, now + index * 0.105, 0.34, index === 3 ? 0.026 : 0.021, 'sine');
+          tone(frequency, frequency * 1.012, now + index * 0.105, 0.34, index === 3 ? 0.052 : 0.042, 'sine');
         });
-        tone(1568, 1318, now + 0.28, 0.48, 0.006, 'triangle');
+        tone(1568, 1318, now + 0.28, 0.48, 0.014, 'triangle');
       } else if (kind === 'fail') {
-        tone(310, 226, now, 0.24, 0.022, 'sine');
-        tone(196, 146, now + 0.13, 0.34, 0.019, 'sine');
-        tone(98, 82, now + 0.18, 0.38, 0.012, 'triangle');
+        // Distinct muted descending failure cue.
+        tone(310, 226, now, 0.24, 0.045, 'sine');
+        tone(196, 146, now + 0.13, 0.34, 0.04, 'sine');
+        tone(98, 82, now + 0.18, 0.38, 0.025, 'triangle');
       }
       const total = kind === 'start' ? 2.8 : kind === 'win' ? 0.9 : kind === 'fail' ? 0.62 : 0.18;
-      master.gain.setValueAtTime(0.72, now);
-      master.gain.setValueAtTime(0.72, now + Math.max(0.02, total - 0.08));
+      master.gain.setValueAtTime(0.9, now);
+      master.gain.setValueAtTime(0.9, now + Math.max(0.02, total - 0.08));
       master.gain.exponentialRampToValueAtTime(0.0001, now + total);
       window.setTimeout(() => { try { master.disconnect(); } catch (_) {} }, Math.ceil((total + 0.25) * 1000));
     };
-    if (ctx.state === 'running') schedule();
-    else ctx.resume().then(schedule).catch(() => {});
+    if (ctx.state === 'running') {
+      schedule();
+    } else {
+      // Resume from the click-unlocked context, then schedule only after it is actually running.
+      ctx.resume().then(() => {
+        if (ctx.state === 'running') schedule();
+      }).catch(() => {});
+    }
   } catch (_) {}
 }
 
-// Unlock audio on the first real interaction. This is required by iOS Safari
-// and Telegram's embedded browser before any later game sound can be heard.
+// Unlock/recover Web Audio on every genuine user gesture. Some iOS WebViews report
+// "interrupted" rather than "suspended", so resume must not be limited to one state.
 function unlockUpgradeAudioFromGesture() {
   if (!soundEnabled) return;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     audioContext = audioContext || new Ctx();
-    if (audioContext.state === 'suspended') {
-      const ctx = audioContext;
-      ctx.resume().then(() => {
+    const ctx = audioContext;
+    const resumed = ctx.resume();
+    if (resumed && typeof resumed.then === 'function') {
+      resumed.then(() => {
         if (ctx.state !== 'running') return;
+        // A near-silent priming tone warms up the output route on mobile WebViews.
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.00001, ctx.currentTime);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.008);
-        window.setTimeout(() => { try { gain.disconnect(); } catch (_) {} }, 40);
+        osc.stop(ctx.currentTime + 0.012);
+        window.setTimeout(() => { try { gain.disconnect(); } catch (_) {} }, 50);
       }).catch(() => {});
     }
   } catch (_) {}
 }
+
 ['pointerdown', 'touchend', 'keydown'].forEach(eventName => {
   document.addEventListener(eventName, unlockUpgradeAudioFromGesture, { capture: true, passive: true });
 });

@@ -104,7 +104,7 @@ router.post('/upgrade', async (req, res) => {
     );
     await client.query('COMMIT');
     if (success) {
-      notifyAdminGift({ telegramId, username: req.telegramUser.username, firstName: req.telegramUser.first_name, itemName: target.name + (doubleReward ? ' ×2' : ''), source: 'Успешный апгрейд', inventoryId: createdInventoryId }).catch(() => {});
+      notifyAdminGift({ telegramId, username: req.telegramUser.username, firstName: req.telegramUser.first_name, itemName: target.name + (doubleReward ? ' ×2' : ''), itemValue: Number(target.value), source: 'Успешный апгрейд', inventoryId: createdInventoryId }).catch(() => {});
     }
     res.json({ ok: true, success, chance, inventoryId: createdInventoryId, doubleReward, secondInventoryId: secondCreatedInventoryId, x2Available, x2Chance, superMode, superModeApplied, superModeThreshold: 1000, superModeMultiplier: 2 });
   } catch (error) {

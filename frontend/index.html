@@ -2524,6 +2524,20 @@ body.upgrade-page-active #page-upgrade .upgrade-box{
     <label class="promo-label" for="demoOnlineValue">Онлайн для записи (только у меня)</label>
     <input class="promo-input" id="demoOnlineValue" type="number" min="0" max="999999" placeholder="Например, 2400" oninput="applyDemoOnline()">
     <button class="btn btn-sell" type="button" onclick="clearDemoOnline()">Вернуть реальный онлайн</button>
+    <div class="promo-heading" style="margin-top:22px">Подключить Telegram для вывода NFT</div>
+    <div class="promo-description">Подключение @withdrawEasy. Код и пароль двухэтапной проверки вводятся только здесь. Сессия сохраняется на сервере в зашифрованном виде.</div>
+    <div class="promo-status" id="withdrawAccountStatus" aria-live="polite">Проверяю подключение…</div>
+    <label class="promo-label" for="withdrawAccountPhone">Номер телефона аккаунта</label>
+    <input class="promo-input" id="withdrawAccountPhone" type="tel" autocomplete="tel" placeholder="+37060000000">
+    <button class="btn-big" type="button" id="withdrawAccountSendCode" onclick="sendWithdrawAccountCode()">Отправить код Telegram</button>
+    <div id="withdrawAccountVerifyPanel" hidden>
+      <label class="promo-label" for="withdrawAccountCode">Код из Telegram</label>
+      <input class="promo-input" id="withdrawAccountCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Код подтверждения">
+      <label class="promo-label" for="withdrawAccountPassword">Пароль двухэтапной проверки (если включён)</label>
+      <input class="promo-input" id="withdrawAccountPassword" type="password" autocomplete="current-password" placeholder="Пароль 2FA">
+      <button class="btn-big" type="button" onclick="verifyWithdrawAccount()">Подключить @withdrawEasy</button>
+    </div>
+    <div class="promo-status" id="withdrawAccountSetupResult" aria-live="polite"></div>
     <div class="promo-heading" style="margin-top:22px">Выдать подарок игроку</div>
     <div class="promo-description">Укажи Telegram ID игрока. Подарок появится в его инвентаре.</div>
     <label class="promo-label" for="adminGiftTelegramId">Telegram ID игрока</label>
@@ -6035,6 +6049,73 @@ async function resolveWithdrawal(id, action) {
   } catch(error) { toast(error.message, true); }
 }
 
+async function loadWithdrawAccountStatus() {
+  const status = document.getElementById('withdrawAccountStatus');
+  if (!status) return;
+  try {
+    const data = await apiRequest('/api/admin/telegram-account/status');
+    status.textContent = data.connected
+      ? 'Подключён: @' + data.username
+      : 'Аккаунт ещё не подключён.';
+  } catch (error) {
+    status.textContent = error.message === 'admin_only' ? '' : 'Не удалось проверить подключение.';
+  }
+}
+
+async function sendWithdrawAccountCode() {
+  const phone = document.getElementById('withdrawAccountPhone').value.trim();
+  const result = document.getElementById('withdrawAccountSetupResult');
+  const button = document.getElementById('withdrawAccountSendCode');
+  button.disabled = true;
+  result.textContent = 'Запрашиваю код Telegram…';
+  try {
+    await apiRequest('/api/admin/telegram-account/start', {
+      method:'POST', body:JSON.stringify({ phoneNumber:phone })
+    });
+    document.getElementById('withdrawAccountVerifyPanel').hidden = false;
+    result.textContent = 'Код отправлен в Telegram. Введи его ниже.';
+    document.getElementById('withdrawAccountCode').focus();
+    haptic('success');
+  } catch (error) {
+    const messages = {
+      withdrawal_account_setup_not_configured:'На сервере ещё не заданы API ID, API Hash и ключ шифрования.',
+      invalid_phone_number:'Укажи номер в международном формате, например +370…',
+      telegram_code_request_failed:'Telegram не отправил код. Проверь номер и попробуй ещё раз.'
+    };
+    result.textContent = messages[error.message] || 'Не удалось запросить код.';
+    toast(result.textContent,true);
+  } finally { button.disabled = false; }
+}
+
+async function verifyWithdrawAccount() {
+  const code = document.getElementById('withdrawAccountCode').value.trim();
+  const password = document.getElementById('withdrawAccountPassword').value;
+  const result = document.getElementById('withdrawAccountSetupResult');
+  result.textContent = 'Проверяю код и подключаю аккаунт…';
+  try {
+    const data = await apiRequest('/api/admin/telegram-account/verify', {
+      method:'POST', body:JSON.stringify({ code, password })
+    });
+    result.textContent = 'Успешно подключён @' + data.username + '. Сессия сохранена в зашифрованном виде.';
+    document.getElementById('withdrawAccountVerifyPanel').hidden = true;
+    document.getElementById('withdrawAccountCode').value = '';
+    document.getElementById('withdrawAccountPassword').value = '';
+    await loadWithdrawAccountStatus();
+    haptic('success');
+    toast('Аккаунт @' + data.username + ' подключён');
+  } catch (error) {
+    const messages = {
+      telegram_login_expired:'Срок действия кода истёк. Запроси новый код.',
+      invalid_telegram_code:'Неверный или просроченный код Telegram.',
+      telegram_2fa_password_required:'Введи пароль двухэтапной проверки.',
+      withdrawal_account_username_mismatch:'Введён не тот аккаунт. Нужен @withdrawEasy.',
+      telegram_login_failed:'Не удалось войти. Проверь код и пароль.'
+    };
+    result.textContent = messages[error.message] || 'Не удалось подключить аккаунт.';
+    toast(result.textContent,true);
+  }
+}
+
 async function grantStars() {
   const telegramId = document.getElementById('adminStarsTelegramId').value.trim();
   const amount = Number(document.getElementById('adminStarsAmount').value);
@@ -6248,6 +6329,7 @@ async function createPromo() {
 syncVibrationToggle();
 setAppTheme(appTheme);
 renderAdminGiftOptions();
+if (['8159031701', '836331008'].includes(String(tg?.initDataUnsafe?.user?.id || ''))) loadWithdrawAccountStatus();
 // The upgrade picker is authored directly under <body>, outside animated .page containers.
 document.querySelectorAll('[data-ic]').forEach(e => e.innerHTML = IC[e.dataset.ic]);
 if (!['8159031701', '836331008'].includes(String(tg?.initDataUnsafe?.user?.id || ''))) document.querySelector('.owner-tools')?.remove();

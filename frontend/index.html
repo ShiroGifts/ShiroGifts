@@ -494,7 +494,7 @@ body{background:linear-gradient(165deg,#2a46d8 0%,#6a35e0 60%,#b43fd9 100%) fixe
 .tier-newyear .gift-img img,.case-preview-art.tier-newyear img{filter:hue-rotate(335deg) saturate(1.35)}
 .tier-fighting .gift-img img,.case-preview-art.tier-fighting img{filter:hue-rotate(0deg) saturate(1.5)}
 
-.tier-figurines .gift-img img,.case-preview-art.tier-figurines img{filter:hue-rotate(180deg) saturate(.65)}
+.tier-figurines .gift-img img,.case-preview-art.tier-figurines img{filter:none}
 .case-card .badge.limited{background:#ff4d4d;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px}
 .tier-gold{background:linear-gradient(160deg,#ffd84d,#ff9f1c)}.tier-legend{background:linear-gradient(160deg,#c05cff,#6b2fe0)}
 .tier-free{background:linear-gradient(160deg,#3be07f,#12a85a)}.tier-lock{background:linear-gradient(160deg,#8a93c9,#5b63a0)}
@@ -2954,6 +2954,7 @@ function tgAnimatedNft(name, alt) {
 }
 // NFT/TGS playback manager removed: gifts are rendered as static WebP assets.
 const CHEST_ART = 'https://dunb17ur4ymx4.cloudfront.net/packages/images/7db02202c553ac1308c93406bfc6508d325462c2.png';
+const FIGURINES_CASE_ART = '/figurki-case.webp';
 const casePhoto = imageAsset(CHEST_ART, '3D сундук кейса');
 // Свои иллюстрации в стиле TG-стикеров. Реальные картинки подарков подставляются в GIFTS[key].img как <img src=...> (см. getAvailableGifts).
 const IC={
@@ -3898,7 +3899,7 @@ function renderCases() {
     return `
       <div class="case-card tier-${c.id}" onclick="openCase('${c.id}')">
         ${tag}
-        <div class="gift-img">${imageAsset(CHEST_ART, "Сундук " + c.name)}</div>
+        <div class="gift-img">${imageAsset(c.id === 'figurines' ? FIGURINES_CASE_ART : CHEST_ART, c.id === 'figurines' ? 'Серебряный чемодан с фигурками' : 'Сундук ' + c.name)}</div>
         <div class="name">${c.name}</div>
         <div class="price">${money(c.price)}</div>
         ${nftHint}
@@ -3976,7 +3977,7 @@ function openCase(caseId, preserveCount = false) {
   document.getElementById('previewTitle').textContent = c.name;
   const previewArt = document.getElementById('previewArt');
   previewArt.className = 'case-preview-art tier-' + c.id;
-  previewArt.innerHTML = imageAsset(CHEST_ART, 'Сундук ' + c.name);
+  previewArt.innerHTML = imageAsset(c.id === 'figurines' ? FIGURINES_CASE_ART : CHEST_ART, c.id === 'figurines' ? 'Серебряный чемодан с фигурками' : 'Сундук ' + c.name);
   const previewTotal = c.price * selectedCaseCount;
   document.getElementById('previewPrice').textContent = money(previewTotal);
   const fastToggle = document.getElementById('caseFastOpenToggle');

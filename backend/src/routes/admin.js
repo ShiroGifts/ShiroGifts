@@ -15,7 +15,7 @@ function isAdmin(req) {
 
 router.get('/admin/telegram-account/status', async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ ok: false, error: 'admin_only' });
-  const result = await pool.query('SELECT username, updated_at FROM withdrawal_account_auth WHERE singleton = TRUE');
+  const result = await pool.query('SELECT username, updated_at FROM withdrawal_account_auth WHERE singleton = TRUE AND encrypted_session IS NOT NULL AND username IS NOT NULL');
   res.set('Cache-Control', 'no-store');
   res.json({ ok: true, connected: result.rowCount > 0, username: result.rows[0]?.username || null });
 });

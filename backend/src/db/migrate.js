@@ -16,9 +16,8 @@ async function migrate() {
       value TEXT NOT NULL,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
-    INSERT INTO app_settings(key, value)
-      VALUES ('gift_admin_notifications_enabled', 'true')
-      ON CONFLICT (key) DO NOTHING;
+    -- Remove the obsolete owner-notification setting; notification delivery was retired.
+    DELETE FROM app_settings WHERE key = 'gift_admin_notifications_enabled';
     CREATE TABLE IF NOT EXISTS referral_bonus_credits (
       telegram_id BIGINT PRIMARY KEY REFERENCES users(telegram_id),
       bonus_count INTEGER NOT NULL DEFAULT 0 CHECK (bonus_count BETWEEN 0 AND 5),

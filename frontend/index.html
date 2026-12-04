@@ -2901,42 +2901,19 @@ function playRouletteTick() {
     audioContext = audioContext || new Ctx();
     if (audioContext.state === 'suspended') audioContext.resume();
     const now = audioContext.currentTime;
-
-    // Short, soft keypress-style tap: a dry click with a tiny rounded body.
-    const length = Math.max(1, Math.floor(audioContext.sampleRate * 0.012));
-    const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) {
-      const fade = 1 - i / length;
-      samples[i] = (Math.random() * 2 - 1) * fade * fade;
-    }
-    const noise = audioContext.createBufferSource();
-    noise.buffer = buffer;
-    const filter = audioContext.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.setValueAtTime(1500, now);
-    const clickGain = audioContext.createGain();
-    clickGain.gain.setValueAtTime(0.0001, now);
-    clickGain.gain.exponentialRampToValueAtTime(0.012, now + 0.001);
-    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
-    noise.connect(filter);
-    filter.connect(clickGain);
-    clickGain.connect(audioContext.destination);
-    noise.start(now);
-    noise.stop(now + 0.013);
-
-    const body = audioContext.createOscillator();
-    const bodyGain = audioContext.createGain();
-    body.type = 'sine';
-    body.frequency.setValueAtTime(720, now);
-    body.frequency.exponentialRampToValueAtTime(430, now + 0.018);
-    bodyGain.gain.setValueAtTime(0.0001, now);
-    bodyGain.gain.exponentialRampToValueAtTime(0.006, now + 0.001);
-    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.019);
-    body.connect(bodyGain);
-    bodyGain.connect(audioContext.destination);
-    body.start(now);
-    body.stop(now + 0.02);
+    // Refined glass-and-metal tick: a soft low body with a short, bright crystal overtone.
+    [[1180, 0.026, 'sine'], [2480, 0.012, 'sine']].forEach(([frequency, volume, type], index) => {
+      const osc = audioContext.createOscillator(), gain = audioContext.createGain();
+      const start = now + index * 0.002;
+      osc.type = type;
+      osc.frequency.setValueAtTime(frequency, start);
+      osc.frequency.exponentialRampToValueAtTime(frequency * 0.72, start + 0.075);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.095);
+      osc.connect(gain); gain.connect(audioContext.destination);
+      osc.start(start); osc.stop(start + 0.1);
+    });
   } catch(e) {}
 }
 function stopRouletteTicking() {

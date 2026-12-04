@@ -203,10 +203,6 @@ router.post('/promos/case/redeem', async (req, res) => {
     await client.query('UPDATE promo_case_codes SET uses_count = uses_count + 1 WHERE id = $1', [promo.id]);
     const balance = await client.query('SELECT COALESCE(SUM(amount_stars),0)::bigint AS balance FROM wallet_ledger WHERE telegram_id = $1', [telegramId]);
     await client.query('COMMIT');
-    if (rewardType === 'gift') {
-      const { notifyAdminGift } = require('../telegram/notifications');
-      notifyAdminGift({ telegramId, username: req.telegramUser.username, firstName: req.telegramUser.first_name, itemName: GIFT_DATA[rewardKey]?.name || rewardKey, source: 'Бесплатный кейс по промокоду', inventoryId }).catch(() => {});
-    }
     return res.json({ ok: true, balance: Number(balance.rows[0].balance), reward });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});

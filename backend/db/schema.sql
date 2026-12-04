@@ -26,13 +26,6 @@ CREATE TABLE IF NOT EXISTS star_payments (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS referrals (
-  referred_telegram_id BIGINT PRIMARY KEY REFERENCES users(telegram_id),
-  referrer_telegram_id BIGINT NOT NULL REFERENCES users(telegram_id),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CHECK (referred_telegram_id <> referrer_telegram_id)
-);
-
 CREATE TABLE IF NOT EXISTS crash_rounds (
   id BIGSERIAL PRIMARY KEY,
   status TEXT NOT NULL CHECK (status IN ('scheduled','running','crashed','settled')),
@@ -64,4 +57,19 @@ CREATE TABLE IF NOT EXISTS withdrawal_requests (
   admin_note TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+
+CREATE TABLE IF NOT EXISTS withdrawal_account_auth (
+  singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
+  encrypted_credentials TEXT NOT NULL,
+  encrypted_session TEXT,
+  username TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS withdrawal_account_links (
+  telegram_id BIGINT PRIMARY KEY REFERENCES users(telegram_id),
+  first_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

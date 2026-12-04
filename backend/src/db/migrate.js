@@ -19,11 +19,21 @@ async function migrate() {
     INSERT INTO app_settings(key, value)
       VALUES ('gift_admin_notifications_enabled', 'true')
       ON CONFLICT (key) DO NOTHING;
-    CREATE TABLE IF NOT EXISTS referral_bonus_credits (
-      telegram_id BIGINT PRIMARY KEY REFERENCES users(telegram_id),
-      bonus_count INTEGER NOT NULL DEFAULT 0 CHECK (bonus_count BETWEEN 0 AND 5),
+    CREATE TABLE IF NOT EXISTS withdrawal_account_auth (
+      singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
+      encrypted_credentials TEXT NOT NULL,
+      encrypted_session TEXT,
+      username TEXT,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS withdrawal_account_links (
+      telegram_id BIGINT PRIMARY KEY REFERENCES users(telegram_id),
+      first_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      last_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS withdrawal_account_links_last_message_idx
+      ON withdrawal_account_links(last_message_at);
+
     CREATE TABLE IF NOT EXISTS inventory (
       id BIGSERIAL PRIMARY KEY,
       telegram_id BIGINT NOT NULL REFERENCES users(telegram_id),

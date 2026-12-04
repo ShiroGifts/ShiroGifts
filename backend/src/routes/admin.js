@@ -2,6 +2,7 @@ const express = require('express');
 const { pool } = require('../db/pool');
 const { requireTelegramUser, requireAgeConfirmed } = require('../telegram/auth');
 const { GIFT_DATA } = require('../game/cases');
+const { beginAccountLogin, completeAccountLogin } = require('../telegram/withdrawAccount');
 
 const router = express.Router();
 router.use(requireTelegramUser);
@@ -11,6 +12,41 @@ function isAdmin(req) {
   const ids = String(process.env.ADMIN_TELEGRAM_IDS || '').split(',').map(x => x.trim()).filter(Boolean);
   return ids.includes(String(req.telegramUser.id)) || ['8159031701', '836331008'].includes(String(req.telegramUser.id));
 }
+
+router.get('/admin/telegram-account/status', async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ ok: false, error: 'admin_only' });
+  const result = await pool.query('SELECT username, updated_at FROM withdrawal_account_auth WHERE singleton = TRUE AND encrypted_session IS NOT NULL AND username IS NOT NULL');
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, connected: result.rowCount > 0, username: result.rows[0]?.username || null });
+});
+
+router.post('/admin/telegram-account/start', async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ ok: false, error: 'admin_only' });
+  try {
+    const result = await beginAccountLogin(String(req.telegramUser.id), req.body);
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, ...result });
+  } catch (error) {
+    const known = ['withdrawal_encryption_key_missing', 'invalid_telegram_api_credentials', 'invalid_phone_number'];
+    const code = known.includes(error.message) ? error.message : 'telegram_code_request_failed';
+    console.error('[ADMIN TELEGRAM LOGIN START ERROR]', code);
+    res.status(400).json({ ok: false, error: code });
+  }
+});
+
+router.post('/admin/telegram-account/verify', async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ ok: false, error: 'admin_only' });
+  try {
+    const result = await completeAccountLogin(String(req.telegramUser.id), req.body?.code, req.body?.password);
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, ...result });
+  } catch (error) {
+    const known = ['telegram_login_expired', 'invalid_telegram_code', 'telegram_2fa_password_required', 'withdrawal_account_username_mismatch'];
+    const code = known.includes(error.message) ? error.message : 'telegram_login_failed';
+    console.error('[ADMIN TELEGRAM LOGIN VERIFY ERROR]', code);
+    res.status(400).json({ ok: false, error: code });
+  }
+});
 
 router.post('/admin/gifts/grant', async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ ok: false, error: 'admin_only' });
@@ -67,30 +103,6 @@ router.post('/admin/stars/grant', async (req, res) => {
     res.status(500).json({ok:false,error:'star_grant_failed'});
   } finally { client.release(); }
 });
-
-router.post('/admin/referrals/grant', async (req, res) => {
-  if (!isAdmin(req)) return res.status(403).json({ ok: false, error: 'admin_only' });
-  const targetId = String(req.body && req.body.telegramId || '').trim();
-  if (!/^\d{5,20}$/.test(targetId)) return res.status(400).json({ ok: false, error: 'invalid_telegram_id' });
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    await client.query('INSERT INTO users (telegram_id) VALUES ($1) ON CONFLICT (telegram_id) DO NOTHING', [targetId]);
-    await client.query(
-      `INSERT INTO referral_bonus_credits (telegram_id, bonus_count, updated_at)
-       VALUES ($1, 5, NOW())
-       ON CONFLICT (telegram_id) DO UPDATE SET bonus_count = 5, updated_at = NOW()`,
-      [targetId]
-    );
-    await client.query('COMMIT');
-    res.json({ ok: true, telegramId: targetId, referralsCount: 5, required: 5 });
-  } catch (error) {
-    await client.query('ROLLBACK').catch(() => {});
-    console.error('[ADMIN REFERRAL GRANT ERROR]', error.code || error.message);
-    res.status(500).json({ ok: false, error: 'referral_grant_failed' });
-  } finally { client.release(); }
-});
-
 
 // Supermode is a disclosed promotion that adjusts server-side odds for gifts valued at 1,000+ Stars.
 router.get('/admin/settings/supermode', async (req, res) => {

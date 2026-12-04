@@ -15,6 +15,7 @@ const { router: crashRoutes, startCrashEngine } = require('./routes/crash');
 const minesRoutes = require('./routes/mines');
 const { migrate } = require('./db/migrate');
 const { startDailyNftPriceRefresh } = require('./game/nftPrices');
+const { startWithdrawalAccountListener } = require('./telegram/withdrawAccount');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -77,6 +78,7 @@ async function start() {
   if (process.env.DATABASE_URL) {
     await migrate();
     console.log('[DB] Migrations applied');
+    await startWithdrawalAccountListener();
     await startCrashEngine();
     startDailyNftPriceRefresh();
   } else {

@@ -2072,7 +2072,7 @@ function openUpgradePicker(which) {
 function closeUpgradePicker() {
   document.getElementById('upgradePickerBackdrop')?.classList.remove('show');
   document.body.classList.remove('upgrade-picker-open');
-  try { if (typeof tg?.enableVerticalSwipes === 'function') tg.enableVerticalSwipes(); } catch (e) {}
+  // Keep Telegram's native swipe-to-minimize gesture disabled after closing the picker.
 }
 if (tg?.onEvent) tg.onEvent('viewportChanged', syncUpgradePickerViewport);
 window.addEventListener('resize', syncUpgradePickerViewport);

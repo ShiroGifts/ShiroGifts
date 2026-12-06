@@ -1882,7 +1882,16 @@ let modalAction = null;
 let modalActionBusy = false;
 const nftContacted = new Set();
 
+function restoreStandardModalActions() {
+  const actions = document.querySelector('#modal .modal-actions');
+  if (!actions) return;
+  // Other modal flows (upgrade result/failure) replace these buttons.
+  // Rebuild the standard pair whenever an inventory confirmation opens.
+  actions.innerHTML = '<button class="btn btn-sell" type="button" onclick="closeModal()">Отмена</button><button class="btn btn-withdraw" id="modalConfirm" type="button">Подтвердить</button>';
+}
+
 function askSell(uid) {
+  restoreStandardModalActions();
   const item = inventory.find(i => i.uid === uid && i.status === 'owned');
   if (!item) return;
   const g = GIFTS[item.gift];
@@ -1906,6 +1915,7 @@ function askSell(uid) {
 
 
 function askSellAll() {
+  restoreStandardModalActions();
   const owned = inventory.filter(item => item.status === 'owned');
   if (!owned.length || isOwnerDemoActive()) return;
   const estimated = owned.reduce((sum,item) => {
@@ -1933,6 +1943,7 @@ function askSellAll() {
 }
 
 function askWithdraw(uid) {
+  restoreStandardModalActions();
   const item = inventory.find(i => i.uid === uid && i.status === 'owned');
   if (!item) return;
   const g = GIFTS[item.gift];
@@ -1985,14 +1996,17 @@ function askWithdraw(uid) {
 function closeModal() {
   document.getElementById('modal').classList.remove('show');
   const confirmButton = document.getElementById('modalConfirm');
-  confirmButton.textContent = 'Подтвердить';
-  confirmButton.disabled = false;
+  if (confirmButton) {
+    confirmButton.textContent = 'Подтвердить';
+    confirmButton.disabled = false;
+  }
   modalAction = null;
   modalActionBusy = false;
 }
-document.getElementById('modalConfirm').addEventListener('click', async (event) => {
+document.querySelector('#modal .modal-actions').addEventListener('click', async (event) => {
+  const button = event.target.closest('#modalConfirm');
+  if (!button) return;
   const action = modalAction;
-  const button = event.currentTarget;
   if (!action || modalActionBusy || button.disabled) return;
   // Lock synchronously before invoking async sale/withdraw handlers. This prevents
   // rapid taps on iOS from submitting the same inventory operation twice.
@@ -2004,7 +2018,6 @@ document.getElementById('modalConfirm').addEventListener('click', async (event) 
     console.error('[ShiroGifts] Modal action failed:', error);
     toast(error?.message || 'Не удалось выполнить действие', true);
   } finally {
-    // Keep the lock if the handler already closed/reset this modal.
     if (modalAction === action) {
       modalActionBusy = false;
       button.disabled = false;

@@ -1879,6 +1879,7 @@ function renderInventory() {
 }
 
 let modalAction = null;
+let modalActionBusy = false;
 const nftContacted = new Set();
 
 function askSell(uid) {
@@ -1983,11 +1984,32 @@ function askWithdraw(uid) {
 
 function closeModal() {
   document.getElementById('modal').classList.remove('show');
-  document.getElementById('modalConfirm').textContent = 'Подтвердить';
+  const confirmButton = document.getElementById('modalConfirm');
+  confirmButton.textContent = 'Подтвердить';
+  confirmButton.disabled = false;
   modalAction = null;
+  modalActionBusy = false;
 }
-document.getElementById('modalConfirm').addEventListener('click', () => {
-  if (modalAction) modalAction();
+document.getElementById('modalConfirm').addEventListener('click', async (event) => {
+  const action = modalAction;
+  const button = event.currentTarget;
+  if (!action || modalActionBusy || button.disabled) return;
+  // Lock synchronously before invoking async sale/withdraw handlers. This prevents
+  // rapid taps on iOS from submitting the same inventory operation twice.
+  modalActionBusy = true;
+  button.disabled = true;
+  try {
+    await action();
+  } catch (error) {
+    console.error('[ShiroGifts] Modal action failed:', error);
+    toast(error?.message || 'Не удалось выполнить действие', true);
+  } finally {
+    // Keep the lock if the handler already closed/reset this modal.
+    if (modalAction === action) {
+      modalActionBusy = false;
+      button.disabled = false;
+    }
+  }
 });
 
 function isOwnerDemoBoostActive() {
@@ -2251,12 +2273,14 @@ function renderUpgradeWheelSecret(chance,available){
   // even for very small chances. Its midpoint is fixed at the bottom of the wheel.
   seg.style.background='transparent';
   seg.style.setProperty('--success-ring-gradient','transparent');
+  const secretWidth=available ? Math.min(41.4, angle) : 0;
+  const secretArcLength=circumference*secretWidth/360;
+  const successArc=`<circle cx="120" cy="120" r="106" fill="none" stroke="#ffd34e" stroke-width="10" stroke-linecap="butt" stroke-dasharray="${secretArcLength} ${circumference-secretArcLength}" transform="rotate(${90-secretWidth/2} 120 120)" style="filter:drop-shadow(0 0 3px rgba(255,211,78,.85))"/>`;
   seg.innerHTML=probability>0
-    ? `<svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true" style="position:absolute;inset:0;overflow:visible;pointer-events:none"><circle cx="120" cy="120" r="106" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${arcLength} ${circumference-arcLength}" transform="rotate(${90-angle/2} 120 120)" style="filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(255,255,255,.65))"/></svg>`
+    ? `<svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true" style="position:absolute;inset:0;overflow:visible;pointer-events:none"><circle cx="120" cy="120" r="106" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${arcLength} ${circumference-arcLength}" transform="rotate(${90-angle/2} 120 120)" style="filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(255,255,255,.65))"/>${successArc}</svg>`
     : '';
   marker.style.display='none';
   if(!available||probability<=0)return;
-  const secretWidth=41.4;
   const angleDeg=180,angleRad=angleDeg*Math.PI/180;
   const radius=wheel.clientWidth/2-18;
   // Белая дуга имеет толщину 10px; круг на 20% крупнее её толщины.

@@ -1,0 +1,25 @@
+name: Install ShiroGifts case artwork
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  install-case-art:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract supplied case artwork
+        run: |
+          test -f ShiroGifts-case-assets.zip || { echo "Upload ShiroGifts-case-assets.zip to the repository root first."; exit 1; }
+          unzip -o ShiroGifts-case-assets.zip
+      - name: Apply artwork mapping and remove color filters
+        run: python3 apply_case_assets.py
+      - name: Commit and push assets
+        run: |
+          rm -f ShiroGifts-case-assets.zip apply_case_assets.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/app.js frontend/styles.css frontend/starter.webp frontend/mini.webp frontend/legendary.webp
+          git commit -m "Replace starter, mini and legendary case artwork"
+          git push
